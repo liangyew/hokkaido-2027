@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 北海道滑雪自由行・互動儀表板</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0ea5e9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+      color: #fff;
+      padding: 28px 32px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    header h1 { font-size: 26px; margin-bottom: 6px; }
+    header p { font-size: 14px; opacity: 0.9; }
+    .flight-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+    .flight-pill {
+      background: rgba(255,255,255,0.14);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .day-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+    .day-date {
+      font-size: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .timeline { list-style: none; }
+    .timeline li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .timeline li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: bold;
+    }
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 13px;
+    }
+
+    /* Budget */
+    .budget-controls {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .control-group input, .control-group select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      width: 140px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; }
+    td input[type="number"] {
+      width: 110px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .summary-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .stat {
+      background: var(--primary-light);
+      padding: 14px 16px;
+      border-radius: 10px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
+    /* Checklist */
+    .progress-wrap {
+      background: var(--border);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 18px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #1d4ed8);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .check-item input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    /* Transit */
+    .transit-result {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-weight: 600;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">暫定草案・互動式旅遊儀表板</div>
+      <h1>❄️ 2027 北海道滑雪自由行（6 天 5 夜）</h1>
+      <p>依據你的 Notion 規劃草案建立，可隨時調整行程、試算預算與檢查裝備</p>
+      <div class="flight-bar">
+        <div class="flight-pill">🛫 去程 3/25 (四) IT 260：08:45 高雄 (KHH) → 13:40 札幌 (CTS)</div>
+        <div class="flight-pill">🛬 回程 3/30 (二) IT 261：13:55 札幌 (CTS) → 17:15 高雄 (KHH)</div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('itinerary', this)">📅 每日行程與季節提醒</button>
+      <button class="tab-btn" onclick="switchTab('budget', this)">💰 旅費預算試算</button>
+      <button class="tab-btn" onclick="switchTab('packing', this)">🎒 行李與滑雪清單</button>
+      <button class="tab-btn" onclick="switchTab('transit', this)">🚇 札幌地鐵票券計算</button>
+      <button class="tab-btn" onclick="switchTab('hotels', this)">🏨 住宿比較與分析</button>
+      <button class="tab-btn" onclick="switchTab('sources', this)">🔍 資料查證與來源</button>
+    </div>
+
+    <!-- Tab 1: Itinerary -->
+    <div id="itinerary" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="day-header">
+            <span class="day-title">Day 1｜抵達札幌・初探市區</span>
+            <span class="day-date">3/25（四）</span>
+          </div>
+          <ul class="timeline">
+            <li><strong>13:40</strong> 抵達新千歲機場（CTS），入境、領取網卡/交通卡</li>
+            <li>
+              <strong>15:00</strong> 搭乘 JR 快速 Airport 前往札幌站（約 37 分）→ 飯店 Check-in
+              <a href="#" onclick="toggleDetail('d1-jr'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚆</a>
+              <div id="d1-jr" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 交通</strong>：新千歲機場 B1 搭 JR 快速 Airport 至札幌站（約 37 分鐘，每 12 分一班）。<br />
+                <strong>• 費用</strong>：自由席 ¥1,150 / 指定席 u-seat ¥1,990（可刷 Suica / ICOCA）。
+              </div>
+            </li>
+            <li>
+              <strong>17:30</strong> 大通公園、狸小路商店街逛街採買
+              <a href="#" onclick="toggleDetail('d1-sub'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚇</a>
+              <div id="d1-sub" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 交通</strong>：札幌站搭地鐵南北線至大通/薄野站（約 3–5 分），或走地下街 Chi-Ka-Ho 步行 10–15 分。<br />
+                <strong>• 費用</strong>：地鐵單程 ¥210（本日搭 1–2 趟，直接刷 Suica 即可）。
+              </div>
+            </li>
+            <li><strong>晚餐</strong> 札幌名物「湯咖哩」（Suage+ 或 GARAKU，預估 ¥1,500–2,000/人）</li>
+          </ul>
+          <div style="margin-top:10px;">
+            <a href="#" onclick="toggleDetail('d1-guide'); return false;" style="font-size:13px; font-weight:600; color:#0284c7; text-decoration:none;">📖 當日攻略（特色・必買・必吃）▾</a>
+            <div id="d1-guide" style="display:none; margin-top:8px; padding:10px 12px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; font-size:13px; color:#334155;">
+              <strong>✨ 景點特色</strong>：狸小路有百年歷史與全天候屋頂，下雪也能輕鬆逛；大通公園夜晚有電視塔點燈。<br />
+              <strong>🛍️ 推薦必買</strong>：狸小路唐吉訶德 / 札幌藥妝（暖暖包、雪地防滑鞋套、常備藥妝）、北海道限定玉米巧克力。<br />
+              <strong>🍽️ 推薦吃喝</strong>：Suage+（知床雞串湯咖哩）、GARAKU（濃厚湯頭）、宵夜可吃「Sandria」24小時三明治或「Parfaiteria PaL」夜芭菲。
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="day-header">
+            <span class="day-title">Day 2｜手稻滑雪場・新手體驗</span>
+            <span class="day-date">3/26（五）</span>
+          </div>
+          <ul class="timeline">
+            <li>
+              <strong>08:15</strong> 前往札幌手稻滑雪場（高地區）
+              <a href="#" onclick="toggleDetail('d2-bus'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚌</a>
+              <div id="d2-bus" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 交通</strong>：建議預約市區直達接駁車；或搭 JR 至手稻站（約 15 分，¥340）南口 3 號轉 JR 巴士上山（約 25 分，¥400）。<br />
+                <strong>• 備註</strong>：早上 JR 巴士常客滿，提早出門或預約接駁車較穩。
+              </div>
+            </li>
+            <li>
+              <strong>09:00</strong> 領取全套雪具、雪衣與安全帽
+              <a href="#" onclick="toggleDetail('d2-ski'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">⛷️</a>
+              <div id="d2-ski" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 預估費用</strong>：全套雪具+雪衣租借約 ¥8,000–10,000、一日纜車雪票約 ¥6,000–7,000、2 小時中文教練課依人數分攤約 ¥10,000–15,000/人。
+              </div>
+            </li>
+            <li><strong>10:00–12:00</strong> 上午 2 小時中文教練課（雙板入門）</li>
+            <li><strong>12:00–15:30</strong> 雪場午餐（約 ¥1,500）→ 下午初級綠線自由練習</li>
+            <li><strong>16:00</strong> 歸還裝備下山 → 晚餐「成吉思汗烤羊肉」或螃蟹（約 ¥4,000–6,000/人）</li>
+          </ul>
+          <div class="alert">✅ <strong>已查證 2027 營業資訊</strong>：2026/27 雪季高地區營業至 5/5、奧林匹亞區至 3/28，<strong>3/26（五）兩區皆正常營業</strong>。早上 JR 手稻站南口 3 號巴士常客滿，建議預約直達接駁車。</div>
+          <div style="margin-top:10px;">
+            <a href="#" onclick="toggleDetail('d2-guide'); return false;" style="font-size:13px; font-weight:600; color:#0284c7; text-decoration:none;">📖 當日攻略（特色・必買・必吃）▾</a>
+            <div id="d2-guide" style="display:none; margin-top:8px; padding:10px 12px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; font-size:13px; color:#334155;">
+              <strong>✨ 景點特色</strong>：1972 年札幌冬奧會場地，高地區可邊滑雪邊俯瞰札幌市景與石狩灣海景，雪質佳且初級綠線寬敞。<br />
+              <strong>🛍️ 推薦必買</strong>：雪場商店的札幌手稻限定紀念品、防曬護唇膏（雪地紫外線強）。<br />
+              <strong>🍽️ 推薦吃喝</strong>：雪場餐廳咖哩飯/拉麵補充熱量；晚上必吃「達摩成吉思汗」烤羊肉配札幌 Classic 生啤酒！
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="day-header">
+            <span class="day-title">Day 3｜旭川・美瑛雪原一日遊</span>
+            <span class="day-date">3/27（六）</span>
+          </div>
+          <ul class="timeline">
+            <li>
+              <strong>08:00</strong> 札幌站集合出發（建議參加一日遊巴士團）
+              <a href="#" onclick="toggleDetail('d3-tour'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚌</a>
+              <div id="d3-tour" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 交通</strong>：由札幌站北口/大通指定地點集合上車，專車接送免轉車。<br />
+                <strong>• 費用</strong>：一日遊巴士團約 ¥8,000–11,000/人（部分含旭山動物園門票 ¥1,000）。
+              </div>
+            </li>
+            <li><strong>10:30</strong> 旭山動物園（北極熊館、海豹館）</li>
+            <li><strong>14:00</strong> 美瑛拼布之路雪原（聖誕樹之木、七星之樹）</li>
+            <li><strong>15:30</strong> 白金青池 & 白鬚瀑布</li>
+            <li><strong>19:00</strong> 返回札幌，晚餐「札幌味噌拉麵」（約 ¥1,200/人）</li>
+          </ul>
+          <div class="alert">⚠️ <strong>已查證 2027 營業資訊</strong>：冬季開園至 4/7（10:30–15:30），<strong>3/27 正常開園</strong>；但「企鵝散步」通常於 3 月中旬積雪融化後結束，3/27 高機率已結束（企鵝館仍可參觀）。</div>
+          <div style="margin-top:10px;">
+            <a href="#" onclick="toggleDetail('d3-guide'); return false;" style="font-size:13px; font-weight:600; color:#0284c7; text-decoration:none;">📖 當日攻略（特色・必買・必吃）▾</a>
+            <div id="d3-guide" style="display:none; margin-top:8px; padding:10px 12px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; font-size:13px; color:#334155;">
+              <strong>✨ 景點特色</strong>：旭山動物園以「行動展示」聞名（海豹垂直泳道、北極熊跳水）；美瑛雪原與青池則是北海道經典明信片風景。<br />
+              <strong>🛍️ 推薦必買</strong>：旭山動物園限定北極熊/企鵝布偶與文具、美瑛選果（玉米麵包、紅豆麵包）。<br />
+              <strong>🍽️ 推薦吃喝</strong>：旭川名物「醬油拉麵」或回札幌吃「拉麵信玄 / 白樺山莊」味噌拉麵配煎餃。
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="day-header">
+            <span class="day-title">Day 4｜浪漫小樽港都・海鮮饗宴</span>
+            <span class="day-date">3/28（日）</span>
+          </div>
+          <ul class="timeline">
+            <li>
+              <strong>09:30</strong> 札幌搭 JR 快速 Airport 至小樽（靠右座位看海）
+              <a href="#" onclick="toggleDetail('d4-jr'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚆</a>
+              <div id="d4-jr" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 交通</strong>：JR 札幌站搭快速 Airport 至小樽站（約 35 分鐘）。<br />
+                <strong>• 費用</strong>：單程 ¥750（直接刷 Suica / ICOCA）。
+              </div>
+            </li>
+            <li><strong>10:15</strong> 小樽三角市場（早午餐吃帝王蟹腳、海鮮丼，約 ¥3,500–6,000/人）</li>
+            <li><strong>12:00</strong> 堺町通商店街（北一硝子、音樂盒堂、LeTAO、六花亭）</li>
+            <li>
+              <strong>15:30</strong> 天狗山展望台俯瞰小樽港
+              <a href="#" onclick="toggleDetail('d4-rope'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚠</a>
+              <div id="d4-rope" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 交通</strong>：小樽站前 4 號月台搭 9 號中央巴士至天狗山纜車站（約 17 分，¥240）。<br />
+                <strong>• 纜車費用</strong>：往返約 ¥1,600–1,800/人。
+              </div>
+            </li>
+            <li><strong>17:30</strong> 小樽運河煤氣燈散步拍照</li>
+            <li style="color:#7c3aed; font-weight:600;">
+              <strong>18:30</strong> 小樽神仏湯（家族風呂）— 吹完海風後泡私人湯屋暖身放鬆【可彈性取消】
+              <a href="#" onclick="toggleDetail('shinbutsu-transit'); return false;" title="點擊查看交通與費用說明" style="font-size:16px; margin-left:6px; text-decoration:none;">🚕</a>
+              <div id="shinbutsu-transit" style="display:none; margin-top:8px; padding:10px 12px; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:8px; color:#334155; font-weight:400; font-size:13px;">
+                <strong>• 從小樽運河前往（約 1.3–1.4 km）</strong>：走路約 15–18 分鐘，或搭計程車約 5 分鐘（冬天建議搭計程車，約 ¥700–900）。<br />
+                <strong>• 回札幌交通</strong>：泡完步行 4–5 分鐘即可到 <strong>JR 南小樽站</strong>，直接搭 JR 回札幌（¥750），不用走回小樽站。<br />
+                <strong>• 家族風呂費用（1 小時）</strong>：大人 1 人 ¥1,000、大人 2 人 ¥1,800（每人 ¥900）。<br />
+                <span style="font-size:12px; color:#64748b;">來源：<a href="https://shinbutuyu.com/" target="_blank" rel="noopener noreferrer">小樽神仏湯官網</a> ｜ <a href="https://onsen-life.com/facility/shinbutsuyu-onsen-public-bath" target="_blank" rel="noopener noreferrer">温泉ライフ</a></span>
+              </div>
+            </li>
+            <li><strong>20:00</strong> 搭 JR 快速 Airport 回札幌（¥750）</li>
+          </ul>
+          <div class="alert">✅ <strong>已查證 2027 營業資訊</strong>：天狗山纜車冬季營業至 <strong>2027/03/28（日）</strong>（3/29 起春季檢修），<strong>Day 4 剛好趕上冬季最後一天營業</strong>！</div>
+          <div style="margin-top:10px;">
+            <a href="#" onclick="toggleDetail('d4-guide'); return false;" style="font-size:13px; font-weight:600; color:#0284c7; text-decoration:none;">📖 當日攻略（特色・必買・必吃）▾</a>
+            <div id="d4-guide" style="display:none; margin-top:8px; padding:10px 12px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; font-size:13px; color:#334155;">
+              <strong>✨ 景點特色</strong>：小樽運河煤氣燈夜景浪漫經典；天狗山為《First Love》取景地，可俯瞰小樽港全景。<br />
+              <strong>🛍️ 推薦必買</strong>：LeTAO 雙層起司蛋糕 & 紅茶巧克力、六花亭朗姆葡萄奶油夾心餅、北一硝子玻璃工藝、小樽音樂盒。<br />
+              <strong>🍽️ 推薦吃喝</strong>：三角市場「滝波食堂」自選海鮮丼、政壽司、北菓樓「夢不思議泡芙」、LeTAO 現場吃鮮奶霜淇淋。
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="day-header">
+            <span class="day-title">Day 5｜札幌經典巡禮・藻岩山夜景</span>
+            <span class="day-date">3/29（一）</span>
+          </div>
+          <ul class="timeline">
+            <li>
+              <strong>09:30</strong> 二條市場早餐（烤帆立貝、海膽丼，約 ¥2,500–4,000/人）
+              <a href="#" onclick="toggleDetail('d5-sub'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚇</a>
+              <div id="d5-sub" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 本日票券建議</strong>：週一為平日，本日會搭 4 趟以上地鐵（二條市場 → 北海道神宮 → 白色戀人公園 → 藻岩山/市區），建議買<strong>平日地鐵一日券 ¥830</strong>（直接回本）。
+              </div>
+            </li>
+            <li><strong>11:00</strong> 北海道神宮（地鐵東西線「圓山公園站」步行 10 分）</li>
+            <li><strong>13:30</strong> 白色戀人公園（地鐵東西線「宮之澤站」步行 7 分，入館約 ¥800）</li>
+            <li>
+              <strong>17:30</strong> 藻岩山展望台看「日本新三大夜景」
+              <a href="#" onclick="toggleDetail('d5-moiwa'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚠</a>
+              <div id="d5-moiwa" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 交通</strong>：搭札幌市電至「纜車入口站」（¥230）轉免費接駁車至山麓站。<br />
+                <strong>• 費用</strong>：纜車＋迷你纜車往返套票約 ¥2,100/人。
+              </div>
+            </li>
+            <li><strong>20:00</strong> 薄野 / 札幌站最後採買藥妝、伴手禮</li>
+          </ul>
+          <div style="margin-top:10px;">
+            <a href="#" onclick="toggleDetail('d5-guide'); return false;" style="font-size:13px; font-weight:600; color:#0284c7; text-decoration:none;">📖 當日攻略（特色・必買・必吃）▾</a>
+            <div id="d5-guide" style="display:none; margin-top:8px; padding:10px 12px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; font-size:13px; color:#334155;">
+              <strong>✨ 景點特色</strong>：北海道神宮被雪松環繞超好拍；白色戀人公園如歐風童話城堡；藻岩山為「日本新三大夜景」之一。<br />
+              <strong>🛍️ 推薦必買</strong>：北海道神宮限定「拉拉熊御守 / 判官さま點心」、白色戀人鐵盒限定款、大丸百貨伴手禮。<br />
+              <strong>🍽️ 推薦吃喝</strong>：二條市場「どんぶり茶屋」海鮮丼、北海道神宮六花亭「判官さま（現烤紅豆麻糬）」、白色戀人熱可可與霜淇淋。
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="day-header">
+            <span class="day-title">Day 6｜新千歲機場・滿載返台</span>
+            <span class="day-date">3/30（二）</span>
+          </div>
+          <ul class="timeline">
+            <li>
+              <strong>09:30</strong> 飯店退房，搭 JR 快速 Airport 前往新千歲機場
+              <a href="#" onclick="toggleDetail('d6-jr'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚆</a>
+              <div id="d6-jr" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                <strong>• 交通</strong>：JR 札幌站搭快速 Airport 至新千歲機場（約 37 分鐘，10:15 抵達）。<br />
+                <strong>• 費用</strong>：自由席 ¥1,150（或指定席 u-seat ¥1,990，帶大件行李推薦指定席）。
+              </div>
+            </li>
+            <li><strong>10:15–12:15</strong> 國內線航廈採買（六花亭、北菓樓、Royce、Kinotoya 起司塔、一幻拉麵）</li>
+            <li><strong>12:15</strong> 前往國際線航廈辦理登機與託運</li>
+            <li><strong>13:55</strong> 台灣虎航 IT 261 返抵高雄（17:15 抵達）</li>
+          </ul>
+          <div style="margin-top:10px;">
+            <a href="#" onclick="toggleDetail('d6-guide'); return false;" style="font-size:13px; font-weight:600; color:#0284c7; text-decoration:none;">📖 當日攻略（特色・必買・必吃）▾</a>
+            <div id="d6-guide" style="display:none; margin-top:8px; padding:10px 12px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; font-size:13px; color:#334155;">
+              <strong>✨ 景點特色</strong>：新千歲機場國內線根本是大型伴手禮與美食樂園，建議預留至少 2 小時逛街。<br />
+              <strong>🛍️ 推薦必買</strong>：ROYCE' 生巧克力（記得加購保冷袋）、薯條三兄弟、SNOW CHEESE、北菓樓開拓米菓。<br />
+              <strong>🍽️ 推薦吃喝</strong>：拉麵道場「一幻鮮蝦拉麵」、Kinotoya 現烤半熟起司塔 & 極上牛乳霜淇淋。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Budget -->
+    <div id="budget" class="panel">
+      <div class="card">
+        <div class="budget-controls">
+          <div class="control-group">
+            <label>同行人數（人）</label>
+            <input type="number" id="peopleCount" value="2" min="1" onchange="calcBudget()" />
+          </div>
+          <div class="control-group">
+            <label>日幣匯率（JPY → TWD）</label>
+            <input type="number" id="fxRate" value="0.215" step="0.005" onchange="calcBudget()" />
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>項目</th>
+              <th>每人預估（日幣 ¥）</th>
+              <th>備註</th>
+            </tr>
+          </thead>
+          <tbody id="budgetRows">
+            <tr>
+              <td>✈️ 來回機票（台灣虎航）</td>
+              <td><input type="number" class="jpy-input" value="65000" onchange="calcBudget()" /></td>
+              <td>約 NT$14,000（含行李）</td>
+            </tr>
+            <tr>
+              <td>🏨 札幌住宿（5 晚分攤）</td>
+              <td><input type="number" class="jpy-input" value="45000" onchange="calcBudget()" /></td>
+              <td>每人每晚約 ¥9,000</td>
+            </tr>
+            <tr>
+              <td>⛷️ 滑雪全套（雪票+租借+教練）</td>
+              <td><input type="number" class="jpy-input" value="28000" onchange="calcBudget()" /></td>
+              <td>手稻滑雪場 + 2hr 中文教練</td>
+            </tr>
+            <tr>
+              <td>🚌 旭川美瑛一日遊巴士團</td>
+              <td><input type="number" class="jpy-input" value="10000" onchange="calcBudget()" /></td>
+              <td>含車資與部分門票</td>
+            </tr>
+            <tr>
+              <td>🚆 機場快線 / JR / 地鐵 / 巴士</td>
+              <td><input type="number" class="jpy-input" value="7470" onchange="calcBudget()" /></td>
+              <td>機場來回 ¥2,300 + 小樽來回 ¥1,500 + 手稻交通 ¥1,480 + 市區地鐵/市電/巴士 ¥2,190</td>
+            </tr>
+            <tr>
+              <td>🎫 纜車・門票・私人湯屋</td>
+              <td><input type="number" class="jpy-input" value="5500" onchange="calcBudget()" /></td>
+              <td>天狗山纜車 ¥1,700 + 藻岩山纜車 ¥2,100 + 白色戀人 ¥800 + 神仏湯 ¥900</td>
+            </tr>
+            <tr>
+              <td>🍜 每日餐飲（6 天）</td>
+              <td><input type="number" class="jpy-input" value="30000" onchange="calcBudget()" /></td>
+              <td>湯咖哩、烤肉、海鮮丼、拉麵</td>
+            </tr>
+            <tr>
+              <td>🛍️ 伴手禮與藥妝預備金</td>
+              <td><input type="number" class="jpy-input" value="20000" onchange="calcBudget()" /></td>
+              <td>新千歲機場 + 狸小路</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="summary-box">
+          <div class="stat">
+            <div class="stat-label">每人總計（日幣）</div>
+            <div class="stat-value" id="perPersonJpy">¥0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">每人總計（台幣）</div>
+            <div class="stat-value" id="perPersonTwd">NT$ 0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">全團總計（台幣）</div>
+            <div class="stat-value" id="totalTwd">NT$ 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Packing -->
+    <div id="packing" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>🎒 行李與滑雪裝備檢查表</h3>
+          <span id="packProgressText" style="font-size:13px; font-weight:700; color:var(--primary);">0 / 0 完成</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="packProgressBar"></div></div>
+
+        <div class="grid-2" id="checklistContainer"></div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Transit -->
+    <div id="transit" class="panel">
+      <div class="card">
+        <h3 style="margin-bottom:12px;">🚇 札幌地下鐵一日券划算試算</h3>
+        <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">
+          單程票價約 ¥210～¥380（以平均 ¥250 估算）。選擇當天是平日或週末，以及預計搭乘幾趟地鐵：
+        </p>
+        <div class="budget-controls">
+          <div class="control-group">
+            <label>搭乘日期類型</label>
+            <select id="dayType" onchange="calcTransit()">
+              <option value="weekday">平日（週一～五）¥830</option>
+              <option value="weekend">週末 / 假日（Donichika 券）¥520</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>當天預計搭乘趟數：<span id="rideCountLabel">3</span> 趟</label>
+            <input type="range" id="rideCount" min="1" max="8" value="3" oninput="calcTransit()" style="width:200px;" />
+          </div>
+        </div>
+        <div id="transitResult" class="transit-result"></div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Hotels -->
+    <div id="hotels" class="panel">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">🏨 札幌住宿候選比較與分析（晏哲 & 心如）</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
+          針對 2027/03/25–03/30（5 晚）自由行（含滑雪、一日遊團、狸小路採買）進行位置、設施與價格帶比較，方便旅伴共同討論決定。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%;">比較項目</th>
+              <th style="width:41%;">札幌薄野 63 昆特薩飯店（晏哲）</th>
+              <th style="width:41%;">S-Peria Hotel Sapporo（心如）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>地址位置</strong></td>
+              <td>南 6 条西 3 丁目（薄野鬧區南側）</td>
+              <td>南 3 条西 5 丁目（緊鄰狸小路商店街 40m）</td>
+            </tr>
+            <tr>
+              <td><strong>最近地鐵</strong></td>
+              <td>薄野站步行 5 分鐘 / 豐水薄野站 4 分鐘</td>
+              <td>薄野站步行 3 分鐘 / 大通站步行 5 分鐘</td>
+            </tr>
+            <tr>
+              <td><strong>參考房價</strong><br /><span style="font-size:11px; color:var(--muted);">3 月淡季估算</span></td>
+              <td>平日均價約 US$72（~NT$2,300/晚）、週末約 US$155（~NT$5,000/晚）；5 晚雙人房約 NT$16,800 起（來源：KAYAK）</td>
+              <td>同為薄野/狸小路 4 星級飯店，3 月下旬雙人房約 NT$2,500–4,500/晚（實際即時報價依 Agoda 選定日期與房型為準）</td>
+            </tr>
+            <tr>
+              <td><strong>大浴場 / SPA</strong></td>
+              <td>✅ 有（主打大浴場與三溫暖）</td>
+              <td>✅ 有（設有 Spa 大浴場與桑拿）</td>
+            </tr>
+            <tr>
+              <td><strong>逛街採買</strong></td>
+              <td>步行至狸小路約 10 分鐘；樓下餐廳與居酒屋極多</td>
+              <td><strong>下樓就是狸小路</strong>（有屋頂遮雪），藥妝採買完可直接放回飯店</td>
+            </tr>
+            <tr>
+              <td><strong>往返札幌站</strong></td>
+              <td>需搭地鐵南北線（2 站）或計程車</td>
+              <td>可搭地鐵（1–2 站）或<strong>走地下街（Chi-Ka-Ho）直通札幌站</strong>（約 15 分鐘，不淋雪）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="summary-box" style="margin-top:20px;">
+          <div class="stat" style="background:#ecfdf5;">
+            <div class="stat-label" style="color:#065f46;">🏆 綜合推薦（依本次行程動線）</div>
+            <div style="font-size:15px; font-weight:700; color:#065f46; margin-top:6px;">
+              S-Peria Hotel Sapporo（心如提案）
+            </div>
+            <p style="font-size:13px; color:#065f46; margin-top:6px;">
+              離大通站與地下街極近，早上趕滑雪接駁或旭川一日遊最穩；且就在狸小路旁，買完戰利品不用扛著走雪地。
+            </p>
+          </div>
+          <div class="stat" style="background:#eff6ff;">
+            <div class="stat-label" style="color:#1e40af;">🍻 替代考量（若偏好夜生活/宵夜）</div>
+            <div style="font-size:15px; font-weight:700; color:#1e40af; margin-top:6px;">
+              札幌薄野 63 昆特薩（晏哲提案）
+            </div>
+            <p style="font-size:13px; color:#1e40af; margin-top:6px;">
+              樓下就是薄野美食一級戰區，晚上吃成吉思汗烤肉、拉麵、居酒屋最方便，滑完雪泡三溫暖也很享受。
+            </p>
+          </div>
+        </div>
+
+        <h4 style="margin:24px 0 10px; color:var(--primary);">♨️ 不住宿・付費私人湯屋（日歸貸切風呂）推薦</h4>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          兩間市區飯店皆為公共大浴場，若想體驗包廂式私人湯屋，可考慮以下日歸設施（皆附來源供審核）：
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">設施名稱 / 地點</th>
+              <th style="width:48%;">私人湯屋資訊與費用</th>
+              <th style="width:28%;">資料來源</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>溫暖之宿 古川</strong><br /><span style="font-size:12px; color:var(--muted);">定山溪溫泉（札幌出發約 60 分）</span></td>
+              <td>溫泉旅館提供之日歸服務（<strong>不住宿亦可預約</strong>）：私人湯屋「檜風呂」，<strong>每室 ¥2,200 / 50 分鐘</strong>（可搭配定山溪日歸交通套票）。</td>
+              <td style="font-size:13px;"><a href="https://cjscene.com/yado-furu-jozankei.html" target="_blank" rel="noopener noreferrer">CJ 夫人日歸套票實測</a></td>
+            </tr>
+            <tr>
+              <td><strong>定山溪溫泉 花楓葉</strong><br /><span style="font-size:12px; color:var(--muted);">定山溪溫泉</span></td>
+              <td>溫泉旅館提供之日歸服務（<strong>不住宿亦可預約</strong>）：頂樓半露天私人湯屋，可一覽定山溪群山，每次 <strong>60 分鐘</strong>。</td>
+              <td style="font-size:13px;"><a href="https://shikanoyu.co.jp/tw/hanamomiji/spa/charter" target="_blank" rel="noopener noreferrer">花楓葉官方網站</a></td>
+            </tr>
+            <tr>
+              <td><strong>小樽神仏湯（家族風呂）</strong><br /><span style="font-size:12px; color:var(--muted);">小樽市（可搭配 Day 4）</span></td>
+              <td><strong>純日歸澡堂（無住宿服務）</strong>：專門提供包廂式家族風呂（完全私人空間），直接付費即可使用。</td>
+              <td style="font-size:13px;"><a href="https://shinbutuyu.com/familybath" target="_blank" rel="noopener noreferrer">小樽神仏湯官網</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 6: Sources -->
+    <div id="sources" class="panel">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">🔍 旅遊資訊查證紀錄與原始來源</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
+          所有影響行程的營業日期、交通與季節活動資訊皆統一記錄於此，並附上原始來源連結供人工審核。
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%;">項目 / 對應日期</th>
+              <th style="width:12%;">查證狀態</th>
+              <th style="width:42%;">查證結果摘要</th>
+              <th style="width:28%;">原始資料來源（點擊審核）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>札幌手稻滑雪場</strong><br /><span style="font-size:12px; color:var(--muted);">Day 2｜3/26（五）</span></td>
+              <td><span class="day-date" style="background:#ecfdf5; color:#065f46;">✅ 確定營業</span></td>
+              <td>2026/27 雪季高地區營業至 2027/5/5、Olympia 區至 2027/3/28，3/26 兩區皆正常營業。JR 手稻站南口 3 號巴士早上常客滿，建議預約直達接駁車。</td>
+              <td style="font-size:13px;">
+                • <a href="https://flyday.hk/sapporo-teine/" target="_blank" rel="noopener noreferrer">Flyday.hk 營業期間整理</a><br />
+                • <a href="https://www.fuyuski.co/blog/teine-ski-guide" target="_blank" rel="noopener noreferrer">FUYU SKI 交通巴士說明</a>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>旭山動物園 & 企鵝散步</strong><br /><span style="font-size:12px; color:var(--muted);">Day 3｜3/27（六）</span></td>
+              <td><span class="day-date" style="background:#fffbeb; color:#92400e;">⚠️ 活動可能結束</span></td>
+              <td>2026–2027 冬季開園至 2027/4/7（10:30–15:30），3/27 正常開園；但「企鵝散步」通常於 3 月中旬積雪融化後結束，3/27 高機率已無散步活動。</td>
+              <td style="font-size:13px;">
+                • <a href="https://ubakuvilla.com/zh-tw/news/022" target="_blank" rel="noopener noreferrer">UBAKU Villa 冬季開園資訊</a><br />
+                • <a href="https://hokkaido-campingcar.jp/zh/asahiyama-zoo-winter-penguin-walk-zh/" target="_blank" rel="noopener noreferrer">Hokkaido Camping Car 企鵝散步說明</a>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>小樽天狗山纜車</strong><br /><span style="font-size:12px; color:var(--muted);">Day 4｜3/28（日）</span></td>
+              <td><span class="day-date" style="background:#ecfdf5; color:#065f46;">✅ 末日營業</span></td>
+              <td>官方公告 2026–2027 冬季營業至 2027/3/28（日），3/29 起進入春季檢修公休（夏季 4/22 起），Day 4 剛好趕上冬季最後一天。</td>
+              <td style="font-size:13px;">
+                • <a href="https://tenguyama.ckk.chuo-bus.co.jp/zh/hours-and-fees" target="_blank" rel="noopener noreferrer">小樽天狗山纜車官方網站</a><br />
+                • <a href="https://www.visit-hokkaido.jp/tw/spot/detail_10038.html" target="_blank" rel="noopener noreferrer">HOKKAIDO LOVE! 官方旅遊網</a>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>住宿候選 1：札幌薄野63昆特薩飯店</strong><br /><span style="font-size:12px; color:var(--muted);">晏哲新增｜南6条西3丁目</span></td>
+              <td><span class="day-date" style="background:#eff6ff; color:#1e40af;">🏨 住宿評估</span></td>
+              <td>薄野站步行約 5 分鐘、豐水薄野站約 4 分鐘。主打大浴場與三溫暖，鄰近薄野夜生活與餐廳區，步行至狸小路約 10 分鐘。</td>
+              <td style="font-size:13px;">
+                • <a href="https://quintessahotels.com/susukino63/tw/" target="_blank" rel="noopener noreferrer">飯店官方網站</a><br />
+                • <a href="https://www.agoda.com/sh-app/XdBlVoNP4Iw" target="_blank" rel="noopener noreferrer">Agoda 連結（晏哲提供）</a>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>住宿候選 2：S-Peria Hotel Sapporo</strong><br /><span style="font-size:12px; color:var(--muted);">心如新增｜南3条西5丁目</span></td>
+              <td><span class="day-date" style="background:#eff6ff; color:#1e40af;">🏨 住宿評估</span></td>
+              <td>位於狸小路旁，薄野站步行 3 分鐘、大通站步行 5 分鐘，可走地下街（Chi-Ka-Ho / Pole Town）直通札幌站，亦設有大浴場。</td>
+              <td style="font-size:13px;">
+                • <a href="https://www.s-peria.com/sapporo/cn/access/" target="_blank" rel="noopener noreferrer">飯店官方交通資訊</a><br />
+                • <a href="https://www.agoda.com/sh-app/oL19q54QvfK" target="_blank" rel="noopener noreferrer">Agoda 連結（心如提供）</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleDetail(id) {
+      const el = document.getElementById(id);
+      el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function calcBudget() {
+      const people = Math.max(1, parseInt(document.getElementById('peopleCount').value || 1));
+      const rate = parseFloat(document.getElementById('fxRate').value || 0.215);
+      let jpy = 0;
+      document.querySelectorAll('.jpy-input').forEach(inp => {
+        jpy += parseFloat(inp.value || 0);
+      });
+      const twd = Math.round(jpy * rate);
+      document.getElementById('perPersonJpy').textContent = '¥' + jpy.toLocaleString();
+      document.getElementById('perPersonTwd').textContent = 'NT$ ' + twd.toLocaleString();
+      document.getElementById('totalTwd').textContent = 'NT$ ' + (twd * people).toLocaleString();
+    }
+
+    const packingGroups = [
+      {
+        title: "📄 證件與上網",
+        items: ["護照（效期 6 個月以上）", "Visit Japan Web QR Code", "日本 eSIM / 漫遊開通", "實體日幣現金 + 海外高回饋信用卡", "手機 Suica / ICOCA（綁定 Apple Pay）"]
+      },
+      {
+        title: "⛷️ 滑雪必備（雪場通常不租貼身衣物）",
+        items: ["雪鏡（Goggles，建議防霧）", "防水滑雪手套", "脖圍 / 面罩（防風保暖）", "滑雪長襪（厚款、過小腿）", "內層排汗衣 + 中層刷毛衣（洋蔥式穿法）"]
+      },
+      {
+        title: "🧥 日常保暖穿搭",
+        items: ["防風防水羽絨外套", "防滑防水雪靴（市區融雪路面很滑）", "毛帽、暖暖包（貼式+手握式）", "保濕乳液、護唇膏（北海道極乾燥）"]
+      },
+      {
+        title: "🔌 電子與其他",
+        items: ["行動電源（低溫耗電快，務必隨身帶）", "多孔充電器與充電線", "常備藥品（感冒藥、止痛藥、肌肉痠痛貼布）"]
+      }
+    ];
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = '';
+      packingGroups.forEach((g, gi) => {
+        const box = document.createElement('div');
+        box.innerHTML = `<h4 style="margin-bottom:8px; color:var(--primary);">${g.title}</h4>`;
+        g.items.forEach((item, ii) => {
+          const label = document.createElement('label');
+          label.className = 'check-item';
+          label.innerHTML = `<input type="checkbox" onchange="toggleCheck(this)" /><span>${item}</span>`;
+          box.appendChild(label);
+        });
+        container.appendChild(box);
+      });
+      updateProgress();
+    }
+
+    function toggleCheck(cb) {
+      cb.parentElement.classList.toggle('done', cb.checked);
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const all = document.querySelectorAll('#checklistContainer input[type="checkbox"]');
+      const checked = document.querySelectorAll('#checklistContainer input[type="checkbox"]:checked');
+      const pct = all.length ? Math.round((checked.length / all.length) * 100) : 0;
+      document.getElementById('packProgressBar').style.width = pct + '%';
+      document.getElementById('packProgressText').textContent = `${checked.length} / ${all.length} 完成 (${pct}%)`;
+    }
+
+    function calcTransit() {
+      const type = document.getElementById('dayType').value;
+      const rides = parseInt(document.getElementById('rideCount').value);
+      document.getElementById('rideCountLabel').textContent = rides;
+      const passPrice = type === 'weekend' ? 520 : 830;
+      const passName = type === 'weekend' ? 'Donichika 券（¥520）' : '平日地鐵一日券（¥830）';
+      const estSingle = rides * 250;
+      const res = document.getElementById('transitResult');
+      if (estSingle >= passPrice) {
+        res.style.background = '#ecfdf5';
+        res.style.color = '#065f46';
+        res.textContent = `✅ 建議購買「${passName}」！搭 ${rides} 趟單程約 ¥${estSingle}，買一日券約省 ¥${estSingle - passPrice}。`;
+      } else {
+        res.style.background = '#eff6ff';
+        res.style.color = '#1e40af';
+        res.textContent = `💳 建議直接刷 Suica / ICOCA！搭 ${rides} 趟約 ¥${estSingle}，比買 ${passName} 更省 ¥${passPrice - estSingle}。`;
+      }
+    }
+
+    calcBudget();
+    renderChecklist();
+    calcTransit();
+  </script>
+</body>
+</html>
