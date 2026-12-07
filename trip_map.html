@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 北海道 6 天 5 夜・全螢幕互動行程地圖</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; display: flex; flex-direction: column; height: 100vh; background: #0f172a; color: #f8fafc; }
+    .topbar {
+      padding: 10px 16px; background: #0f172a; border-bottom: 1px solid #334155;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover, .btn.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+    .back { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; }
+    #tripMap { flex: 1; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="filters">
+      <strong style="font-size:14px; margin-right:6px;">🗺️ 北海道行程地圖</strong>
+      <button class="btn active" onclick="filterTripMap('all', this)">全部 6 天</button>
+      <button class="btn" onclick="filterTripMap(1, this)">Day 1 札幌</button>
+      <button class="btn" onclick="filterTripMap(2, this)">Day 2 手稻</button>
+      <button class="btn" onclick="filterTripMap(3, this)">Day 3 旭川美瑛</button>
+      <button class="btn" onclick="filterTripMap(4, this)">Day 4 小樽</button>
+      <button class="btn" onclick="filterTripMap(5, this)">Day 5 札幌夜景</button>
+      <button class="btn" onclick="filterTripMap(6, this)">Day 6 返台</button>
+    </div>
+    <a class="back" href="index.html">← 返回儀表板</a>
+  </div>
+  <div id="tripMap"></div>
+
+  <script>
+    const dayColors = { 1:'#2563eb', 2:'#0891b2', 3:'#16a34a', 4:'#9333ea', 5:'#ea580c', 6:'#dc2626' };
+    const tripSpots = [
+      { day:1, name:'新千歲機場 (CTS)', lat:42.7752, lng:141.6923 },
+      { day:1, name:'JR 札幌站', lat:43.0687, lng:141.3508 },
+      { day:1, name:'大通公園', lat:43.0600, lng:141.3510 },
+      { day:1, name:'狸小路 / 薄野', lat:43.0568, lng:141.3536 },
+      { day:2, name:'JR 札幌站', lat:43.0687, lng:141.3508 },
+      { day:2, name:'札幌手稻滑雪場', lat:43.0956, lng:141.2025 },
+      { day:3, name:'JR 札幌站', lat:43.0687, lng:141.3508 },
+      { day:3, name:'旭山動物園', lat:43.7681, lng:142.4796 },
+      { day:3, name:'美瑛拼布之路', lat:43.6005, lng:142.4355 },
+      { day:3, name:'白金青池', lat:43.4934, lng:142.6140 },
+      { day:3, name:'白鬚瀑布', lat:43.4757, lng:142.6396 },
+      { day:4, name:'JR 札幌站', lat:43.0687, lng:141.3508 },
+      { day:4, name:'小樽三角市場', lat:43.1977, lng:140.9922 },
+      { day:4, name:'堺町通商店街', lat:43.1945, lng:141.0051 },
+      { day:4, name:'天狗山展望台', lat:43.1753, lng:140.9735 },
+      { day:4, name:'小樽運河', lat:43.1994, lng:141.0017 },
+      { day:4, name:'小樽神仏湯（可彈性取消）', lat:43.1862, lng:141.0072 },
+      { day:5, name:'二條市場', lat:43.0585, lng:141.3586 },
+      { day:5, name:'北海道神宮', lat:43.0542, lng:141.3077 },
+      { day:5, name:'白色戀人公園', lat:43.0886, lng:141.2708 },
+      { day:5, name:'藻岩山展望台', lat:43.0226, lng:141.3223 },
+      { day:6, name:'JR 札幌站', lat:43.0687, lng:141.3508 },
+      { day:6, name:'新千歲機場 (CTS)', lat:42.7752, lng:141.6923 }
+    ];
+
+    const tripMap = L.map('tripMap').setView([43.15, 141.45], 9);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(tripMap);
+    const tripLayerGroup = L.layerGroup().addTo(tripMap);
+
+    function filterTripMap(dayFilter, btn) {
+      if (btn) {
+        document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      tripLayerGroup.clearLayers();
+      const daysToShow = dayFilter === 'all' ? [1,2,3,4,5,6] : [dayFilter];
+      const bounds = [];
+      daysToShow.forEach(d => {
+        const pts = tripSpots.filter(s => s.day === d);
+        if (!pts.length) return;
+        L.polyline(pts.map(p => [p.lat, p.lng]), { color: dayColors[d], weight: 4, opacity: 0.85 }).addTo(tripLayerGroup);
+        pts.forEach(p => {
+          bounds.push([p.lat, p.lng]);
+          const gUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+          L.circleMarker([p.lat, p.lng], {
+            radius: 8, fillColor: dayColors[d], color: '#fff', weight: 2, fillOpacity: 0.95
+          }).bindPopup(`<strong>Day ${p.day}・${p.name}</strong><br/><a href="${gUrl}" target="_blank" rel="noopener noreferrer">🗺️ 在 Google Maps 開啟 ↗</a>`).addTo(tripLayerGroup);
+        });
+      });
+      if (bounds.length) tripMap.fitBounds(bounds, { padding: [40, 40] });
+    }
+    filterTripMap('all');
+  </script>
+</body>
+</html>
