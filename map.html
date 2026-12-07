@@ -15,15 +15,26 @@
     .stations { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
     .pill { background: #1e3a8a; color: #e0f2fe; padding: 4px 10px; border-radius: 999px; border: 1px solid #3b82f6; font-weight: 600; }
     .pill.sub { background: #065f46; border-color: #10b981; color: #d1fae5; }
-    .back { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: #334155; border-color: #38bdf8; }
+    .back { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; margin-left: 6px; }
     .map-wrap { padding: 12px; text-align: center; overflow: auto; }
-    img { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    img {
+      max-width: 100%; height: auto; border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      cursor: zoom-in; transition: width 0.2s ease;
+    }
+    img.zoomed { max-width: none; cursor: zoom-out; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div>
-      <strong style="font-size:15px;">🗺️ 北海道交通圖（100% 高解析度原圖）</strong>
+      <strong style="font-size:15px;">🗺️ 北海道交通圖（點擊圖片可放大 / 縮小）</strong>
       <div class="stations" style="margin-top:6px;">
         <span class="pill">🚆 JR 新千歲機場</span>
         <span class="pill">🚆 JR 札幌</span>
@@ -35,10 +46,32 @@
         <span class="pill sub">🚇 地鐵 宮之澤</span>
       </div>
     </div>
-    <a class="back" href="index.html">← 返回行程儀表板</a>
+    <div class="controls">
+      <button class="btn" onclick="setZoom(1)">適合螢幕</button>
+      <button class="btn" onclick="setZoom(1.8)">🔍 放大 1.8x</button>
+      <button class="btn" onclick="setZoom(2.8)">🔍 放大 2.8x</button>
+      <a class="back" href="index.html">← 返回儀表板</a>
+    </div>
   </div>
   <div class="map-wrap">
-    <img src="hokkaido_map.jpg" alt="北海道交通路線圖（高解析度原圖）" />
+    <img id="mapImg" src="hokkaido_map.jpg" alt="北海道交通路線圖（高解析度原圖）" onclick="toggleZoom()" />
   </div>
+  <script>
+    let currentScale = 1;
+    const img = document.getElementById('mapImg');
+    function setZoom(scale) {
+      currentScale = scale;
+      if (scale <= 1) {
+        img.classList.remove('zoomed');
+        img.style.width = '';
+      } else {
+        img.classList.add('zoomed');
+        img.style.width = Math.round(scale * 100) + '%';
+      }
+    }
+    function toggleZoom() {
+      setZoom(currentScale > 1 ? 1 : 2.2);
+    }
+  </script>
 </body>
 </html>
