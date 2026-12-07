@@ -364,7 +364,7 @@
 
           <div id="d3-alt" style="display:none;">
             <div class="day-header">
-              <span class="day-title">Day 3｜札幌市區慢活・逛街採買 <a href="#" onclick="toggleDay3('orig'); return false;" style="font-size:12px; font-weight:600; color:#0284c7; margin-left:6px; text-decoration:underline;">↩️ 原方案</a></span>
+              <span class="day-title">Day 3｜札幌市區慢活・逛街採買 <a href="#" onclick="toggleDay3('orig'); return false;" style="font-size:12px; font-weight:600; color:#0284c7; margin-left:6px; text-decoration:underline;">↩️ 原方案</a> <a href="#" onclick="openD3AltModal(); return false;" style="font-size:12px; font-weight:600; color:#059669; margin-left:6px; text-decoration:underline;">📊 優缺點分析</a></span>
               <span class="day-date">3/27（六）</span>
             </div>
             <ul class="timeline">
@@ -1012,6 +1012,32 @@
     function closeDonichikaModal() {
       document.getElementById('donichikaModal').style.display = 'none';
     }
+    function openD3AltModal() {
+      document.getElementById('d3AltModal').style.display = 'flex';
+    }
+    function closeD3AltModal() {
+      document.getElementById('d3AltModal').style.display = 'none';
+    }
   </script>
+  <!-- Day 3 Alt Modal -->
+  <div id="d3AltModal" onclick="if(event.target===this) closeD3AltModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; max-width:500px; width:100%; border-radius:14px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.25); position:relative;">
+      <button onclick="closeD3AltModal()" style="position:absolute; top:12px; right:14px; border:none; background:none; font-size:20px; cursor:pointer; color:#64748b;">✕</button>
+      <h3 style="color:#065f46; margin-bottom:10px;">📊 Day 3 改為「札幌市區」優缺點分析</h3>
+      <p style="font-size:13.5px; font-weight:700; color:#065f46; margin-bottom:6px;">✅ 改為「札幌市區」的優點</p>
+      <ul style="font-size:13px; color:#334155; padding-left:18px; line-height:1.65; margin-bottom:12px;">
+        <li><strong>滑完雪剛好休息</strong>：Day 2 滑一整天雪通常會全身痠痛，Day 3 不用 08:00 早起搭 10 小時巴士，可以睡到自然醒、悠閒逛街。</li>
+        <li><strong>避開企鵝散步空窗期</strong>：已查證 3/27 旭山動物園「企鵝散步」高機率已結束，少了一個冬季最大亮點。</li>
+        <li><strong>省預算＋逛個夠</strong>：每人可省下約 ¥10,000 團費，還能好好逛札幌站百貨（大丸、Stellar Place）、大通地下街、北海道大學或札幌啤酒博物館。</li>
+      </ul>
+      <p style="font-size:13.5px; font-weight:700; color:#92400e; margin-bottom:6px;">⚠️ 唯一可惜的地方</p>
+      <p style="font-size:13px; color:#334155; line-height:1.65; margin-bottom:12px;">
+        會錯過美瑛雪原、白金青池 & 白鬚瀑布的雪景（如果旅伴很想看雪原大片風景，就還是值得跟團去一趟）。
+      </p>
+      <div style="padding:10px 12px; background:#ecfdf5; border:1px solid #6ee7b7; border-radius:8px; font-size:13px; color:#065f46;">
+        👉 <strong>建議</strong>：如果大家對「沒有企鵝散步的動物園」還好，改成札幌市區慢活逛街非常順、體力也最舒服！
+      </div>
+    </div>
+  </div>
 </body>
 </html>
