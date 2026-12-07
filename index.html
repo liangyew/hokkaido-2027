@@ -364,7 +364,7 @@
 
           <div id="d3-alt" style="display:none;">
             <div class="day-header">
-              <span class="day-title">Day 3｜札幌市區慢活・逛街採買 <a href="#" onclick="toggleDay3('orig'); return false;" style="font-size:12px; font-weight:600; color:#0284c7; margin-left:6px; text-decoration:underline;">↩️ 原方案</a> <a href="#" onclick="openD3AltModal(); return false;" style="font-size:12px; font-weight:600; color:#059669; margin-left:6px; text-decoration:underline;">📊 優缺點分析</a></span>
+              <span class="day-title">Day 3｜札幌市區慢活・逛街採買 <a href="#" onclick="toggleDay3('orig'); return false;" style="font-size:12px; font-weight:600; color:#0284c7; margin-left:6px; text-decoration:underline;">↩️ 原方案</a> <a href="#" onclick="openD3AltModal(); return false;" style="font-size:12px; font-weight:600; color:#059669; margin-left:6px; text-decoration:underline;">📊 優缺點分析</a> <a href="#" onclick="openD3SpotsModal(); return false;" style="font-size:12px; font-weight:600; color:#7c3aed; margin-left:6px; text-decoration:underline;">📍 參考景點</a></span>
               <span class="day-date">3/27（六）</span>
             </div>
             <ul class="timeline">
@@ -1018,7 +1018,28 @@
     function closeD3AltModal() {
       document.getElementById('d3AltModal').style.display = 'none';
     }
+    function openD3SpotsModal() {
+      document.getElementById('d3SpotsModal').style.display = 'flex';
+    }
+    function closeD3SpotsModal() {
+      document.getElementById('d3SpotsModal').style.display = 'none';
+    }
   </script>
+  <!-- Day 3 Spots Modal -->
+  <div id="d3SpotsModal" onclick="if(event.target===this) closeD3SpotsModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; max-width:520px; width:100%; border-radius:14px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.25); position:relative; max-height:85vh; overflow-y:auto;">
+      <button onclick="closeD3SpotsModal()" style="position:absolute; top:12px; right:14px; border:none; background:none; font-size:20px; cursor:pointer; color:#64748b;">✕</button>
+      <h3 style="color:#6d28d9; margin-bottom:10px;">📍 札幌市區參考景點＆交通（可用 ¥520 Donichika 券）</h3>
+      <ul style="font-size:13px; color:#334155; padding-left:18px; line-height:1.7;">
+        <li><strong>AOAO SAPPORO（都市型水族館）</strong>：位於狸小路旁 moyuk SAPPORO 大樓，營業至 22:00，有企鵝、水母與調酒咖啡廳。<br /><span style="color:#0284c7;">🚇 交通：地鐵南北線「大通站」或「薄野站」步行 3 分鐘。</span></li>
+        <li style="margin-top:6px;"><strong>札幌工廠（Sapporo Factory）</strong>：紅磚廠房改建的大型室內商場，有挑高玻璃溫室與戶外品牌（Mont-bell、TNF 等），冬天不怕冷。<br /><span style="color:#0284c7;">🚇 交通：地鐵東西線「巴士中心前站」8 號出口步行 3 分鐘。</span></li>
+        <li style="margin-top:6px;"><strong>中島公園 & 豐平館</strong>：大片雪景公園搭配明治時期藍白洋風建築，人少好拍。<br /><span style="color:#0284c7;">🚇 交通：地鐵南北線「中島公園站」1 號或 3 號出口即達。</span></li>
+        <li style="margin-top:6px;"><strong>羊之丘展望台</strong>：有經典克拉克博士銅像與大片雪原風景（註：雪上樂園只到 3 月上旬，3/27 主要是拍照看景與吃烤羊肉）。<br /><span style="color:#0284c7;">🚇+🚌 交通：地鐵東豐線「福住站」3 號出口轉搭福84號巴士約 10 分鐘（單程 ¥240）。</span></li>
+        <li style="margin-top:6px;"><strong>北海道廳舊本廳舍（紅磚廳舍）& 時計台</strong>：經典地標建築，適合散步拍照。<br /><span style="color:#0284c7;">🚇 交通：地鐵「札幌站」或「大通站」步行 5–8 分鐘。</span></li>
+      </ul>
+    </div>
+  </div>
+</body>
   <!-- Day 3 Alt Modal -->
   <div id="d3AltModal" onclick="if(event.target===this) closeD3AltModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#fff; max-width:500px; width:100%; border-radius:14px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.25); position:relative;">
