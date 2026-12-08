@@ -334,7 +334,7 @@
         <div class="card">
           <div id="d3-orig">
             <div class="day-header">
-              <span class="day-title">Day 3｜旭川・美瑛雪原一日遊 <a href="#" onclick="toggleDay3('alt'); return false;" style="font-size:12px; font-weight:600; color:#0284c7; margin-left:6px; text-decoration:underline;">🔄 替代方案</a></span>
+              <span class="day-title">Day 3｜旭川・美瑛雪原一日遊 <a href="#" onclick="toggleDay3('light'); return false;" style="font-size:12px; font-weight:600; color:#7c3aed; margin-left:6px; text-decoration:underline;">🌙 晚出發點燈</a> <a href="#" onclick="toggleDay3('alt'); return false;" style="font-size:12px; font-weight:600; color:#0284c7; margin-left:6px; text-decoration:underline;">🔄 市區替代</a></span>
               <span class="day-date">3/27（六）</span>
             </div>
             <ul class="timeline">
@@ -408,6 +408,28 @@
                 <strong>🍽️ 推薦吃喝</strong>：札幌啤酒博物館「開拓使麥酒」三種現榨試飲、大丸百貨「六花亭 / 北菓樓」甜點、札幌站拉麵共和國「白樺山莊 / 空」味噌拉麵。
               </div>
             </div>
+          <div id="d3-light" style="display:none;">
+            <div class="day-header">
+              <span class="day-title">Day 3｜美瑛・精靈露臺晚出發點燈 <a href="#" onclick="toggleDay3('orig'); return false;" style="font-size:12px; font-weight:600; color:#0284c7; margin-left:6px; text-decoration:underline;">↩️ 原方案</a> <a href="#" onclick="toggleDay3('alt'); return false;" style="font-size:12px; font-weight:600; color:#059669; margin-left:6px; text-decoration:underline;">🔄 市區替代</a></span>
+              <span class="day-date">3/27（六）</span>
+            </div>
+            <ul class="timeline">
+              <li>
+                <strong>10:30</strong> 大通出發（10:40 札幌站北口）
+                <a href="#" onclick="toggleDetail('d3-light-bus'); return false;" title="點擊查看交通與費用說明" style="font-size:15px; margin-left:6px; text-decoration:none;">🚌</a>
+                <div id="d3-light-bus" style="display:none; margin-top:6px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#334155; font-size:13px;">
+                  <strong>• 集合</strong>：10:30 大通西1-1-6 / 10:40 札幌站北口團體巴士停車場（提前 10 分鐘抵達）。<br />
+                  <strong>• 費用</strong>：Klook 團費 <strong>NT$ 1,852/人</strong>（不含餐食與保險，無旭山動物園）。<br />
+                  <a href="https://www.klook.com/zh-TW/activity/105219-asahikawa-zoo-ningle-terrace-shirahige-waterfall-day-tour-private-tour-sapporo/" target="_blank" rel="noopener noreferrer">Klook 活動頁面 ↗</a>
+                </div>
+              </li>
+              <li><strong>13:10</strong> 美瑛聖誕樹（30 分鐘）→ <strong>13:50</strong> Ken & Mary 之樹（車覽 5 分鐘）</li>
+              <li><strong>14:30</strong> 四季彩之丘（1 小時，可自費體驗雪地摩托車）</li>
+              <li><strong>16:40</strong> 白金青池點燈（30 分鐘，視天候狀況）</li>
+              <li><strong>18:20</strong> 森林精靈露臺點燈（40 分鐘，童話木屋群）</li>
+              <li><strong>21:30–21:50</strong> 返回札幌站北口 / 大通公園 31 號門</li>
+            </ul>
+            <div class="alert" style="background:#f5f3ff; border-color:#ddd6fe; color:#5b21b6;">🌙 <strong>晚出發優勢</strong>：早上可睡晚一點恢復滑雪體力，傍晚剛好看到青池與森林精靈露臺點燈！（記得自備輕食與另保旅平險）</div>
           </div>
         </div>
 
@@ -864,6 +886,7 @@
     function toggleDay3(mode) {
       document.getElementById('d3-orig').style.display = mode === 'orig' ? 'block' : 'none';
       document.getElementById('d3-alt').style.display = mode === 'alt' ? 'block' : 'none';
+      document.getElementById('d3-light').style.display = mode === 'light' ? 'block' : 'none';
     }
 
     function switchTab(id, btn) {
