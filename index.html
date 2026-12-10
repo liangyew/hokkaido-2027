@@ -610,6 +610,7 @@
             <tr>
               <th>項目</th>
               <th>每人預估（日幣 ¥）</th>
+              <th>每人預估（台幣 NT$）</th>
               <th>備註</th>
             </tr>
           </thead>
@@ -617,41 +618,49 @@
             <tr>
               <td>✈️ 來回機票（台灣虎航）</td>
               <td><input type="number" class="jpy-input" value="65000" onchange="calcBudget()" /></td>
+              <td class="twd-cell" style="font-weight:700; color:var(--primary);"></td>
               <td>約 NT$14,000（含行李）</td>
             </tr>
             <tr>
               <td>🏨 札幌住宿（5 晚・已預訂）</td>
               <td><input type="number" class="jpy-input" value="33200" onchange="calcBudget()" /></td>
+              <td class="twd-cell" style="font-weight:700; color:var(--primary);"></td>
               <td>威斯特酒店 札幌（大通）雙床房 2 間（每間 ¥66,400，現場另付稅金）</td>
             </tr>
             <tr>
               <td>⛷️ 滑雪全套（已預訂 Klook 4 人團）</td>
               <td><input type="number" class="jpy-input" value="55344" onchange="calcBudget()" /></td>
+              <td class="twd-cell" style="font-weight:700; color:var(--primary);"></td>
               <td>Klook【D】尊享單板（每人 NT$11,899，含專車+教學+全套裝備+保險）</td>
             </tr>
             <tr>
               <td>🚌 旭川美瑛一日遊巴士團</td>
               <td><input type="number" class="jpy-input" value="10000" onchange="calcBudget()" /></td>
+              <td class="twd-cell" style="font-weight:700; color:var(--primary);"></td>
               <td>含車資與部分門票</td>
             </tr>
             <tr>
               <td>🚆 機場快線 / JR / 地鐵 / 巴士</td>
               <td><input type="number" class="jpy-input" value="5990" onchange="calcBudget()" /></td>
+              <td class="twd-cell" style="font-weight:700; color:var(--primary);"></td>
               <td>機場來回 ¥2,300 + 小樽來回 ¥1,500 + 市區地鐵/市電/巴士 ¥2,190（Day 2 專車已含於滑雪團）</td>
             </tr>
             <tr>
               <td>🎫 纜車・門票・私人湯屋</td>
               <td><input type="number" class="jpy-input" value="5500" onchange="calcBudget()" /></td>
+              <td class="twd-cell" style="font-weight:700; color:var(--primary);"></td>
               <td>天狗山纜車 ¥1,700 + 藻岩山纜車 ¥2,100 + 白色戀人 ¥800 + 神仏湯 ¥900</td>
             </tr>
             <tr>
               <td>🍜 每日餐飲（6 天）</td>
               <td><input type="number" class="jpy-input" value="30000" onchange="calcBudget()" /></td>
+              <td class="twd-cell" style="font-weight:700; color:var(--primary);"></td>
               <td>湯咖哩、烤肉、海鮮丼、拉麵</td>
             </tr>
             <tr>
               <td>🛍️ 伴手禮與藥妝預備金</td>
               <td><input type="number" class="jpy-input" value="20000" onchange="calcBudget()" /></td>
+              <td class="twd-cell" style="font-weight:700; color:var(--primary);"></td>
               <td>新千歲機場 + 狸小路</td>
             </tr>
           </tbody>
@@ -1017,8 +1026,14 @@
       const people = Math.max(1, parseInt(document.getElementById('peopleCount').value || 1));
       const rate = parseFloat(document.getElementById('fxRate').value || 0.215);
       let jpy = 0;
-      document.querySelectorAll('.jpy-input').forEach(inp => {
-        jpy += parseFloat(inp.value || 0);
+      document.querySelectorAll('#budgetRows tr').forEach(row => {
+        const inp = row.querySelector('.jpy-input');
+        const cell = row.querySelector('.twd-cell');
+        if (inp) {
+          const val = parseFloat(inp.value || 0);
+          jpy += val;
+          if (cell) cell.textContent = 'NT$ ' + Math.round(val * rate).toLocaleString();
+        }
       });
       const twd = Math.round(jpy * rate);
       document.getElementById('perPersonJpy').textContent = '¥' + jpy.toLocaleString();
