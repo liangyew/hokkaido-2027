@@ -597,7 +597,7 @@
         <div class="budget-controls">
           <div class="control-group">
             <label>同行人數（人）</label>
-            <input type="number" id="peopleCount" value="2" min="1" onchange="calcBudget()" />
+            <input type="number" id="peopleCount" value="4" min="1" onchange="calcBudget()" />
           </div>
           <div class="control-group">
             <label>日幣匯率（JPY → TWD）</label>
@@ -620,9 +620,9 @@
               <td>約 NT$14,000（含行李）</td>
             </tr>
             <tr>
-              <td>🏨 札幌住宿（5 晚分攤）</td>
-              <td><input type="number" class="jpy-input" value="45000" onchange="calcBudget()" /></td>
-              <td>每人每晚約 ¥9,000</td>
+              <td>🏨 札幌住宿（5 晚・已預訂）</td>
+              <td><input type="number" class="jpy-input" value="33200" onchange="calcBudget()" /></td>
+              <td>威斯特酒店 札幌（大通）雙床房 2 間（每間 ¥66,400，現場另付稅金）</td>
             </tr>
             <tr>
               <td>⛷️ 滑雪全套（雪票+租借+教練）</td>
@@ -719,8 +719,17 @@
 
     <!-- Tab 5: Hotels -->
     <div id="hotels" class="panel">
+      <div class="card" style="border:2px solid #10b981; background:#ecfdf5;">
+        <h3 style="color:#065f46; margin-bottom:8px;">✅ 已確定預訂：威斯特酒店 札幌（大通）Hotel Vista Sapporo Odori</h3>
+        <p style="font-size:13.5px; color:#065f46; line-height:1.7;">
+          • <strong>入住 / 退房</strong>：2027/03/25（四）14:00 入住 ～ 03/30（二）11:00 退房（共 5 晚，不含餐）<br />
+          • <strong>房型與人數</strong>：<strong>雙床房（禁煙）× 2 間</strong>，共 4 人（你、哲、如、利）<br />
+          • <strong>住宿費用</strong>：每間 5 晚 <strong>¥66,400</strong>（2 間合計 ¥132,800，<strong>每人 ¥33,200</strong>；入湯稅／地方住宿稅另於現場支付）<br />
+          • <strong>位置優勢</strong>：就在狸小路商店街旁（大通站 / 薄野站步行可達），逛街採買與搭車都超方便！
+        </p>
+      </div>
       <div class="card">
-        <h3 style="margin-bottom:8px;">🏨 札幌住宿候選比較與分析（哲 & 如）</h3>
+        <h3 style="margin-bottom:8px;">🏨 札幌住宿候選比較與分析（原討論紀錄）</h3>
         <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
           針對 2027/03/25–03/30（5 晚）自由行（含滑雪、一日遊團、狸小路採買）進行位置、設施與價格帶比較，方便旅伴共同討論決定。
         </p>
