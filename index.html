@@ -233,6 +233,26 @@
       font-weight: 600;
       font-size: 15px;
     }
+    .back-to-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 999;
+      background: var(--primary, #0284c7);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .back-to-top:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
   </style>
 </head>
 <body>
@@ -1489,6 +1509,7 @@
       </ul>
     </div>
   </div>
+  <button class="back-to-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="回到最上面">↑ TOP</button>
 </body>
   <!-- Day 3 Alt Modal -->
   <div id="d3AltModal" onclick="if(event.target===this) closeD3AltModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
