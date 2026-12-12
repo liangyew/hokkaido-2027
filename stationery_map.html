@@ -63,6 +63,8 @@
       .sidebar { width: 100%; height: 48%; border-right: none; border-top: 1px solid #334155; }
       #map { height: 52%; }
     }
+    body.map-fullscreen .sidebar { display: none; }
+    body.map-fullscreen #map { width: 100%; height: 100%; }
   </style>
 </head>
 <body>
@@ -72,6 +74,7 @@
       <button class="btn active" onclick="focusCenter('all', this)">市中心 4 店路線</button>
       <button class="btn" onclick="focusCenter('all5', this)">顯示全部 5 店（含新川通）</button>
       <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 我的定位</button>
+      <button class="btn" id="fullscreenBtn" onclick="toggleFullscreenMap()">⛶ 滿版地圖</button>
     </div>
     <a class="back" href="index.html">← 返回儀表板</a>
   </div>
@@ -337,6 +340,14 @@
         },
         { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
       );
+    }
+
+    function toggleFullscreenMap() {
+      const btn = document.getElementById('fullscreenBtn');
+      const isFull = document.body.classList.toggle('map-fullscreen');
+      btn.classList.toggle('active', isFull);
+      btn.textContent = isFull ? '◧ 顯示清單' : '⛶ 滿版地圖';
+      setTimeout(() => map.invalidateSize(), 150);
     }
   </script>
 </body>
