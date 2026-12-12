@@ -71,6 +71,7 @@
       <strong style="font-size:15px;">✒️ 札幌文具購物地圖</strong>
       <button class="btn active" onclick="focusCenter('all', this)">市中心 4 店路線</button>
       <button class="btn" onclick="focusCenter('all5', this)">顯示全部 5 店（含新川通）</button>
+      <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 我的定位</button>
     </div>
     <a class="back" href="index.html">← 返回儀表板</a>
   </div>
@@ -226,6 +227,60 @@
         const centerGroup = L.featureGroup(markers.slice(0, 4));
         map.fitBounds(centerGroup.getBounds().pad(0.25));
       }
+    }
+
+    let watchId = null;
+    let myMarker = null;
+    let myAccuracyCircle = null;
+    let shouldCenterOnLocation = false;
+
+    function toggleMyLocation() {
+      const btn = document.getElementById('locateBtn');
+      if (!navigator.geolocation) {
+        alert('您的瀏覽器不支援地理定位功能。');
+        return;
+      }
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        if (myMarker) { map.removeLayer(myMarker); myMarker = null; }
+        if (myAccuracyCircle) { map.removeLayer(myAccuracyCircle); myAccuracyCircle = null; }
+        btn.classList.remove('active');
+        btn.textContent = '📍 我的定位';
+        return;
+      }
+      btn.classList.add('active');
+      btn.textContent = '📍 定位中...';
+      shouldCenterOnLocation = true;
+      watchId = navigator.geolocation.watchPosition(
+        pos => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          const latlng = [latitude, longitude];
+          btn.textContent = '📍 關閉定位';
+          if (!myMarker) {
+            myMarker = L.circleMarker(latlng, {
+              radius: 8, fillColor: '#38bdf8', color: '#ffffff', weight: 3, opacity: 1, fillOpacity: 1
+            }).addTo(map).bindPopup('📍 您目前的位置');
+            myAccuracyCircle = L.circle(latlng, {
+              radius: accuracy, color: '#38bdf8', fillColor: '#38bdf8', fillOpacity: 0.15, weight: 1
+            }).addTo(map);
+          } else {
+            myMarker.setLatLng(latlng);
+            myAccuracyCircle.setLatLng(latlng).setRadius(accuracy);
+          }
+          if (shouldCenterOnLocation) {
+            map.flyTo(latlng, 16, { duration: 0.6 });
+            shouldCenterOnLocation = false;
+          }
+        },
+        err => {
+          btn.classList.remove('active');
+          btn.textContent = '📍 我的定位';
+          watchId = null;
+          alert('無法取得定位：請確認已開啟手機 GPS 權限，且網頁是透過 HTTPS（如 GitHub Pages）開啟。');
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
+      );
     }
   </script>
 </body>
