@@ -232,9 +232,55 @@
     let watchId = null;
     let myMarker = null;
     let myAccuracyCircle = null;
+    let myHeadingMarker = null;
     let shouldCenterOnLocation = false;
+    let orientationHandler = null;
 
-    function toggleMyLocation() {
+    function createHeadingIcon(deg) {
+      return L.divIcon({
+        className: 'heading-cone',
+        html: `<svg width="44" height="44" viewBox="0 0 44 44" style="transform: rotate(${deg}deg); transform-origin: center;">
+          <path d="M22 2 L34 24 L22 19 L10 24 Z" fill="rgba(56, 189, 248, 0.55)" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>`,
+        iconSize: [44, 44],
+        iconAnchor: [22, 22]
+      });
+    }
+
+    function startCompass() {
+      orientationHandler = e => {
+        let heading = null;
+        if (typeof e.webkitCompassHeading === 'number') {
+          heading = e.webkitCompassHeading;
+        } else if (e.alpha !== null) {
+          heading = (360 - e.alpha) % 360;
+        }
+        if (heading === null || !myMarker) return;
+        const latlng = myMarker.getLatLng();
+        if (!myHeadingMarker) {
+          myHeadingMarker = L.marker(latlng, { icon: createHeadingIcon(heading), interactive: false }).addTo(map);
+        } else {
+          myHeadingMarker.setLatLng(latlng);
+          myHeadingMarker.setIcon(createHeadingIcon(heading));
+        }
+      };
+      if ('ondeviceorientationabsolute' in window) {
+        window.addEventListener('deviceorientationabsolute', orientationHandler, true);
+      } else {
+        window.addEventListener('deviceorientation', orientationHandler, true);
+      }
+    }
+
+    function stopCompass() {
+      if (orientationHandler) {
+        window.removeEventListener('deviceorientationabsolute', orientationHandler, true);
+        window.removeEventListener('deviceorientation', orientationHandler, true);
+        orientationHandler = null;
+      }
+      if (myHeadingMarker) { map.removeLayer(myHeadingMarker); myHeadingMarker = null; }
+    }
+
+    async function toggleMyLocation() {
       const btn = document.getElementById('locateBtn');
       if (!navigator.geolocation) {
         alert('您的瀏覽器不支援地理定位功能。');
@@ -245,9 +291,18 @@
         watchId = null;
         if (myMarker) { map.removeLayer(myMarker); myMarker = null; }
         if (myAccuracyCircle) { map.removeLayer(myAccuracyCircle); myAccuracyCircle = null; }
+        stopCompass();
         btn.classList.remove('active');
         btn.textContent = '📍 我的定位';
         return;
+      }
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm === 'granted') startCompass();
+        } catch (_) {}
+      } else {
+        startCompass();
       }
       btn.classList.add('active');
       btn.textContent = '📍 定位中...';
@@ -267,6 +322,7 @@
           } else {
             myMarker.setLatLng(latlng);
             myAccuracyCircle.setLatLng(latlng).setRadius(accuracy);
+            if (myHeadingMarker) myHeadingMarker.setLatLng(latlng);
           }
           if (shouldCenterOnLocation) {
             map.flyTo(latlng, 16, { duration: 0.6 });
