@@ -1753,7 +1753,7 @@
       sbRender();
     }
 
-    function sbAddExpense() {
+    async function sbAddExpense() {
       const title = document.getElementById('sbItemTitle').value.trim() || '未命名項目';
       const note = (document.getElementById('sbNote')?.value || '').trim();
       const payer = document.getElementById('sbPayer').value;
@@ -1765,7 +1765,21 @@
       if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
       if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
 
-      const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      let rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      if (currency === 'JPY') {
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/JPY', { signal: AbortSignal.timeout(3000) });
+          const data = await res.json();
+          const twd = data?.rates?.TWD;
+          if (typeof twd === 'number' && twd > 0) {
+            rate = twd;
+            const rateInput = document.getElementById('sbRate');
+            const status = document.getElementById('sbRateStatus');
+            if (rateInput) rateInput.value = twd.toFixed(4);
+            if (status) status.textContent = `已自動更新（1 JPY = ${twd.toFixed(4)} TWD）`;
+          }
+        } catch (_) {}
+      }
       sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, rate, splitWith });
       document.getElementById('sbItemTitle').value = '';
       if (document.getElementById('sbNote')) document.getElementById('sbNote').value = '';
@@ -2160,7 +2174,7 @@
       sbRender();
     }
 
-    function sbAddExpense() {
+    async function sbAddExpense() {
       const title = document.getElementById('sbItemTitle').value.trim() || '未命名項目';
       const note = (document.getElementById('sbNote')?.value || '').trim();
       const payer = document.getElementById('sbPayer').value;
@@ -2172,7 +2186,21 @@
       if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
       if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
 
-      const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      let rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      if (currency === 'JPY') {
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/JPY', { signal: AbortSignal.timeout(3000) });
+          const data = await res.json();
+          const twd = data?.rates?.TWD;
+          if (typeof twd === 'number' && twd > 0) {
+            rate = twd;
+            const rateInput = document.getElementById('sbRate');
+            const status = document.getElementById('sbRateStatus');
+            if (rateInput) rateInput.value = twd.toFixed(4);
+            if (status) status.textContent = `已自動更新（1 JPY = ${twd.toFixed(4)} TWD）`;
+          }
+        } catch (_) {}
+      }
       sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, rate, splitWith });
       document.getElementById('sbItemTitle').value = '';
       if (document.getElementById('sbNote')) document.getElementById('sbNote').value = '';
