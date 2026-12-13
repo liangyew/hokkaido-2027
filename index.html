@@ -1328,12 +1328,8 @@
 
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; padding:10px 12px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; font-size:13px;">
           <span style="font-weight:700; color:#92400e;">☁️ 雲端同步（Google 試算表）：</span>
-          <span id="sbSyncStatus" style="color:#b45309; font-weight:600;">尚未設定（目前僅存本機）</span>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-left:auto; align-items:center;">
-            <input type="text" id="sbGasUrl" placeholder="貼上 Google Apps Script 網址" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; width:220px;" />
-            <button class="tab-btn" style="padding:5px 10px; font-size:12px;" onclick="sbSaveGasUrl()">🔗 綁定</button>
-            <button class="tab-btn" style="padding:5px 10px; font-size:12px;" onclick="sbSyncFromCloud()">🔄 立即同步</button>
-          </div>
+          <span id="sbSyncStatus" style="color:#b45309; font-weight:600;">⏳ 正在連線...</span>
+          <button class="tab-btn" style="padding:5px 10px; font-size:12px; margin-left:auto;" onclick="sbSyncFromCloud()">🔄 立即同步</button>
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px; padding:12px; background:#f8fafc; border:1px solid var(--line); border-radius:10px;">
@@ -1586,11 +1582,7 @@
       if (bounds.length) tripMap.fitBounds(bounds, { padding: [30, 30] });
     }
     const SB_KEY = 'hokkaido2027_split_bill_v2';
-    const SB_GAS_KEY = 'hokkaido2027_gas_url_v1';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzm1nLwfJnE2_VLXnoHVbK9e_xcrfpSz_3FxzLexHojkjMFRwJIe7KYB277kTwF2ml18w/exec';
-    let sbGasUrl = (() => {
-      try { return localStorage.getItem(SB_GAS_KEY) || DEFAULT_GAS_URL; } catch (e) { return DEFAULT_GAS_URL; }
-    })();
+    const sbGasUrl = 'https://script.google.com/macros/s/AKfycbzm1nLwfJnE2_VLXnoHVbK9e_xcrfpSz_3FxzLexHojkjMFRwJIe7KYB277kTwF2ml18w/exec';
     let sbData = (() => {
       try {
         const saved = localStorage.getItem(SB_KEY);
@@ -1888,11 +1880,7 @@
       document.getElementById('d3SpotsModal').style.display = 'none';
     }
     const SB_KEY = 'hokkaido2027_split_bill_v2';
-    const SB_GAS_KEY = 'hokkaido2027_gas_url_v1';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzm1nLwfJnE2_VLXnoHVbK9e_xcrfpSz_3FxzLexHojkjMFRwJIe7KYB277kTwF2ml18w/exec';
-    let sbGasUrl = (() => {
-      try { return localStorage.getItem(SB_GAS_KEY) || DEFAULT_GAS_URL; } catch (e) { return DEFAULT_GAS_URL; }
-    })();
+    const sbGasUrl = 'https://script.google.com/macros/s/AKfycbzm1nLwfJnE2_VLXnoHVbK9e_xcrfpSz_3FxzLexHojkjMFRwJIe7KYB277kTwF2ml18w/exec';
     let sbData = (() => {
       try {
         const saved = localStorage.getItem(SB_KEY);
