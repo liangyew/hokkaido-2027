@@ -1351,6 +1351,8 @@
 
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; font-size:13px; color:var(--muted);">
           <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="sbRender()" /> TWD）</label>
+          <button type="button" id="sbFetchRateBtn" onclick="sbFetchLiveRate()" style="padding:4px 10px; font-size:12px; font-weight:600; border:1px solid #3b82f6; background:#eff6ff; color:#1d4ed8; border-radius:6px; cursor:pointer;">🔄 抓取即時匯率</button>
+          <span id="sbRateStatus" style="font-size:12px; color:#64748b;"></span>
           <span style="margin-left:auto; display:flex; gap:8px;">
             <button class="tab-btn" style="padding:6px 12px; font-size:13px;" onclick="sbCopySummary()">📋 複製結算結果</button>
           </span>
@@ -1993,6 +1995,32 @@
       if (urlInp) urlInp.value = sbGasUrl;
       sbSyncFromCloud();
     }
+    async function sbFetchLiveRate() {
+      const btn = document.getElementById('sbFetchRateBtn');
+      const status = document.getElementById('sbRateStatus');
+      const input = document.getElementById('sbRate');
+      if (!btn || !input) return;
+      btn.disabled = true;
+      btn.textContent = '抓取中...';
+      if (status) status.textContent = '';
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/JPY');
+        const data = await res.json();
+        const twd = data?.rates?.TWD;
+        if (typeof twd === 'number' && twd > 0) {
+          input.value = twd.toFixed(4);
+          sbRender();
+          if (status) status.textContent = `已更新（1 JPY = ${twd.toFixed(4)} TWD）`;
+        } else {
+          throw new Error('Invalid rate data');
+        }
+      } catch (e) {
+        if (status) status.textContent = '抓取失敗，請稍後再試或手動輸入';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 抓取即時匯率';
+      }
+    }
   </script>
   <!-- Donichika Modal -->
   <div id="donichikaModal" onclick="if(event.target===this) closeDonichikaModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
@@ -2371,6 +2399,32 @@
       const urlInp = document.getElementById('sbGasUrl');
       if (urlInp) urlInp.value = sbGasUrl;
       sbSyncFromCloud();
+    }
+    async function sbFetchLiveRate() {
+      const btn = document.getElementById('sbFetchRateBtn');
+      const status = document.getElementById('sbRateStatus');
+      const input = document.getElementById('sbRate');
+      if (!btn || !input) return;
+      btn.disabled = true;
+      btn.textContent = '抓取中...';
+      if (status) status.textContent = '';
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/JPY');
+        const data = await res.json();
+        const twd = data?.rates?.TWD;
+        if (typeof twd === 'number' && twd > 0) {
+          input.value = twd.toFixed(4);
+          sbRender();
+          if (status) status.textContent = `已更新（1 JPY = ${twd.toFixed(4)} TWD）`;
+        } else {
+          throw new Error('Invalid rate data');
+        }
+      } catch (e) {
+        if (status) status.textContent = '抓取失敗，請稍後再試或手動輸入';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 抓取即時匯率';
+      }
     }
   </script>
   <!-- Day 3 Spots Modal -->
