@@ -1587,8 +1587,9 @@
     }
     const SB_KEY = 'hokkaido2027_split_bill_v2';
     const SB_GAS_KEY = 'hokkaido2027_gas_url_v1';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzm1nLwfJnE2_VLXnoHVbK9e_xcrfpSz_3FxzLexHojkjMFRwJIe7KYB277kTwF2ml18w/exec';
     let sbGasUrl = (() => {
-      try { return localStorage.getItem(SB_GAS_KEY) || ''; } catch (e) { return ''; }
+      try { return localStorage.getItem(SB_GAS_KEY) || DEFAULT_GAS_URL; } catch (e) { return DEFAULT_GAS_URL; }
     })();
     let sbData = (() => {
       try {
@@ -1888,8 +1889,9 @@
     }
     const SB_KEY = 'hokkaido2027_split_bill_v2';
     const SB_GAS_KEY = 'hokkaido2027_gas_url_v1';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzm1nLwfJnE2_VLXnoHVbK9e_xcrfpSz_3FxzLexHojkjMFRwJIe7KYB277kTwF2ml18w/exec';
     let sbGasUrl = (() => {
-      try { return localStorage.getItem(SB_GAS_KEY) || ''; } catch (e) { return ''; }
+      try { return localStorage.getItem(SB_GAS_KEY) || DEFAULT_GAS_URL; } catch (e) { return DEFAULT_GAS_URL; }
     })();
     let sbData = (() => {
       try {
