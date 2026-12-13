@@ -1765,7 +1765,8 @@
       if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
       if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
 
-      sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, splitWith });
+      const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, rate, splitWith });
       document.getElementById('sbItemTitle').value = '';
       if (document.getElementById('sbNote')) document.getElementById('sbNote').value = '';
       document.getElementById('sbAmount').value = '';
@@ -1789,7 +1790,8 @@
       });
 
       sbData.expenses.forEach(ex => {
-        const twd = ex.currency === 'JPY' ? ex.amount * rate : ex.amount;
+        const exRate = (typeof ex.rate === 'number' && ex.rate > 0) ? ex.rate : rate;
+        const twd = ex.currency === 'JPY' ? ex.amount * exRate : ex.amount;
         if (paid[ex.payer] !== undefined) paid[ex.payer] += twd;
         const share = twd / ex.splitWith.length;
         ex.splitWith.forEach(m => {
@@ -2170,7 +2172,8 @@
       if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
       if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
 
-      sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, splitWith });
+      const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, rate, splitWith });
       document.getElementById('sbItemTitle').value = '';
       if (document.getElementById('sbNote')) document.getElementById('sbNote').value = '';
       document.getElementById('sbAmount').value = '';
@@ -2194,7 +2197,8 @@
       });
 
       sbData.expenses.forEach(ex => {
-        const twd = ex.currency === 'JPY' ? ex.amount * rate : ex.amount;
+        const exRate = (typeof ex.rate === 'number' && ex.rate > 0) ? ex.rate : rate;
+        const twd = ex.currency === 'JPY' ? ex.amount * exRate : ex.amount;
         if (paid[ex.payer] !== undefined) paid[ex.payer] += twd;
         const share = twd / ex.splitWith.length;
         ex.splitWith.forEach(m => {
