@@ -279,6 +279,7 @@
       <button class="tab-btn" onclick="switchTab('food', this)">🍜 美食清單（如）</button>
       <button class="tab-btn" onclick="switchTab('sources', this)">🔍 資料查證與來源</button>
       <button class="tab-btn" onclick="switchTab('miscArticles', this)">📰 雜項文章</button>
+      <button class="tab-btn" onclick="switchTab('splitBill', this)">🧾 旅伴分帳計算</button>
     </div>
 
     <!-- Tab 1: Itinerary -->
@@ -1317,6 +1318,89 @@
         </table>
       </div>
     </div>
+
+    <div id="splitBill" class="panel">
+      <div class="card">
+        <h2>🧾 旅伴分帳計算機</h2>
+        <p style="color:var(--muted); font-size:14px; margin-bottom:14px;">
+          記錄每位旅伴代墊的共同花費，系統會自動計算「誰該付給誰多少錢」（資料自動儲存在本機瀏覽器）。
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px; padding:12px; background:#f8fafc; border:1px solid var(--line); border-radius:10px;">
+          <div style="font-weight:700; font-size:14px;">👥 旅伴名單：</div>
+          <div id="sbMembersList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <div style="display:flex; gap:6px; margin-left:auto;">
+            <input type="text" id="sbNewMember" placeholder="輸入旅伴名稱" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; width:130px;" />
+            <button class="tab-btn" style="padding:6px 12px; font-size:13px;" onclick="sbAddMember()">＋ 新增旅伴</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; font-size:13px; color:var(--muted);">
+          <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="sbRender()" /> TWD）</label>
+          <span style="margin-left:auto; display:flex; gap:8px;">
+            <button class="tab-btn" style="padding:6px 12px; font-size:13px;" onclick="sbCopySummary()">📋 複製結算結果</button>
+            <button class="tab-btn" style="padding:6px 12px; font-size:13px; color:#dc2626; border-color:#fecaca;" onclick="sbClearAll()">🗑️ 清空紀錄</button>
+          </span>
+        </div>
+
+        <div style="padding:14px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; margin-bottom:18px;">
+          <div style="font-weight:700; font-size:15px; margin-bottom:10px; color:#0369a1;">➕ 新增一筆共同支出</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:10px;">
+            <div>
+              <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">項目名稱</label>
+              <input type="text" id="sbItemTitle" placeholder="例如：味噌拉麵晚餐" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">誰先付的（付款人）</label>
+              <select id="sbPayer" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;"></select>
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">金額</label>
+              <input type="number" id="sbAmount" placeholder="0" min="0" step="any" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">幣別</label>
+              <select id="sbCurrency" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;">
+                <option value="JPY">日圓 (JPY ¥)</option>
+                <option value="TWD">台幣 (TWD NT$)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">分攤對象（勾選要一起分攤的人）：</div>
+            <div id="sbSplitCheckboxes" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+          </div>
+          <button class="tab-btn active" style="padding:8px 18px; font-size:14px;" onclick="sbAddExpense()">儲存這筆支出</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:18px;">
+          <div style="padding:14px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px;">
+            <h3 style="margin:0 0 10px 0; font-size:15px; color:#065f46;">💸 最終結算（誰該付給誰）</h3>
+            <div id="sbSettlements" style="font-size:14px; color:#1e293b;"></div>
+          </div>
+          <div style="padding:14px; background:#f8fafc; border:1px solid var(--line); border-radius:12px;">
+            <h3 style="margin:0 0 10px 0; font-size:15px; color:#0f172a;">📊 個人收支總覽</h3>
+            <div id="sbBalances" style="font-size:13px; color:#334155;"></div>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 10px 0; font-size:15px;">📝 支出明細紀錄</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>付款人</th>
+                <th>金額</th>
+                <th>分攤人</th>
+                <th style="width:70px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="sbExpenseRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1491,6 +1575,204 @@
       });
       if (bounds.length) tripMap.fitBounds(bounds, { padding: [30, 30] });
     }
+    const SB_KEY = 'hokkaido2027_split_bill_v1';
+    let sbData = (() => {
+      try {
+        const saved = localStorage.getItem(SB_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return { members: ['哲', '如', '旅伴C', '旅伴D'], expenses: [] };
+    })();
+
+    function sbSave() {
+      try { localStorage.setItem(SB_KEY, JSON.stringify(sbData)); } catch (e) {}
+    }
+
+    function sbAddMember() {
+      const inp = document.getElementById('sbNewMember');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (sbData.members.includes(name)) {
+        alert('旅伴名稱已存在！');
+        return;
+      }
+      sbData.members.push(name);
+      inp.value = '';
+      sbSave();
+      sbRender();
+    }
+
+    function sbRemoveMember(name) {
+      if (sbData.members.length <= 2) {
+        alert('至少需要保留 2 位旅伴才能分帳喔！');
+        return;
+      }
+      if (!confirm(`確定要移除「${name}」嗎？（已記錄的支出中若有此人也會一併移除）`)) return;
+      sbData.members = sbData.members.filter(m => m !== name);
+      sbData.expenses = sbData.expenses
+        .filter(ex => ex.payer !== name)
+        .map(ex => ({ ...ex, splitWith: ex.splitWith.filter(m => m !== name) }))
+        .filter(ex => ex.splitWith.length > 0);
+      sbSave();
+      sbRender();
+    }
+
+    function sbAddExpense() {
+      const title = document.getElementById('sbItemTitle').value.trim() || '未命名項目';
+      const payer = document.getElementById('sbPayer').value;
+      const amount = parseFloat(document.getElementById('sbAmount').value);
+      const currency = document.getElementById('sbCurrency').value;
+      const splitWith = Array.from(document.querySelectorAll('.sb-split-cb:checked')).map(cb => cb.value);
+
+      if (!payer) { alert('請選擇付款人'); return; }
+      if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
+      if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
+
+      sbData.expenses.push({ id: Date.now(), title, payer, amount, currency, splitWith });
+      document.getElementById('sbItemTitle').value = '';
+      document.getElementById('sbAmount').value = '';
+      sbSave();
+      sbRender();
+    }
+
+    function sbDeleteExpense(id) {
+      sbData.expenses = sbData.expenses.filter(ex => ex.id !== id);
+      sbSave();
+      sbRender();
+    }
+
+    function sbClearAll() {
+      if (!confirm('確定要清空所有支出紀錄嗎？')) return;
+      sbData.expenses = [];
+      sbSave();
+      sbRender();
+    }
+
+    function sbCalcSettlements() {
+      const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      const paid = {};
+      const owed = {};
+      sbData.members.forEach(m => { paid[m] = 0; owed[m] = 0; });
+
+      sbData.expenses.forEach(ex => {
+        const twd = ex.currency === 'JPY' ? ex.amount * rate : ex.amount;
+        if (paid[ex.payer] !== undefined) paid[ex.payer] += twd;
+        const share = twd / ex.splitWith.length;
+        ex.splitWith.forEach(m => {
+          if (owed[m] !== undefined) owed[m] += share;
+        });
+      });
+
+      const net = {};
+      const debtors = [];
+      const creditors = [];
+      sbData.members.forEach(m => {
+        const diff = paid[m] - owed[m];
+        net[m] = diff;
+        if (diff < -0.5) debtors.push({ name: m, amount: -diff });
+        else if (diff > 0.5) creditors.push({ name: m, amount: diff });
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        if (pay > 0.5) {
+          transfers.push({ from: debtors[i].name, to: creditors[j].name, twd: pay, jpy: pay / rate });
+        }
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount < 0.5) i++;
+        if (creditors[j].amount < 0.5) j++;
+      }
+
+      return { rate, paid, owed, net, transfers };
+    }
+
+    function sbRender() {
+      const membersEl = document.getElementById('sbMembersList');
+      if (!membersEl) return;
+
+      membersEl.innerHTML = sbData.members.map(m =>
+        `<span style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:999px; font-size:13px;">
+          ${m} <button onclick="sbRemoveMember('${m.replace(/'/g, "\\'")}')" style="border:none; background:none; color:#94a3b8; cursor:pointer; font-size:14px; padding:0 2px;" title="移除">×</button>
+        </span>`
+      ).join('');
+
+      const payerEl = document.getElementById('sbPayer');
+      const prevPayer = payerEl.value;
+      payerEl.innerHTML = sbData.members.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (sbData.members.includes(prevPayer)) payerEl.value = prevPayer;
+
+      const cbEl = document.getElementById('sbSplitCheckboxes');
+      cbEl.innerHTML = sbData.members.map(m =>
+        `<label style="display:inline-flex; align-items:center; gap:4px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" class="sb-split-cb" value="${m}" checked /> ${m}
+        </label>`
+      ).join('');
+
+      const { paid, owed, net, transfers } = sbCalcSettlements();
+
+      const settleEl = document.getElementById('sbSettlements');
+      if (transfers.length === 0) {
+        settleEl.innerHTML = '<div style="color:#059669;">目前沒有需要轉帳的款項 🎉</div>';
+      } else {
+        settleEl.innerHTML = transfers.map(t =>
+          `<div style="padding:6px 0; border-bottom:1px dashed #a7f3d0;">
+            <strong>${t.from}</strong> ➜ 付給 <strong>${t.to}</strong>：
+            <span style="color:#047857; font-weight:700;">NT$ ${Math.round(t.twd).toLocaleString()}</span>
+            <span style="color:#64748b; font-size:12px;">（約 ¥${Math.round(t.jpy).toLocaleString()}）</span>
+          </div>`
+        ).join('');
+      }
+
+      const balEl = document.getElementById('sbBalances');
+      balEl.innerHTML = sbData.members.map(m => {
+        const n = Math.round(net[m]);
+        const badge = n > 0 ? `<span style="color:#059669; font-weight:700;">應收 +NT$ ${n.toLocaleString()}</span>`
+          : n < 0 ? `<span style="color:#dc2626; font-weight:700;">應付 -NT$ ${Math.abs(n).toLocaleString()}</span>`
+          : `<span style="color:#64748b;">已結清</span>`;
+        return `<div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #e2e8f0;">
+          <span><strong>${m}</strong>（墊付 ${Math.round(paid[m]).toLocaleString()} / 應攤 ${Math.round(owed[m]).toLocaleString()}）</span>
+          <span>${badge}</span>
+        </div>`;
+      }).join('');
+
+      const rowsEl = document.getElementById('sbExpenseRows');
+      if (sbData.expenses.length === 0) {
+        rowsEl.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">尚無支出紀錄，請從上方新增</td></tr>';
+      } else {
+        rowsEl.innerHTML = sbData.expenses.slice().reverse().map(ex => {
+          const sym = ex.currency === 'JPY' ? '¥' : 'NT$ ';
+          return `<tr>
+            <td><strong>${ex.title}</strong></td>
+            <td>${ex.payer}</td>
+            <td>${sym}${Number(ex.amount).toLocaleString()}</td>
+            <td style="font-size:12px; color:var(--muted);">${ex.splitWith.join('、')}</td>
+            <td><button onclick="sbDeleteExpense(${ex.id})" style="border:none; background:#fee2e2; color:#dc2626; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;">刪除</button></td>
+          </tr>`;
+        }).join('');
+      }
+    }
+
+    function sbCopySummary() {
+      const { transfers } = sbCalcSettlements();
+      if (transfers.length === 0) {
+        alert('目前沒有需要轉帳的結算項目！');
+        return;
+      }
+      const lines = ['🧾 北海道旅伴分帳結算：', ...transfers.map(t => `• ${t.from} ➜ 付給 ${t.to}：NT$ ${Math.round(t.twd).toLocaleString()}（約 ¥${Math.round(t.jpy).toLocaleString()}）`)];
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        alert('已複製結算結果到剪貼簿，可直接貼到 LINE 群組！');
+      }).catch(() => {
+        alert(lines.join('\n'));
+      });
+    }
+
+    sbRender();
   </script>
   <!-- Donichika Modal -->
   <div id="donichikaModal" onclick="if(event.target===this) closeDonichikaModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
@@ -1527,6 +1809,204 @@
     function closeD3SpotsModal() {
       document.getElementById('d3SpotsModal').style.display = 'none';
     }
+    const SB_KEY = 'hokkaido2027_split_bill_v1';
+    let sbData = (() => {
+      try {
+        const saved = localStorage.getItem(SB_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return { members: ['哲', '如', '旅伴C', '旅伴D'], expenses: [] };
+    })();
+
+    function sbSave() {
+      try { localStorage.setItem(SB_KEY, JSON.stringify(sbData)); } catch (e) {}
+    }
+
+    function sbAddMember() {
+      const inp = document.getElementById('sbNewMember');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (sbData.members.includes(name)) {
+        alert('旅伴名稱已存在！');
+        return;
+      }
+      sbData.members.push(name);
+      inp.value = '';
+      sbSave();
+      sbRender();
+    }
+
+    function sbRemoveMember(name) {
+      if (sbData.members.length <= 2) {
+        alert('至少需要保留 2 位旅伴才能分帳喔！');
+        return;
+      }
+      if (!confirm(`確定要移除「${name}」嗎？（已記錄的支出中若有此人也會一併移除）`)) return;
+      sbData.members = sbData.members.filter(m => m !== name);
+      sbData.expenses = sbData.expenses
+        .filter(ex => ex.payer !== name)
+        .map(ex => ({ ...ex, splitWith: ex.splitWith.filter(m => m !== name) }))
+        .filter(ex => ex.splitWith.length > 0);
+      sbSave();
+      sbRender();
+    }
+
+    function sbAddExpense() {
+      const title = document.getElementById('sbItemTitle').value.trim() || '未命名項目';
+      const payer = document.getElementById('sbPayer').value;
+      const amount = parseFloat(document.getElementById('sbAmount').value);
+      const currency = document.getElementById('sbCurrency').value;
+      const splitWith = Array.from(document.querySelectorAll('.sb-split-cb:checked')).map(cb => cb.value);
+
+      if (!payer) { alert('請選擇付款人'); return; }
+      if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
+      if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
+
+      sbData.expenses.push({ id: Date.now(), title, payer, amount, currency, splitWith });
+      document.getElementById('sbItemTitle').value = '';
+      document.getElementById('sbAmount').value = '';
+      sbSave();
+      sbRender();
+    }
+
+    function sbDeleteExpense(id) {
+      sbData.expenses = sbData.expenses.filter(ex => ex.id !== id);
+      sbSave();
+      sbRender();
+    }
+
+    function sbClearAll() {
+      if (!confirm('確定要清空所有支出紀錄嗎？')) return;
+      sbData.expenses = [];
+      sbSave();
+      sbRender();
+    }
+
+    function sbCalcSettlements() {
+      const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      const paid = {};
+      const owed = {};
+      sbData.members.forEach(m => { paid[m] = 0; owed[m] = 0; });
+
+      sbData.expenses.forEach(ex => {
+        const twd = ex.currency === 'JPY' ? ex.amount * rate : ex.amount;
+        if (paid[ex.payer] !== undefined) paid[ex.payer] += twd;
+        const share = twd / ex.splitWith.length;
+        ex.splitWith.forEach(m => {
+          if (owed[m] !== undefined) owed[m] += share;
+        });
+      });
+
+      const net = {};
+      const debtors = [];
+      const creditors = [];
+      sbData.members.forEach(m => {
+        const diff = paid[m] - owed[m];
+        net[m] = diff;
+        if (diff < -0.5) debtors.push({ name: m, amount: -diff });
+        else if (diff > 0.5) creditors.push({ name: m, amount: diff });
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        if (pay > 0.5) {
+          transfers.push({ from: debtors[i].name, to: creditors[j].name, twd: pay, jpy: pay / rate });
+        }
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount < 0.5) i++;
+        if (creditors[j].amount < 0.5) j++;
+      }
+
+      return { rate, paid, owed, net, transfers };
+    }
+
+    function sbRender() {
+      const membersEl = document.getElementById('sbMembersList');
+      if (!membersEl) return;
+
+      membersEl.innerHTML = sbData.members.map(m =>
+        `<span style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:999px; font-size:13px;">
+          ${m} <button onclick="sbRemoveMember('${m.replace(/'/g, "\\'")}')" style="border:none; background:none; color:#94a3b8; cursor:pointer; font-size:14px; padding:0 2px;" title="移除">×</button>
+        </span>`
+      ).join('');
+
+      const payerEl = document.getElementById('sbPayer');
+      const prevPayer = payerEl.value;
+      payerEl.innerHTML = sbData.members.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (sbData.members.includes(prevPayer)) payerEl.value = prevPayer;
+
+      const cbEl = document.getElementById('sbSplitCheckboxes');
+      cbEl.innerHTML = sbData.members.map(m =>
+        `<label style="display:inline-flex; align-items:center; gap:4px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" class="sb-split-cb" value="${m}" checked /> ${m}
+        </label>`
+      ).join('');
+
+      const { paid, owed, net, transfers } = sbCalcSettlements();
+
+      const settleEl = document.getElementById('sbSettlements');
+      if (transfers.length === 0) {
+        settleEl.innerHTML = '<div style="color:#059669;">目前沒有需要轉帳的款項 🎉</div>';
+      } else {
+        settleEl.innerHTML = transfers.map(t =>
+          `<div style="padding:6px 0; border-bottom:1px dashed #a7f3d0;">
+            <strong>${t.from}</strong> ➜ 付給 <strong>${t.to}</strong>：
+            <span style="color:#047857; font-weight:700;">NT$ ${Math.round(t.twd).toLocaleString()}</span>
+            <span style="color:#64748b; font-size:12px;">（約 ¥${Math.round(t.jpy).toLocaleString()}）</span>
+          </div>`
+        ).join('');
+      }
+
+      const balEl = document.getElementById('sbBalances');
+      balEl.innerHTML = sbData.members.map(m => {
+        const n = Math.round(net[m]);
+        const badge = n > 0 ? `<span style="color:#059669; font-weight:700;">應收 +NT$ ${n.toLocaleString()}</span>`
+          : n < 0 ? `<span style="color:#dc2626; font-weight:700;">應付 -NT$ ${Math.abs(n).toLocaleString()}</span>`
+          : `<span style="color:#64748b;">已結清</span>`;
+        return `<div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #e2e8f0;">
+          <span><strong>${m}</strong>（墊付 ${Math.round(paid[m]).toLocaleString()} / 應攤 ${Math.round(owed[m]).toLocaleString()}）</span>
+          <span>${badge}</span>
+        </div>`;
+      }).join('');
+
+      const rowsEl = document.getElementById('sbExpenseRows');
+      if (sbData.expenses.length === 0) {
+        rowsEl.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">尚無支出紀錄，請從上方新增</td></tr>';
+      } else {
+        rowsEl.innerHTML = sbData.expenses.slice().reverse().map(ex => {
+          const sym = ex.currency === 'JPY' ? '¥' : 'NT$ ';
+          return `<tr>
+            <td><strong>${ex.title}</strong></td>
+            <td>${ex.payer}</td>
+            <td>${sym}${Number(ex.amount).toLocaleString()}</td>
+            <td style="font-size:12px; color:var(--muted);">${ex.splitWith.join('、')}</td>
+            <td><button onclick="sbDeleteExpense(${ex.id})" style="border:none; background:#fee2e2; color:#dc2626; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;">刪除</button></td>
+          </tr>`;
+        }).join('');
+      }
+    }
+
+    function sbCopySummary() {
+      const { transfers } = sbCalcSettlements();
+      if (transfers.length === 0) {
+        alert('目前沒有需要轉帳的結算項目！');
+        return;
+      }
+      const lines = ['🧾 北海道旅伴分帳結算：', ...transfers.map(t => `• ${t.from} ➜ 付給 ${t.to}：NT$ ${Math.round(t.twd).toLocaleString()}（約 ¥${Math.round(t.jpy).toLocaleString()}）`)];
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        alert('已複製結算結果到剪貼簿，可直接貼到 LINE 群組！');
+      }).catch(() => {
+        alert(lines.join('\n'));
+      });
+    }
+
+    sbRender();
   </script>
   <!-- Day 3 Spots Modal -->
   <div id="d3SpotsModal" onclick="if(event.target===this) closeD3SpotsModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
