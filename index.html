@@ -1373,6 +1373,10 @@
             </div>
           </div>
           <div style="margin-bottom:10px;">
+            <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">備註（選填）</label>
+            <input type="text" id="sbNote" placeholder="例如：含稅、誰先代墊、刷卡匯率備註..." style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+          </div>
+          <div style="margin-bottom:10px;">
             <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">分攤對象（勾選要一起分攤的人）：</div>
             <div id="sbSplitCheckboxes" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
           </div>
@@ -1405,6 +1409,20 @@
             <tbody id="sbExpenseRows"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分帳備註浮動視窗 -->
+  <div id="sbNoteModal" onclick="if(event.target===this)sbCloseNoteModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:14px; max-width:420px; width:100%; padding:20px; box-shadow:0 20px 40px rgba(15,23,42,0.25);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h4 id="sbNoteModalTitle" style="margin:0; font-size:16px; color:#0f172a;">📝 備註內容</h4>
+        <button onclick="sbCloseNoteModal()" style="border:none; background:none; font-size:20px; color:#64748b; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+      <div id="sbNoteModalBody" style="font-size:14px; color:#334155; white-space:pre-wrap; word-break:break-word; line-height:1.6; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+      <div style="margin-top:14px; text-align:right;">
+        <button onclick="sbCloseNoteModal()" class="tab-btn active" style="padding:6px 14px; font-size:13px;">關閉</button>
       </div>
     </div>
   </div>
@@ -1684,6 +1702,7 @@
 
     function sbAddExpense() {
       const title = document.getElementById('sbItemTitle').value.trim() || '未命名項目';
+      const note = (document.getElementById('sbNote')?.value || '').trim();
       const payer = document.getElementById('sbPayer').value;
       const amount = parseFloat(document.getElementById('sbAmount').value);
       const currency = document.getElementById('sbCurrency').value;
@@ -1693,8 +1712,9 @@
       if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
       if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
 
-      sbData.expenses.push({ id: Date.now(), title, payer, amount, currency, splitWith });
+      sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, splitWith });
       document.getElementById('sbItemTitle').value = '';
+      if (document.getElementById('sbNote')) document.getElementById('sbNote').value = '';
       document.getElementById('sbAmount').value = '';
       sbSave();
       sbRender();
@@ -1819,8 +1839,11 @@
       } else {
         rowsEl.innerHTML = sbData.expenses.slice().reverse().map(ex => {
           const sym = ex.currency === 'JPY' ? '¥' : 'NT$ ';
+          const noteBtn = ex.note
+            ? `<button onclick="sbShowNote(${ex.id})" title="查看備註" style="border:none; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:6px; cursor:pointer; font-size:12px; margin-left:6px; vertical-align:middle;">📝</button>`
+            : '';
           return `<tr>
-            <td><strong>${ex.title}</strong></td>
+            <td><strong>${ex.title}</strong>${noteBtn}</td>
             <td>${ex.payer}</td>
             <td>${sym}${Number(ex.amount).toLocaleString()}</td>
             <td style="font-size:12px; color:var(--muted);">${ex.splitWith.join('、')}</td>
@@ -1828,6 +1851,22 @@
           </tr>`;
         }).join('');
       }
+    }
+
+    function sbShowNote(id) {
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex || !ex.note) return;
+      const modal = document.getElementById('sbNoteModal');
+      const titleEl = document.getElementById('sbNoteModalTitle');
+      const bodyEl = document.getElementById('sbNoteModalBody');
+      if (titleEl) titleEl.textContent = `📝 ${ex.title} — 備註`;
+      if (bodyEl) bodyEl.textContent = ex.note;
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function sbCloseNoteModal() {
+      const modal = document.getElementById('sbNoteModal');
+      if (modal) modal.style.display = 'none';
     }
 
     function sbCopySummary() {
@@ -1989,6 +2028,7 @@
 
     function sbAddExpense() {
       const title = document.getElementById('sbItemTitle').value.trim() || '未命名項目';
+      const note = (document.getElementById('sbNote')?.value || '').trim();
       const payer = document.getElementById('sbPayer').value;
       const amount = parseFloat(document.getElementById('sbAmount').value);
       const currency = document.getElementById('sbCurrency').value;
@@ -1998,8 +2038,9 @@
       if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
       if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
 
-      sbData.expenses.push({ id: Date.now(), title, payer, amount, currency, splitWith });
+      sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, splitWith });
       document.getElementById('sbItemTitle').value = '';
+      if (document.getElementById('sbNote')) document.getElementById('sbNote').value = '';
       document.getElementById('sbAmount').value = '';
       sbSave();
       sbRender();
@@ -2124,8 +2165,11 @@
       } else {
         rowsEl.innerHTML = sbData.expenses.slice().reverse().map(ex => {
           const sym = ex.currency === 'JPY' ? '¥' : 'NT$ ';
+          const noteBtn = ex.note
+            ? `<button onclick="sbShowNote(${ex.id})" title="查看備註" style="border:none; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:6px; cursor:pointer; font-size:12px; margin-left:6px; vertical-align:middle;">📝</button>`
+            : '';
           return `<tr>
-            <td><strong>${ex.title}</strong></td>
+            <td><strong>${ex.title}</strong>${noteBtn}</td>
             <td>${ex.payer}</td>
             <td>${sym}${Number(ex.amount).toLocaleString()}</td>
             <td style="font-size:12px; color:var(--muted);">${ex.splitWith.join('、')}</td>
@@ -2133,6 +2177,22 @@
           </tr>`;
         }).join('');
       }
+    }
+
+    function sbShowNote(id) {
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex || !ex.note) return;
+      const modal = document.getElementById('sbNoteModal');
+      const titleEl = document.getElementById('sbNoteModalTitle');
+      const bodyEl = document.getElementById('sbNoteModalBody');
+      if (titleEl) titleEl.textContent = `📝 ${ex.title} — 備註`;
+      if (bodyEl) bodyEl.textContent = ex.note;
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function sbCloseNoteModal() {
+      const modal = document.getElementById('sbNoteModal');
+      if (modal) modal.style.display = 'none';
     }
 
     function sbCopySummary() {
