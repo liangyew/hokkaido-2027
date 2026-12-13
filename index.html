@@ -1350,7 +1350,7 @@
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; font-size:13px; color:var(--muted);">
-          <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="sbRender()" /> TWD）</label>
+          <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="if(typeof sbData==='object'){sbData.rate=parseFloat(this.value||0.215);sbSave();}sbRender();" /> TWD）</label>
           <button type="button" id="sbFetchRateBtn" onclick="sbFetchLiveRate()" style="padding:4px 10px; font-size:12px; font-weight:600; border:1px solid #3b82f6; background:#eff6ff; color:#1d4ed8; border-radius:6px; cursor:pointer;">🔄 抓取即時匯率</button>
           <button type="button" onclick="document.getElementById('sbRateInfoModal').style.display='flex'" title="匯率來源與日本購物說明" style="padding:3px 7px; font-size:12px; font-weight:700; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; border-radius:999px; cursor:pointer;">ⓘ</button>
           <span id="sbRateStatus" style="font-size:12px; color:#64748b;"></span>
@@ -1774,6 +1774,7 @@
           const twd = data?.rates?.TWD;
           if (typeof twd === 'number' && twd > 0) {
             rate = twd;
+            if (typeof sbData === 'object') sbData.rate = parseFloat(twd.toFixed(4));
             const rateInput = document.getElementById('sbRate');
             const status = document.getElementById('sbRateStatus');
             if (rateInput) rateInput.value = twd.toFixed(4);
@@ -1844,6 +1845,10 @@
     }
 
     function sbRender() {
+      const rateEl = document.getElementById('sbRate');
+      if (rateEl && document.activeElement !== rateEl && typeof sbData === 'object' && typeof sbData.rate === 'number' && sbData.rate > 0) {
+        rateEl.value = sbData.rate;
+      }
       const membersEl = document.getElementById('sbMembersList');
       if (!membersEl) return;
 
@@ -2026,6 +2031,7 @@
         const twd = data?.rates?.TWD;
         if (typeof twd === 'number' && twd > 0) {
           input.value = twd.toFixed(4);
+          if (typeof sbData === 'object') { sbData.rate = parseFloat(twd.toFixed(4)); sbSave(); }
           sbRender();
           if (status) status.textContent = `已更新（1 JPY = ${twd.toFixed(4)} TWD）`;
         } else {
@@ -2195,6 +2201,7 @@
           const twd = data?.rates?.TWD;
           if (typeof twd === 'number' && twd > 0) {
             rate = twd;
+            if (typeof sbData === 'object') sbData.rate = parseFloat(twd.toFixed(4));
             const rateInput = document.getElementById('sbRate');
             const status = document.getElementById('sbRateStatus');
             if (rateInput) rateInput.value = twd.toFixed(4);
@@ -2265,6 +2272,10 @@
     }
 
     function sbRender() {
+      const rateEl = document.getElementById('sbRate');
+      if (rateEl && document.activeElement !== rateEl && typeof sbData === 'object' && typeof sbData.rate === 'number' && sbData.rate > 0) {
+        rateEl.value = sbData.rate;
+      }
       const membersEl = document.getElementById('sbMembersList');
       if (!membersEl) return;
 
@@ -2447,6 +2458,7 @@
         const twd = data?.rates?.TWD;
         if (typeof twd === 'number' && twd > 0) {
           input.value = twd.toFixed(4);
+          if (typeof sbData === 'object') { sbData.rate = parseFloat(twd.toFixed(4)); sbSave(); }
           sbRender();
           if (status) status.textContent = `已更新（1 JPY = ${twd.toFixed(4)} TWD）`;
         } else {
