@@ -1352,6 +1352,7 @@
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; font-size:13px; color:var(--muted);">
           <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="sbRender()" /> TWD）</label>
           <button type="button" id="sbFetchRateBtn" onclick="sbFetchLiveRate()" style="padding:4px 10px; font-size:12px; font-weight:600; border:1px solid #3b82f6; background:#eff6ff; color:#1d4ed8; border-radius:6px; cursor:pointer;">🔄 抓取即時匯率</button>
+          <button type="button" onclick="document.getElementById('sbRateInfoModal').style.display='flex'" title="匯率來源與日本購物說明" style="padding:3px 7px; font-size:12px; font-weight:700; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; border-radius:999px; cursor:pointer;">ⓘ</button>
           <span id="sbRateStatus" style="font-size:12px; color:#64748b;"></span>
           <span style="margin-left:auto; display:flex; gap:8px;">
             <button class="tab-btn" style="padding:6px 12px; font-size:13px;" onclick="sbCopySummary()">📋 複製結算結果</button>
@@ -2474,6 +2475,22 @@
     </div>
   </div>
   <button class="back-to-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="回到最上面">↑ TOP</button>
+  <div id="sbRateInfoModal" onclick="if(event.target===this)this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; color:#1e293b; max-width:460px; width:100%; border-radius:14px; padding:18px 20px; box-shadow:0 20px 40px rgba(0,0,0,0.25); font-size:13.5px; line-height:1.65; position:relative;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:15px; color:#0f172a;">💱 匯率來源與日本購物說明</strong>
+        <button type="button" onclick="document.getElementById('sbRateInfoModal').style.display='none'" style="background:none; border:none; font-size:18px; color:#64748b; cursor:pointer;">✕</button>
+      </div>
+      <p style="margin-bottom:8px;"><strong>1. 匯率從哪裡查？</strong><br/>本工具向公開外匯 API（<code>open.er-api.com</code>）抓取<strong>國際市場中間匯率</strong>作為基準參考價。</p>
+      <p style="margin-bottom:8px;"><strong>2. 日本實際購物匯率會一樣嗎？</strong><br/>通常非常接近（誤差約 0.5%～1.5%），依付款方式略有不同：</p>
+      <ul style="padding-left:18px; margin-bottom:8px;">
+        <li><strong>💳 刷信用卡</strong>：依「請款入帳日」的發卡組織匯率＋1.5% 海外手續費。<strong>切記刷卡機一定要選「日圓」結帳</strong>，選台幣（DCC）會被收極差匯率！</li>
+        <li><strong>📱 PayPay / 台灣電子支付</strong>：依合作銀行當下即期賣出匯率（多免 1.5% 手續費），最接近市場價。</li>
+        <li><strong>💴 日圓現金</strong>：依當初台灣換匯的實際成本。</li>
+      </ul>
+      <p style="font-size:12.5px; color:#475569;">💡 <strong>小建議</strong>：現場分帳用自動抓取的匯率即可；若為大額刷卡（如住宿），可等帳單出爐後直接記「台幣實付金額」最精準。</p>
+    </div>
+  </div>
 </body>
   <!-- Day 3 Alt Modal -->
   <div id="d3AltModal" onclick="if(event.target===this) closeD3AltModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
@@ -2493,6 +2510,22 @@
       <div style="padding:10px 12px; background:#ecfdf5; border:1px solid #6ee7b7; border-radius:8px; font-size:13px; color:#065f46;">
         👉 <strong>建議</strong>：如果大家對「沒有企鵝散步的動物園」還好，改成札幌市區慢活逛街非常順、體力也最舒服！
       </div>
+    </div>
+  </div>
+  <div id="sbRateInfoModal" onclick="if(event.target===this)this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; color:#1e293b; max-width:460px; width:100%; border-radius:14px; padding:18px 20px; box-shadow:0 20px 40px rgba(0,0,0,0.25); font-size:13.5px; line-height:1.65; position:relative;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:15px; color:#0f172a;">💱 匯率來源與日本購物說明</strong>
+        <button type="button" onclick="document.getElementById('sbRateInfoModal').style.display='none'" style="background:none; border:none; font-size:18px; color:#64748b; cursor:pointer;">✕</button>
+      </div>
+      <p style="margin-bottom:8px;"><strong>1. 匯率從哪裡查？</strong><br/>本工具向公開外匯 API（<code>open.er-api.com</code>）抓取<strong>國際市場中間匯率</strong>作為基準參考價。</p>
+      <p style="margin-bottom:8px;"><strong>2. 日本實際購物匯率會一樣嗎？</strong><br/>通常非常接近（誤差約 0.5%～1.5%），依付款方式略有不同：</p>
+      <ul style="padding-left:18px; margin-bottom:8px;">
+        <li><strong>💳 刷信用卡</strong>：依「請款入帳日」的發卡組織匯率＋1.5% 海外手續費。<strong>切記刷卡機一定要選「日圓」結帳</strong>，選台幣（DCC）會被收極差匯率！</li>
+        <li><strong>📱 PayPay / 台灣電子支付</strong>：依合作銀行當下即期賣出匯率（多免 1.5% 手續費），最接近市場價。</li>
+        <li><strong>💴 日圓現金</strong>：依當初台灣換匯的實際成本。</li>
+      </ul>
+      <p style="font-size:12.5px; color:#475569;">💡 <strong>小建議</strong>：現場分帳用自動抓取的匯率即可；若為大額刷卡（如住宿），可等帳單出爐後直接記「台幣實付金額」最精準。</p>
     </div>
   </div>
 </body>
