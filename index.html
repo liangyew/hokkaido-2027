@@ -1345,7 +1345,6 @@
           <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="sbRender()" /> TWD）</label>
           <span style="margin-left:auto; display:flex; gap:8px;">
             <button class="tab-btn" style="padding:6px 12px; font-size:13px;" onclick="sbCopySummary()">📋 複製結算結果</button>
-            <button class="tab-btn" style="padding:6px 12px; font-size:13px; color:#dc2626; border-color:#fecaca;" onclick="sbClearAll()">🗑️ 清空紀錄</button>
           </span>
         </div>
 
@@ -1770,13 +1769,6 @@
       sbRender();
     }
 
-    function sbClearAll() {
-      if (!confirm('確定要清空所有支出紀錄嗎？')) return;
-      sbData.expenses = [];
-      sbSave();
-      sbRender();
-    }
-
     function sbCalcSettlements() {
       const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
       const paid = {};
@@ -2152,13 +2144,6 @@
 
     function sbDeleteExpense(id) {
       sbData.expenses = sbData.expenses.filter(ex => ex.id !== id);
-      sbSave();
-      sbRender();
-    }
-
-    function sbClearAll() {
-      if (!confirm('確定要清空所有支出紀錄嗎？')) return;
-      sbData.expenses = [];
       sbSave();
       sbRender();
     }
