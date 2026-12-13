@@ -1717,12 +1717,9 @@
       const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
       const paid = {};
       const owed = {};
-      const pairOwed = {};
       sbData.members.forEach(m => {
         paid[m] = 0;
         owed[m] = 0;
-        pairOwed[m] = {};
-        sbData.members.forEach(other => { pairOwed[m][other] = 0; });
       });
 
       sbData.expenses.forEach(ex => {
@@ -1731,27 +1728,33 @@
         const share = twd / ex.splitWith.length;
         ex.splitWith.forEach(m => {
           if (owed[m] !== undefined) owed[m] += share;
-          if (m !== ex.payer && pairOwed[m] && pairOwed[m][ex.payer] !== undefined) {
-            pairOwed[m][ex.payer] += share;
-          }
         });
       });
 
       const net = {};
       sbData.members.forEach(m => { net[m] = paid[m] - owed[m]; });
 
+      // 總淨額結算（最小轉帳次數）：淨額為正者只收錢，淨額為負者只付錢
+      const debtors = [];
+      const creditors = [];
+      sbData.members.forEach(m => {
+        if (net[m] < -0.5) debtors.push({ name: m, amount: -net[m] });
+        else if (net[m] > 0.5) creditors.push({ name: m, amount: net[m] });
+      });
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
       const transfers = [];
-      for (let i = 0; i < sbData.members.length; i++) {
-        for (let j = i + 1; j < sbData.members.length; j++) {
-          const a = sbData.members[i];
-          const b = sbData.members[j];
-          const diff = pairOwed[a][b] - pairOwed[b][a];
-          if (diff > 0.5) {
-            transfers.push({ from: a, to: b, twd: diff, jpy: diff / rate });
-          } else if (diff < -0.5) {
-            transfers.push({ from: b, to: a, twd: -diff, jpy: -diff / rate });
-          }
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        if (pay > 0.5) {
+          transfers.push({ from: debtors[i].name, to: creditors[j].name, twd: pay, jpy: pay / rate });
         }
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount <= 0.5) i++;
+        if (creditors[j].amount <= 0.5) j++;
       }
 
       return { rate, paid, owed, net, transfers };
@@ -2019,12 +2022,9 @@
       const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
       const paid = {};
       const owed = {};
-      const pairOwed = {};
       sbData.members.forEach(m => {
         paid[m] = 0;
         owed[m] = 0;
-        pairOwed[m] = {};
-        sbData.members.forEach(other => { pairOwed[m][other] = 0; });
       });
 
       sbData.expenses.forEach(ex => {
@@ -2033,27 +2033,33 @@
         const share = twd / ex.splitWith.length;
         ex.splitWith.forEach(m => {
           if (owed[m] !== undefined) owed[m] += share;
-          if (m !== ex.payer && pairOwed[m] && pairOwed[m][ex.payer] !== undefined) {
-            pairOwed[m][ex.payer] += share;
-          }
         });
       });
 
       const net = {};
       sbData.members.forEach(m => { net[m] = paid[m] - owed[m]; });
 
+      // 總淨額結算（最小轉帳次數）：淨額為正者只收錢，淨額為負者只付錢
+      const debtors = [];
+      const creditors = [];
+      sbData.members.forEach(m => {
+        if (net[m] < -0.5) debtors.push({ name: m, amount: -net[m] });
+        else if (net[m] > 0.5) creditors.push({ name: m, amount: net[m] });
+      });
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
       const transfers = [];
-      for (let i = 0; i < sbData.members.length; i++) {
-        for (let j = i + 1; j < sbData.members.length; j++) {
-          const a = sbData.members[i];
-          const b = sbData.members[j];
-          const diff = pairOwed[a][b] - pairOwed[b][a];
-          if (diff > 0.5) {
-            transfers.push({ from: a, to: b, twd: diff, jpy: diff / rate });
-          } else if (diff < -0.5) {
-            transfers.push({ from: b, to: a, twd: -diff, jpy: -diff / rate });
-          }
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        if (pay > 0.5) {
+          transfers.push({ from: debtors[i].name, to: creditors[j].name, twd: pay, jpy: pay / rate });
         }
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount <= 0.5) i++;
+        if (creditors[j].amount <= 0.5) j++;
       }
 
       return { rate, paid, owed, net, transfers };
