@@ -1326,6 +1326,16 @@
           記錄每位旅伴代墊的共同花費，系統會自動計算「誰該付給誰多少錢」（資料自動儲存在本機瀏覽器）。
         </p>
 
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; padding:10px 12px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; font-size:13px;">
+          <span style="font-weight:700; color:#92400e;">☁️ 雲端同步（Google 試算表）：</span>
+          <span id="sbSyncStatus" style="color:#b45309; font-weight:600;">尚未設定（目前僅存本機）</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-left:auto; align-items:center;">
+            <input type="text" id="sbGasUrl" placeholder="貼上 Google Apps Script 網址" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; width:220px;" />
+            <button class="tab-btn" style="padding:5px 10px; font-size:12px;" onclick="sbSaveGasUrl()">🔗 綁定</button>
+            <button class="tab-btn" style="padding:5px 10px; font-size:12px;" onclick="sbSyncFromCloud()">🔄 立即同步</button>
+          </div>
+        </div>
+
         <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px; padding:12px; background:#f8fafc; border:1px solid var(--line); border-radius:10px;">
           <div style="font-weight:700; font-size:14px;">👥 旅伴名單：</div>
           <div id="sbMembersList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
@@ -1576,6 +1586,10 @@
       if (bounds.length) tripMap.fitBounds(bounds, { padding: [30, 30] });
     }
     const SB_KEY = 'hokkaido2027_split_bill_v2';
+    const SB_GAS_KEY = 'hokkaido2027_gas_url_v1';
+    let sbGasUrl = (() => {
+      try { return localStorage.getItem(SB_GAS_KEY) || ''; } catch (e) { return ''; }
+    })();
     let sbData = (() => {
       try {
         const saved = localStorage.getItem(SB_KEY);
@@ -1584,8 +1598,66 @@
       return { members: ['佑', '利', '如', '哲'], expenses: [] };
     })();
 
+    function sbSetStatus(text, color = '#059669') {
+      const el = document.getElementById('sbSyncStatus');
+      if (el) { el.textContent = text; el.style.color = color; }
+    }
+
+    function sbSaveGasUrl() {
+      const val = document.getElementById('sbGasUrl').value.trim();
+      sbGasUrl = val;
+      try { localStorage.setItem(SB_GAS_KEY, val); } catch (e) {}
+      if (val) {
+        sbSetStatus('已綁定，正在同步...', '#0284c7');
+        sbSyncFromCloud();
+      } else {
+        sbSetStatus('尚未設定（目前僅存本機）', '#b45309');
+      }
+    }
+
+    async function sbSyncToCloud() {
+      if (!sbGasUrl) return;
+      sbSetStatus('⏳ 正在儲存到雲端...', '#0284c7');
+      try {
+        await fetch(sbGasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(sbData)
+        });
+        const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        sbSetStatus(`✅ 已同步至雲端 (${now})`, '#059669');
+      } catch (e) {
+        sbSetStatus('⚠️ 雲端儲存失敗（已先存於本機）', '#dc2626');
+      }
+    }
+
+    async function sbSyncFromCloud() {
+      if (!sbGasUrl) {
+        sbSetStatus('尚未設定（目前僅存本機）', '#b45309');
+        return;
+      }
+      sbSetStatus('⏳ 正在從雲端讀取...', '#0284c7');
+      try {
+        const res = await fetch(sbGasUrl + '?t=' + Date.now());
+        const cloudData = await res.json();
+        if (cloudData && Array.isArray(cloudData.members) && Array.isArray(cloudData.expenses)) {
+          sbData = cloudData;
+          try { localStorage.setItem(SB_KEY, JSON.stringify(sbData)); } catch (e) {}
+          sbRender();
+          const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+          sbSetStatus(`✅ 已同步至雲端 (${now})`, '#059669');
+        } else {
+          await sbSyncToCloud();
+        }
+      } catch (e) {
+        sbSetStatus('⚠️ 無法讀取雲端，請確認網址或權限', '#dc2626');
+      }
+    }
+
     function sbSave() {
       try { localStorage.setItem(SB_KEY, JSON.stringify(sbData)); } catch (e) {}
+      sbSyncToCloud();
     }
 
     function sbAddMember() {
@@ -1773,6 +1845,11 @@
     }
 
     sbRender();
+    if (sbGasUrl) {
+      const urlInp = document.getElementById('sbGasUrl');
+      if (urlInp) urlInp.value = sbGasUrl;
+      sbSyncFromCloud();
+    }
   </script>
   <!-- Donichika Modal -->
   <div id="donichikaModal" onclick="if(event.target===this) closeDonichikaModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
@@ -1810,6 +1887,10 @@
       document.getElementById('d3SpotsModal').style.display = 'none';
     }
     const SB_KEY = 'hokkaido2027_split_bill_v2';
+    const SB_GAS_KEY = 'hokkaido2027_gas_url_v1';
+    let sbGasUrl = (() => {
+      try { return localStorage.getItem(SB_GAS_KEY) || ''; } catch (e) { return ''; }
+    })();
     let sbData = (() => {
       try {
         const saved = localStorage.getItem(SB_KEY);
@@ -1818,8 +1899,66 @@
       return { members: ['佑', '利', '如', '哲'], expenses: [] };
     })();
 
+    function sbSetStatus(text, color = '#059669') {
+      const el = document.getElementById('sbSyncStatus');
+      if (el) { el.textContent = text; el.style.color = color; }
+    }
+
+    function sbSaveGasUrl() {
+      const val = document.getElementById('sbGasUrl').value.trim();
+      sbGasUrl = val;
+      try { localStorage.setItem(SB_GAS_KEY, val); } catch (e) {}
+      if (val) {
+        sbSetStatus('已綁定，正在同步...', '#0284c7');
+        sbSyncFromCloud();
+      } else {
+        sbSetStatus('尚未設定（目前僅存本機）', '#b45309');
+      }
+    }
+
+    async function sbSyncToCloud() {
+      if (!sbGasUrl) return;
+      sbSetStatus('⏳ 正在儲存到雲端...', '#0284c7');
+      try {
+        await fetch(sbGasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(sbData)
+        });
+        const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        sbSetStatus(`✅ 已同步至雲端 (${now})`, '#059669');
+      } catch (e) {
+        sbSetStatus('⚠️ 雲端儲存失敗（已先存於本機）', '#dc2626');
+      }
+    }
+
+    async function sbSyncFromCloud() {
+      if (!sbGasUrl) {
+        sbSetStatus('尚未設定（目前僅存本機）', '#b45309');
+        return;
+      }
+      sbSetStatus('⏳ 正在從雲端讀取...', '#0284c7');
+      try {
+        const res = await fetch(sbGasUrl + '?t=' + Date.now());
+        const cloudData = await res.json();
+        if (cloudData && Array.isArray(cloudData.members) && Array.isArray(cloudData.expenses)) {
+          sbData = cloudData;
+          try { localStorage.setItem(SB_KEY, JSON.stringify(sbData)); } catch (e) {}
+          sbRender();
+          const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+          sbSetStatus(`✅ 已同步至雲端 (${now})`, '#059669');
+        } else {
+          await sbSyncToCloud();
+        }
+      } catch (e) {
+        sbSetStatus('⚠️ 無法讀取雲端，請確認網址或權限', '#dc2626');
+      }
+    }
+
     function sbSave() {
       try { localStorage.setItem(SB_KEY, JSON.stringify(sbData)); } catch (e) {}
+      sbSyncToCloud();
     }
 
     function sbAddMember() {
@@ -2007,6 +2146,11 @@
     }
 
     sbRender();
+    if (sbGasUrl) {
+      const urlInp = document.getElementById('sbGasUrl');
+      if (urlInp) urlInp.value = sbGasUrl;
+      sbSyncFromCloud();
+    }
   </script>
   <!-- Day 3 Spots Modal -->
   <div id="d3SpotsModal" onclick="if(event.target===this) closeD3SpotsModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
