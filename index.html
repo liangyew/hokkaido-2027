@@ -1403,12 +1403,56 @@
                 <th>付款人</th>
                 <th>金額</th>
                 <th>分攤人</th>
-                <th style="width:70px;">操作</th>
+                <th style="width:115px;">操作</th>
               </tr>
             </thead>
             <tbody id="sbExpenseRows"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分帳編輯浮動視窗 -->
+  <div id="sbEditModal" onclick="if(event.target===this)sbCloseEditModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:14px; max-width:480px; width:100%; padding:20px; box-shadow:0 20px 40px rgba(15,23,42,0.25);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h4 style="margin:0; font-size:16px; color:#0f172a;">✏️ 編輯支出明細</h4>
+        <button onclick="sbCloseEditModal()" style="border:none; background:none; font-size:20px; color:#64748b; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+      <input type="hidden" id="sbEditId" />
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:10px;">
+        <div>
+          <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">項目名稱</label>
+          <input type="text" id="sbEditTitle" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">付款人</label>
+          <select id="sbEditPayer" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;"></select>
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">金額</label>
+          <input type="number" id="sbEditAmount" min="0" step="any" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">幣別</label>
+          <select id="sbEditCurrency" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;">
+            <option value="JPY">日圓 (JPY ¥)</option>
+            <option value="TWD">台幣 (TWD NT$)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">備註（選填）</label>
+        <input type="text" id="sbEditNote" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">分攤對象：</div>
+        <div id="sbEditSplitCheckboxes" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="sbCloseEditModal()" style="border:1px solid #cbd5e1; background:#fff; color:#334155; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:13px;">取消</button>
+        <button onclick="sbSaveEdit()" class="tab-btn active" style="padding:6px 16px; font-size:13px;">儲存變更</button>
       </div>
     </div>
   </div>
@@ -1847,7 +1891,10 @@
             <td>${ex.payer}</td>
             <td>${sym}${Number(ex.amount).toLocaleString()}</td>
             <td style="font-size:12px; color:var(--muted);">${ex.splitWith.join('、')}</td>
-            <td><button onclick="sbDeleteExpense(${ex.id})" style="border:none; background:#fee2e2; color:#dc2626; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;">刪除</button></td>
+            <td style="white-space:nowrap;">
+              <button onclick="sbEditExpense(${ex.id})" style="border:none; background:#e0f2fe; color:#0369a1; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px; margin-right:4px;">編輯</button>
+              <button onclick="sbDeleteExpense(${ex.id})" style="border:none; background:#fee2e2; color:#dc2626; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;">刪除</button>
+            </td>
           </tr>`;
         }).join('');
       }
@@ -1867,6 +1914,63 @@
     function sbCloseNoteModal() {
       const modal = document.getElementById('sbNoteModal');
       if (modal) modal.style.display = 'none';
+    }
+
+    function sbEditExpense(id) {
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex) return;
+      document.getElementById('sbEditId').value = ex.id;
+      document.getElementById('sbEditTitle').value = ex.title || '';
+      document.getElementById('sbEditAmount').value = ex.amount;
+      document.getElementById('sbEditCurrency').value = ex.currency || 'JPY';
+      document.getElementById('sbEditNote').value = ex.note || '';
+
+      const payerEl = document.getElementById('sbEditPayer');
+      payerEl.innerHTML = sbData.members.map(m => `<option value="${m}">${m}</option>`).join('');
+      payerEl.value = ex.payer;
+
+      const cbEl = document.getElementById('sbEditSplitCheckboxes');
+      cbEl.innerHTML = sbData.members.map(m => {
+        const checked = ex.splitWith.includes(m) ? 'checked' : '';
+        return `<label style="display:inline-flex; align-items:center; gap:4px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" class="sb-edit-split-cb" value="${m}" ${checked} /> ${m}
+        </label>`;
+      }).join('');
+
+      document.getElementById('sbEditModal').style.display = 'flex';
+    }
+
+    function sbCloseEditModal() {
+      const modal = document.getElementById('sbEditModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function sbSaveEdit() {
+      const id = Number(document.getElementById('sbEditId').value);
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex) return;
+
+      const title = document.getElementById('sbEditTitle').value.trim() || '未命名項目';
+      const payer = document.getElementById('sbEditPayer').value;
+      const amount = parseFloat(document.getElementById('sbEditAmount').value);
+      const currency = document.getElementById('sbEditCurrency').value;
+      const note = document.getElementById('sbEditNote').value.trim();
+      const splitWith = Array.from(document.querySelectorAll('.sb-edit-split-cb:checked')).map(cb => cb.value);
+
+      if (!payer) { alert('請選擇付款人'); return; }
+      if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
+      if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
+
+      ex.title = title;
+      ex.payer = payer;
+      ex.amount = amount;
+      ex.currency = currency;
+      ex.note = note;
+      ex.splitWith = splitWith;
+
+      sbCloseEditModal();
+      sbSave();
+      sbRender();
     }
 
     function sbCopySummary() {
@@ -2173,7 +2277,10 @@
             <td>${ex.payer}</td>
             <td>${sym}${Number(ex.amount).toLocaleString()}</td>
             <td style="font-size:12px; color:var(--muted);">${ex.splitWith.join('、')}</td>
-            <td><button onclick="sbDeleteExpense(${ex.id})" style="border:none; background:#fee2e2; color:#dc2626; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;">刪除</button></td>
+            <td style="white-space:nowrap;">
+              <button onclick="sbEditExpense(${ex.id})" style="border:none; background:#e0f2fe; color:#0369a1; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px; margin-right:4px;">編輯</button>
+              <button onclick="sbDeleteExpense(${ex.id})" style="border:none; background:#fee2e2; color:#dc2626; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;">刪除</button>
+            </td>
           </tr>`;
         }).join('');
       }
@@ -2193,6 +2300,63 @@
     function sbCloseNoteModal() {
       const modal = document.getElementById('sbNoteModal');
       if (modal) modal.style.display = 'none';
+    }
+
+    function sbEditExpense(id) {
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex) return;
+      document.getElementById('sbEditId').value = ex.id;
+      document.getElementById('sbEditTitle').value = ex.title || '';
+      document.getElementById('sbEditAmount').value = ex.amount;
+      document.getElementById('sbEditCurrency').value = ex.currency || 'JPY';
+      document.getElementById('sbEditNote').value = ex.note || '';
+
+      const payerEl = document.getElementById('sbEditPayer');
+      payerEl.innerHTML = sbData.members.map(m => `<option value="${m}">${m}</option>`).join('');
+      payerEl.value = ex.payer;
+
+      const cbEl = document.getElementById('sbEditSplitCheckboxes');
+      cbEl.innerHTML = sbData.members.map(m => {
+        const checked = ex.splitWith.includes(m) ? 'checked' : '';
+        return `<label style="display:inline-flex; align-items:center; gap:4px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" class="sb-edit-split-cb" value="${m}" ${checked} /> ${m}
+        </label>`;
+      }).join('');
+
+      document.getElementById('sbEditModal').style.display = 'flex';
+    }
+
+    function sbCloseEditModal() {
+      const modal = document.getElementById('sbEditModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function sbSaveEdit() {
+      const id = Number(document.getElementById('sbEditId').value);
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex) return;
+
+      const title = document.getElementById('sbEditTitle').value.trim() || '未命名項目';
+      const payer = document.getElementById('sbEditPayer').value;
+      const amount = parseFloat(document.getElementById('sbEditAmount').value);
+      const currency = document.getElementById('sbEditCurrency').value;
+      const note = document.getElementById('sbEditNote').value.trim();
+      const splitWith = Array.from(document.querySelectorAll('.sb-edit-split-cb:checked')).map(cb => cb.value);
+
+      if (!payer) { alert('請選擇付款人'); return; }
+      if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
+      if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
+
+      ex.title = title;
+      ex.payer = payer;
+      ex.amount = amount;
+      ex.currency = currency;
+      ex.note = note;
+      ex.splitWith = splitWith;
+
+      sbCloseEditModal();
+      sbSave();
+      sbRender();
     }
 
     function sbCopySummary() {
