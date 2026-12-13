@@ -1575,13 +1575,13 @@
       });
       if (bounds.length) tripMap.fitBounds(bounds, { padding: [30, 30] });
     }
-    const SB_KEY = 'hokkaido2027_split_bill_v1';
+    const SB_KEY = 'hokkaido2027_split_bill_v2';
     let sbData = (() => {
       try {
         const saved = localStorage.getItem(SB_KEY);
         if (saved) return JSON.parse(saved);
       } catch (e) {}
-      return { members: ['哲', '如', '旅伴C', '旅伴D'], expenses: [] };
+      return { members: ['佑', '利', '如', '哲'], expenses: [] };
     })();
 
     function sbSave() {
@@ -1809,13 +1809,13 @@
     function closeD3SpotsModal() {
       document.getElementById('d3SpotsModal').style.display = 'none';
     }
-    const SB_KEY = 'hokkaido2027_split_bill_v1';
+    const SB_KEY = 'hokkaido2027_split_bill_v2';
     let sbData = (() => {
       try {
         const saved = localStorage.getItem(SB_KEY);
         if (saved) return JSON.parse(saved);
       } catch (e) {}
-      return { members: ['哲', '如', '旅伴C', '旅伴D'], expenses: [] };
+      return { members: ['佑', '利', '如', '哲'], expenses: [] };
     })();
 
     function sbSave() {
