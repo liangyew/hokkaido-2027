@@ -25,6 +25,10 @@
     }
     .btn:hover { background: #e2e8f0; color: #0f172a; }
     .btn.active { background: #1e3a5f; border-color: #1e3a5f; color: #ffffff; }
+    .cat-select {
+      background: #1e3a5f; color: #ffffff; border: 1px solid #1e3a5f;
+      padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
     .back { color: #2563eb; text-decoration: none; font-size: 13px; font-weight: 600; }
     .back:hover { text-decoration: underline; }
     .main { display: flex; flex: 1; overflow: hidden; }
@@ -83,14 +87,16 @@
 <body>
   <div class="topbar">
     <div class="topbar-left">
-      <strong style="font-size:15px;">🗺️ 札幌文具・市區景點地圖</strong>
-      <button class="btn active" onclick="filterCategory('stationery', this)">✒️ 文具 5 店</button>
-      <button class="btn" onclick="filterCategory('day3', this)">📅 Day 3</button>
-      <button class="btn" onclick="filterCategory('day5', this)">📅 Day 5</button>
-      <button class="btn" onclick="filterCategory('ref', this)">📍 參考景點</button>
-      <button class="btn" onclick="filterCategory('all', this)">🌐 全部</button>
-      <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 我的定位</button>
-      <button class="btn" id="fullscreenBtn" onclick="toggleFullscreenMap()">⛶ 滿版地圖</button>
+      <strong style="font-size:15px;">🗺️ 札幌地圖</strong>
+      <select id="catSelect" class="cat-select" onchange="filterCategory(this.value)">
+        <option value="all" selected>🌐 全部</option>
+        <option value="stationery">✒️ 文具 5 店</option>
+        <option value="day3">📅 Day 3</option>
+        <option value="day5">📅 Day 5</option>
+        <option value="ref">📍 參考景點</option>
+      </select>
+      <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 定位</button>
+      <button class="btn" id="fullscreenBtn" onclick="toggleFullscreenMap()">⛶ 滿版</button>
     </div>
     <a class="back" href="index.html">← 返回儀表板</a>
   </div>
@@ -508,8 +514,8 @@
       }
     }
 
-    // 預設顯示文具 5 店
-    filterCategory('stationery');
+    // 預設顯示全部地點
+    filterCategory('all');
 
     let watchId = null;
     let myMarker = null;
