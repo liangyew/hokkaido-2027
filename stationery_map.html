@@ -96,9 +96,9 @@
         <option value="ref">📍 參考景點</option>
       </select>
       <select id="tileSelect" class="cat-select" onchange="switchTileSource(this.value)" style="background:#f1f5f9; color:#334155; border-color:#cbd5e1;">
-        <option value="osm" selected>🗺️ OSM</option>
+        <option value="osm">🗺️ OSM</option>
         <option value="maptiler">✨ MapTiler</option>
-        <option value="here">🌍 HERE</option>
+        <option value="here" selected>🌍 HERE</option>
       </select>
       <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 定位</button>
       <button class="btn" id="fullscreenBtn" onclick="toggleFullscreenMap()">⛶ 滿版</button>
@@ -477,7 +477,7 @@
       maxZoom: 20,
       detectRetina: true
     });
-    let currentTileLayer = osmLayer.addTo(map);
+    let currentTileLayer = hereLayer.addTo(map);
 
     function switchTileSource(source) {
       if (currentTileLayer) map.removeLayer(currentTileLayer);
