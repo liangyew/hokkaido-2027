@@ -2234,14 +2234,7 @@
       sbOpenDeletedModal();
     }
 
-    function sbClearDeleted() {
-      if (!Array.isArray(sbData?.deletedExpenses) || sbData.deletedExpenses.length === 0) return;
-      if (!confirm('確定要清空所有刪除紀錄嗎？清空後將無法還原。')) return;
-      sbData.deletedExpenses = [];
-      sbSave();
-      sbUpdateDeletedBadge();
-      sbOpenDeletedModal();
-    }
+    function sbClearDeleted_removed() {}
 
     sbUpdateDeletedBadge();
   </script>
@@ -2838,7 +2831,6 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h4 style="margin:0; font-size:16px; color:#0f172a;">🗑️ 已刪除的支出明細紀錄</h4>
         <div style="display:flex; align-items:center; gap:8px;">
-          <button type="button" onclick="sbClearDeleted()" style="border:1px solid #fecaca; background:#fef2f2; color:#b91c1c; border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer;">🧹 清空紀錄</button>
           <button type="button" onclick="sbCloseDeletedModal()" style="background:none; border:none; font-size:18px; color:#64748b; cursor:pointer;">✕</button>
         </div>
       </div>
@@ -2888,7 +2880,6 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h4 style="margin:0; font-size:16px; color:#0f172a;">🗑️ 已刪除的支出明細紀錄</h4>
         <div style="display:flex; align-items:center; gap:8px;">
-          <button type="button" onclick="sbClearDeleted()" style="border:1px solid #fecaca; background:#fef2f2; color:#b91c1c; border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer;">🧹 清空紀錄</button>
           <button type="button" onclick="sbCloseDeletedModal()" style="background:none; border:none; font-size:18px; color:#64748b; cursor:pointer;">✕</button>
         </div>
       </div>
