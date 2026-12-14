@@ -2051,6 +2051,125 @@
         btn.textContent = '🔄 抓取即時匯率';
       }
     }
+
+    function sbCreateExportFile() {
+      const expenses = Array.isArray(sbData?.expenses) ? sbData.expenses : [];
+      const members = Array.isArray(sbData?.members) ? sbData.members : [];
+      const dateTag = new Date().toISOString().slice(0, 10);
+
+      const detailRows = expenses.map((ex, idx) => {
+        const amt = Number(ex.amount) || 0;
+        const rate = ex.currency === 'JPY' ? (Number(ex.rate) || 0.22) : 1;
+        const twd = Math.round(amt * rate);
+        const splitList = Array.isArray(ex.splitWith) ? ex.splitWith : [];
+        const perPerson = splitList.length > 0 ? Math.round(twd / splitList.length) : 0;
+        return {
+          '序號': idx + 1,
+          '項目': ex.title || '',
+          '付款人': ex.payer || '',
+          '原幣金額': amt,
+          '幣別': ex.currency || 'TWD',
+          '匯率': ex.currency === 'JPY' ? rate : 1,
+          '換算台幣(TWD)': twd,
+          '分攤人數': splitList.length,
+          '分攤人': splitList.join('、'),
+          '每人分攤(TWD)': perPerson,
+          '備註': ex.note || ''
+        };
+      });
+
+      const netMap = {};
+      members.forEach(m => { netMap[m] = { paid: 0, share: 0 }; });
+      expenses.forEach(ex => {
+        const amt = Number(ex.amount) || 0;
+        const rate = ex.currency === 'JPY' ? (Number(ex.rate) || 0.22) : 1;
+        const twd = Math.round(amt * rate);
+        const splitList = Array.isArray(ex.splitWith) ? ex.splitWith : [];
+        if (ex.payer && netMap[ex.payer]) netMap[ex.payer].paid += twd;
+        if (splitList.length > 0) {
+          const share = twd / splitList.length;
+          splitList.forEach(m => {
+            if (netMap[m]) netMap[m].share += share;
+          });
+        }
+      });
+      const summaryRows = members.map(m => {
+        const paid = Math.round(netMap[m].paid);
+        const share = Math.round(netMap[m].share);
+        return {
+          '旅伴': m,
+          '已代墊總額(TWD)': paid,
+          '應分攤總額(TWD)': share,
+          '結算淨額(TWD)': paid - share
+        };
+      });
+
+      if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.utils.book_new();
+        const wsDetail = XLSX.utils.json_to_sheet(detailRows.length ? detailRows : [{ '提示': '目前尚無支出明細紀錄' }]);
+        const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+        XLSX.utils.book_append_sheet(wb, wsDetail, '支出明細');
+        XLSX.utils.book_append_sheet(wb, wsSummary, '個人收支總覽');
+        const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const fileName = `2027北海道自由行_支出明細_${dateTag}.xlsx`;
+        const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        return { blob, fileName };
+      }
+
+      // 離線備援：UTF-8 BOM CSV
+      const headers = ['序號', '項目', '付款人', '原幣金額', '幣別', '匯率', '換算台幣(TWD)', '分攤人數', '分攤人', '每人分攤(TWD)', '備註'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csvLines = [headers.join(','), ...detailRows.map(r => headers.map(h => esc(r[h])).join(','))];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      return { blob, fileName: `2027北海道自由行_支出明細_${dateTag}.csv` };
+    }
+
+    function sbDownloadBlob(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function sbExportExcel() {
+      const expenses = Array.isArray(sbData?.expenses) ? sbData.expenses : [];
+      if (expenses.length === 0 && !confirm('目前尚無支出明細紀錄，仍要匯出空白範本嗎？')) return;
+      const { blob, fileName } = sbCreateExportFile();
+      sbDownloadBlob(blob, fileName);
+      sbSetStatus(`✅ 已下載 ${fileName}`, '#059669');
+    }
+
+    async function sbExportToCloudDrive() {
+      const expenses = Array.isArray(sbData?.expenses) ? sbData.expenses : [];
+      if (expenses.length === 0 && !confirm('目前尚無支出明細紀錄，仍要匯出至雲端硬碟嗎？')) return;
+      const { blob, fileName } = sbCreateExportFile();
+      const file = new File([blob], fileName, { type: blob.type });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: '2027 北海道自由行支出明細',
+            text: '請選擇要儲存的雲端硬碟（如 Google 雲端硬碟 / iCloud 雲碟）'
+          });
+          sbSetStatus('✅ 已開啟系統分享，請選擇雲端硬碟儲存', '#059669');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // 桌機瀏覽器不支援檔案分享時：先下載到本地，並引導開啟 Google 雲端硬碟上傳
+      sbDownloadBlob(blob, fileName);
+      sbSetStatus(`✅ 已下載 ${fileName}，可拖曳上傳至 Google 雲端硬碟`, '#0284c7');
+      if (confirm(`已為您下載「${fileName}」！\n\n由於目前瀏覽器不支援直接呼叫系統雲端分享，是否立即開啟您的 Google 雲端硬碟，方便您直接拖曳上傳？`)) {
+        window.open('https://drive.google.com/drive/my-drive', '_blank', 'noopener,noreferrer');
+      }
+    }
   </script>
   <!-- Donichika Modal -->
   <div id="donichikaModal" onclick="if(event.target===this) closeDonichikaModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
