@@ -108,7 +108,18 @@
 
   <div class="main">
     <aside class="sidebar" id="sidebar">
-      <div class="card featured" data-cat="stationery" onclick="focusShop(0)">
+      <div class="card featured" data-cat="hotel" onclick="focusShop(0)" style="border-color:#dc2626; background:linear-gradient(180deg, #fef2f2 0%, #ffffff 45%);">
+        <div class="card-header">
+          <div class="card-title">🏨 威斯特酒店 札幌（大通）</div>
+          <span class="badge" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca;">已預訂住宿・5晚</span>
+        </div>
+        <div class="meta">
+          📍 中央區南3條西5丁目16（狸小路 5 丁目旁，大通站／薄野站步行約 5 分）<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=ホテルビスタ札幌+大通" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+
+      <div class="card featured" data-cat="stationery" onclick="focusShop(1)">
         <div class="card-header">
           <div class="card-title">1. 大丸藤井 CENTRAL（首選推薦）</div>
           <span class="badge gold">⭐ 4.2/5・約20萬種</span>
@@ -126,7 +137,7 @@
         </div>
       </div>
 
-      <div class="card" data-cat="stationery" onclick="focusShop(1)">
+      <div class="card" data-cat="stationery" onclick="focusShop(2)">
         <div class="card-header">
           <div class="card-title">2. HANDS 札幌店（原東急手創館）</div>
           <span class="badge blue">札幌東急百貨 8F</span>
@@ -345,6 +356,12 @@
   <script>
     const shops = [
       {
+        cat: 'hotel',
+        name: '🏨 威斯特酒店 札幌（大通）',
+        lat: 43.0566, lng: 141.3489, color: '#dc2626', radius: 11,
+        desc: '已預訂住宿（5 晚）｜狸小路 5 丁目旁'
+      },
+      {
         cat: 'stationery',
         name: '1. 大丸藤井 CENTRAL（首選推薦）',
         lat: 43.0588, lng: 141.3532, color: '#d97706', radius: 11,
@@ -522,11 +539,12 @@
         btn.classList.add('active');
       }
       document.querySelectorAll('#sidebar [data-cat]').forEach(el => {
-        el.style.display = (cat === 'all' || el.getAttribute('data-cat') === cat) ? '' : 'none';
+        const c = el.getAttribute('data-cat');
+        el.style.display = (cat === 'all' || c === cat || c === 'hotel') ? '' : 'none';
       });
       const visibleMarkers = [];
       shops.forEach((s, i) => {
-        const show = (cat === 'all' || s.cat === cat);
+        const show = (cat === 'all' || s.cat === cat || s.cat === 'hotel');
         if (show) {
           if (!map.hasLayer(markers[i])) markers[i].addTo(map);
           visibleMarkers.push(markers[i]);
