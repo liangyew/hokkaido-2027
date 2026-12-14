@@ -290,10 +290,10 @@
 
   <main class="sb-container">
           <div class="card">
-        <h2>🧾 旅伴分帳計算機</h2>
-        <p style="color:var(--muted); font-size:14px; margin-bottom:14px;">
-          記錄每位旅伴代墊的共同花費，系統會自動計算「誰該付給誰多少錢」（資料自動同步至雲端，所有旅伴可即時共享檢視）。
-        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <button type="button" onclick="document.getElementById('sbHelpModal').style.display='flex'" style="padding:5px 12px; font-size:13px; font-weight:600; border:1px solid #bfdbfe; background:#eff6ff; color:#1d4ed8; border-radius:8px; cursor:pointer;">📖 說明</button>
+          <button type="button" id="sbMembersToggleBtn" onclick="const p=document.getElementById('sbMembersPanel'); const show=p.style.display==='none'; p.style.display=show?'flex':'none'; this.textContent=show?'👥 旅伴名單 ▴':'👥 旅伴名單 ▾';" style="padding:5px 12px; font-size:13px; font-weight:600; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; border-radius:8px; cursor:pointer;">👥 旅伴名單 ▾</button>
+        </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; padding:10px 12px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; font-size:13px;">
           <span style="font-weight:700; color:#92400e;">☁️ 雲端同步（Google 試算表）：</span>
@@ -301,7 +301,7 @@
           <button class="tab-btn" style="padding:5px 10px; font-size:12px; margin-left:auto;" onclick="sbSyncFromCloud()">🔄 立即同步</button>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px; padding:12px; background:#f8fafc; border:1px solid var(--line); border-radius:10px;">
+        <div id="sbMembersPanel" style="display:none; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px; padding:12px; background:#f8fafc; border:1px solid var(--line); border-radius:10px;">
           <div style="font-weight:700; font-size:14px;">👥 旅伴名單：</div>
           <div id="sbMembersList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
           <div style="display:flex; gap:6px; margin-left:auto;">
@@ -402,7 +402,24 @@
     </div>
   </main>
 
-    <!-- 分帳編輯浮動視窗 -->
+    <!-- 分帳使用說明浮動視窗 -->
+  <div id="sbHelpModal" onclick="if(event.target===this)this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:14px; max-width:480px; width:100%; padding:20px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2); max-height:85vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:16px; color:#0f172a;">📖 分帳計算機使用說明</h3>
+        <button onclick="document.getElementById('sbHelpModal').style.display='none'" style="border:none; background:#f1f5f9; color:#475569; padding:4px 10px; border-radius:8px; cursor:pointer; font-size:13px;">關閉</button>
+      </div>
+      <ul style="margin:0; padding-left:18px; font-size:13.5px; color:#334155; line-height:1.7;">
+        <li><strong>☁️ 即時雲端同步</strong>：所有記帳資料會自動同步至 Google 試算表，旅伴打開網頁就能看到最新明細；若多人同時記帳，可點「立即同步」更新。</li>
+        <li><strong>📷 拍照上傳帳單</strong>：新增或編輯支出時，可點「拍照上傳」直接用手機拍收據，或從相簿選取，照片會自動壓縮並存進 Google 雲端硬碟。</li>
+        <li><strong>🧾 點擊項目看帳單</strong>：有附加照片的支出，明細中的<strong>項目名稱會變成藍色超連結</strong>，點擊即可直接預覽帳單照片。</li>
+        <li><strong>💱 幣別與即時匯率</strong>：支援日圓 (JPY) 與台幣 (TWD) 混記，新增日圓支出時會自動抓取即時匯率換算；大額刷卡也可等帳單出爐後直接改記台幣實付金額。</li>
+        <li><strong>💸 自動結算</strong>：系統會自動算出最簡轉帳方式（誰該付給誰多少錢），並可一鍵「複製結算結果」貼到群組。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 分帳編輯浮動視窗 -->
   <div id="sbEditModal" onclick="if(event.target===this)sbCloseEditModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:9999; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#fff; border-radius:14px; max-width:480px; width:100%; padding:20px; box-shadow:0 20px 40px rgba(15,23,42,0.25);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
