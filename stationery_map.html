@@ -78,9 +78,12 @@
 <body>
   <div class="topbar">
     <div class="topbar-left">
-      <strong style="font-size:15px;">✒️ 札幌文具購物地圖</strong>
-      <button class="btn active" onclick="focusCenter('all', this)">市中心 4 店</button>
-      <button class="btn" onclick="focusCenter('all5', this)">全部 5 店</button>
+      <strong style="font-size:15px;">🗺️ 札幌文具・市區景點地圖</strong>
+      <button class="btn active" onclick="filterCategory('stationery', this)">✒️ 文具 5 店</button>
+      <button class="btn" onclick="filterCategory('day3', this)">📅 Day 3</button>
+      <button class="btn" onclick="filterCategory('day5', this)">📅 Day 5</button>
+      <button class="btn" onclick="filterCategory('ref', this)">📍 參考景點</button>
+      <button class="btn" onclick="filterCategory('all', this)">全部地點</button>
       <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 我的定位</button>
       <button class="btn" id="fullscreenBtn" onclick="toggleFullscreenMap()">⛶ 滿版地圖</button>
     </div>
@@ -89,7 +92,7 @@
 
   <div class="main">
     <aside class="sidebar" id="sidebar">
-      <div class="card featured" onclick="focusShop(0)">
+      <div class="card featured" data-cat="stationery" onclick="focusShop(0)">
         <div class="card-header">
           <div class="card-title">1. 大丸藤井 CENTRAL（首選推薦）</div>
           <span class="badge gold">⭐ 4.2/5・約20萬種</span>
@@ -107,7 +110,7 @@
         </div>
       </div>
 
-      <div class="card" onclick="focusShop(1)">
+      <div class="card" data-cat="stationery" onclick="focusShop(1)">
         <div class="card-header">
           <div class="card-title">2. HANDS 札幌店（原東急手創館）</div>
           <span class="badge blue">札幌東急百貨 8F</span>
@@ -119,7 +122,7 @@
         </div>
       </div>
 
-      <div class="card" onclick="focusShop(2)">
+      <div class="card" data-cat="stationery" onclick="focusShop(2)">
         <div class="card-header">
           <div class="card-title">3. 丸善＆淳久堂書店 札幌店</div>
           <span class="badge blue">大通・大型書店</span>
@@ -131,7 +134,7 @@
         </div>
       </div>
 
-      <div class="card" onclick="focusShop(3)">
+      <div class="card" data-cat="stationery" onclick="focusShop(3)">
         <div class="card-header">
           <div class="card-title">4. 札幌 LOFT</div>
           <span class="badge blue">moyuk SAPPORO 3F</span>
@@ -143,7 +146,7 @@
         </div>
       </div>
 
-      <div class="card" onclick="focusShop(4)">
+      <div class="card" data-cat="stationery" onclick="focusShop(4)">
         <div class="card-header">
           <div class="card-title">5. Coach &amp; Four 新川通店</div>
           <span class="badge green">郊區超大型・約20萬件</span>
@@ -155,7 +158,7 @@
         </div>
       </div>
 
-      <div class="route-box">
+      <div class="route-box" data-cat="stationery">
         <h3>🚶 推薦半日文具購物路線（住 JR 札幌站附近）</h3>
         <div class="route-step"><span class="route-time">10:00–11:00</span><span>HANDS 札幌店（東急百貨 8F）→ 步行約 15 分</span></div>
         <div class="route-step"><span class="route-time">11:15–13:15</span><span><strong>大丸藤井 CENTRAL</strong>（重點逛 2F 伊東屋＆4 層）→ 步行約 5 分</span></div>
@@ -163,6 +166,160 @@
         <div class="route-step"><span class="route-time">15:30–16:30</span><span>札幌 LOFT（moyuk SAPPORO 3F）</span></div>
         <div class="route-step"><span class="route-time">16:30 之後</span><span>狸小路商店街購物</span></div>
         <div style="margin-top:6px; color:#94a3b8; font-size:11px;">※ 2027 年 3 月實際營業時間與免稅規定建議出發前再確認。</div>
+      </div>
+
+      <!-- Day 3 -->
+      <div class="card" data-cat="day3" style="display:none;" onclick="focusShop(5)">
+        <div class="card-header">
+          <div class="card-title">Day 3｜北海道大學</div>
+          <span class="badge blue">11:00・雪景校園</span>
+        </div>
+        <div class="meta">
+          📍 北區北8條西5丁目（地鐵南北線「北12條站」步行 4 分 / 札幌站北口步行 7 分）<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=北海道大学+札幌" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="day3" style="display:none;" onclick="focusShop(6)">
+        <div class="card-header">
+          <div class="card-title">Day 3｜札幌啤酒博物館</div>
+          <span class="badge blue">11:00・紅磚建築</span>
+        </div>
+        <div class="meta">
+          📍 東區北7條東9丁目1-1（地鐵東豐線「東區役所前站」步行 10 分 / 札幌站搭環88巴士）<br/>
+          🕒 11:00–18:00 ｜ 現榨生啤酒三種試飲<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=サッポロビール博物館" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="day3" style="display:none;" onclick="focusShop(7)">
+        <div class="card-header">
+          <div class="card-title">Day 3｜JR 札幌站（大丸 / Stellar Place）</div>
+          <span class="badge blue">13:30・百貨逛街</span>
+        </div>
+        <div class="meta">
+          📍 中央區北5條西2〜4丁目（地鐵南北線／東豐線「札幌站」直結）<br/>
+          🕒 10:00–21:00 ｜ SNOW CHEESE、六花亭、Bic Camera、拉麵共和國<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=JR札幌駅" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="day3" style="display:none;" onclick="focusShop(8)">
+        <div class="card-header">
+          <div class="card-title">Day 3｜大通公園 &amp; 札幌電視塔</div>
+          <span class="badge blue">15:45・地下街散步</span>
+        </div>
+        <div class="meta">
+          📍 中央區大通西1〜12丁目（地鐵「大通站」27 號出口即達電視塔）<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=さっぽろテレビ塔" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="day3" style="display:none;" onclick="focusShop(9)">
+        <div class="card-header">
+          <div class="card-title">Day 3｜藻岩山展望台</div>
+          <span class="badge gold">17:15・新三大夜景</span>
+        </div>
+        <div class="meta">
+          📍 南區伏見5丁目3-7（市電「纜車入口站」轉免費接駁車）<br/>
+          🕒 冬季 11:00–22:00（3/27 正常營業，3/29 起檢修）｜ 往返套票約 ¥2,100<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=札幌もいわ山ロープウェイ" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+
+      <!-- Day 5 -->
+      <div class="card" data-cat="day5" style="display:none;" onclick="focusShop(10)">
+        <div class="card-header">
+          <div class="card-title">Day 5｜二條市場</div>
+          <span class="badge gold">09:30・海鮮早餐</span>
+        </div>
+        <div class="meta">
+          📍 中央區南3條東1〜2丁目（地鐵「大通站」或「豐水薄野站」步行 5 分）<br/>
+          🕒 約 07:00–17:00 ｜ どんぶり茶屋海鮮丼、烤帆立貝<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=二条市場+札幌" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="day5" style="display:none;" onclick="focusShop(11)">
+        <div class="card-header">
+          <div class="card-title">Day 5｜北海道神宮</div>
+          <span class="badge blue">11:00・雪松參拜</span>
+        </div>
+        <div class="meta">
+          📍 中央區宮丘474（地鐵東西線「圓山公園站」3 號出口步行 10 分）<br/>
+          🕒 07:00–16:00 ｜ 六花亭判官さま、水晶御守<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=北海道神宮" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="day5" style="display:none;" onclick="focusShop(12)">
+        <div class="card-header">
+          <div class="card-title">Day 5｜白色戀人公園</div>
+          <span class="badge blue">13:30・歐風城堡</span>
+        </div>
+        <div class="meta">
+          📍 西區宮之澤2條2丁目11-36（地鐵東西線「宮之澤站」步行 7 分）<br/>
+          🕒 10:00–18:00 ｜ 付費參觀區約 ¥800、4F 甜品手作體驗<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=白い恋人パーク" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="day5" style="display:none;" onclick="focusShop(13)">
+        <div class="card-header">
+          <div class="card-title">Day 5｜狸小路商店街 / 薄野</div>
+          <span class="badge blue">17:30・最後採買</span>
+        </div>
+        <div class="meta">
+          📍 中央區南2條〜南3條西1〜7丁目（地鐵「大通站」或「薄野站」步行 2 分）<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=狸小路商店街+札幌" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+
+      <!-- 參考景點 -->
+      <div class="card" data-cat="ref" style="display:none;" onclick="focusShop(14)">
+        <div class="card-header">
+          <div class="card-title">參考｜AOAO SAPPORO（都市型水族館）</div>
+          <span class="badge green">moyuk SAPPORO</span>
+        </div>
+        <div class="meta">
+          📍 狸小路旁 moyuk SAPPORO 大樓（地鐵「大通站」/「薄野站」步行 3 分）<br/>
+          🕒 10:00–22:00 ｜ 企鵝、水母與調酒咖啡廳<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=AOAO+SAPPORO" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="ref" style="display:none;" onclick="focusShop(15)">
+        <div class="card-header">
+          <div class="card-title">參考｜札幌工廠（Sapporo Factory）</div>
+          <span class="badge green">紅磚室內商場</span>
+        </div>
+        <div class="meta">
+          📍 中央區北2條東4丁目（地鐵東西線「巴士中心前站」8 號出口步行 3 分）<br/>
+          🕒 10:00–20:00 ｜ 挑高玻璃溫室、Mont-bell、TNF 等戶外品牌<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=サッポロファクトリー" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="ref" style="display:none;" onclick="focusShop(16)">
+        <div class="card-header">
+          <div class="card-title">參考｜中島公園 &amp; 豐平館</div>
+          <span class="badge green">雪景洋風建築</span>
+        </div>
+        <div class="meta">
+          📍 中央區中島公園1（地鐵南北線「中島公園站」1 號或 3 號出口即達）<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=中島公園+豊平館" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="ref" style="display:none;" onclick="focusShop(17)">
+        <div class="card-header">
+          <div class="card-title">參考｜羊之丘展望台</div>
+          <span class="badge green">克拉克博士銅像</span>
+        </div>
+        <div class="meta">
+          📍 豐平區羊丘1（地鐵東豐線「福住站」3 號出口轉搭福84號巴士約 10 分）<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=さっぽろ羊ヶ丘展望台" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
+      </div>
+      <div class="card" data-cat="ref" style="display:none;" onclick="focusShop(18)">
+        <div class="card-header">
+          <div class="card-title">參考｜北海道廳舊本廳舍 &amp; 時計台</div>
+          <span class="badge green">經典地標</span>
+        </div>
+        <div class="meta">
+          📍 中央區北3條西6丁目（地鐵「札幌站」或「大通站」步行 5–8 分）<br/>
+          🔗 <a class="gmaps-link" href="https://www.google.com/maps/search/?api=1&query=北海道庁旧本庁舎" target="_blank" rel="noopener" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+        </div>
       </div>
     </aside>
 
@@ -172,29 +329,118 @@
   <script>
     const shops = [
       {
+        cat: 'stationery',
         name: '1. 大丸藤井 CENTRAL（首選推薦）',
-        lat: 43.0588, lng: 141.3532, color: '#f59e0b', radius: 11,
+        lat: 43.0588, lng: 141.3532, color: '#d97706', radius: 11,
         desc: '10:00–19:00｜北海道最大級文具專賣店（1F-4F，約20萬種商品）'
       },
       {
+        cat: 'stationery',
         name: '2. HANDS 札幌店（東急百貨 8F）',
         lat: 43.0659, lng: 141.3534, color: '#2563eb', radius: 9,
         desc: '10:00–20:00｜實用文具、辦公用品、日本創意生活用品'
       },
       {
+        cat: 'stationery',
         name: '3. 丸善＆淳久堂書店 札幌店',
         lat: 43.0593, lng: 141.3556, color: '#2563eb', radius: 9,
         desc: '10:00–21:00｜大型書店、商務文具、筆記本及各式筆類'
       },
       {
+        cat: 'stationery',
         name: '4. 札幌 LOFT（moyuk SAPPORO 3F）',
         lat: 43.0574, lng: 141.3533, color: '#2563eb', radius: 9,
         desc: '10:00–21:00｜流行文具、創意小物、手帳、美妝商品'
       },
       {
+        cat: 'stationery',
         name: '5. Coach & Four 新川通店',
-        lat: 43.1167, lng: 141.2989, color: '#10b981', radius: 9,
+        lat: 43.1167, lng: 141.2989, color: '#059669', radius: 9,
         desc: '09:00–21:00｜超大型複合式書店（離市中心較遠）'
+      },
+      {
+        cat: 'day3',
+        name: 'Day 3｜北海道大學',
+        lat: 43.0714, lng: 141.3422, color: '#7c3aed', radius: 9,
+        desc: '11:00｜雪景校園散步（北12條站步行 4 分）'
+      },
+      {
+        cat: 'day3',
+        name: 'Day 3｜札幌啤酒博物館',
+        lat: 43.0713, lng: 141.3693, color: '#7c3aed', radius: 9,
+        desc: '11:00｜紅磚建築＋現榨生啤酒試飲'
+      },
+      {
+        cat: 'day3',
+        name: 'Day 3｜JR 札幌站（大丸 / Stellar Place）',
+        lat: 43.0687, lng: 141.3508, color: '#7c3aed', radius: 9,
+        desc: '13:30｜百貨商圈逛街＋下午茶'
+      },
+      {
+        cat: 'day3',
+        name: 'Day 3｜大通公園 & 札幌電視塔',
+        lat: 43.0611, lng: 141.3564, color: '#7c3aed', radius: 9,
+        desc: '15:45｜散步拍照＋大通地下街'
+      },
+      {
+        cat: 'day3',
+        name: 'Day 3｜藻岩山展望台',
+        lat: 43.0226, lng: 141.3223, color: '#d97706', radius: 10,
+        desc: '17:15｜日本新三大夜景（3/27 正常營業，3/29 起檢修）'
+      },
+      {
+        cat: 'day5',
+        name: 'Day 5｜二條市場',
+        lat: 43.0585, lng: 141.3586, color: '#db2777', radius: 9,
+        desc: '09:30｜海鮮早餐（烤帆立貝、海膽丼）'
+      },
+      {
+        cat: 'day5',
+        name: 'Day 5｜北海道神宮',
+        lat: 43.0542, lng: 141.3077, color: '#db2777', radius: 9,
+        desc: '11:00｜圓山公園雪景散步、六花亭判官さま'
+      },
+      {
+        cat: 'day5',
+        name: 'Day 5｜白色戀人公園',
+        lat: 43.0886, lng: 141.2708, color: '#db2777', radius: 9,
+        desc: '13:30｜歐風城堡拍照、喝熱可可'
+      },
+      {
+        cat: 'day5',
+        name: 'Day 5｜狸小路商店街 / 薄野',
+        lat: 43.0568, lng: 141.3536, color: '#db2777', radius: 9,
+        desc: '17:30｜最後採買藥妝、伴手禮 & 晚餐'
+      },
+      {
+        cat: 'ref',
+        name: '參考｜AOAO SAPPORO（都市型水族館）',
+        lat: 43.0574, lng: 141.3533, color: '#0d9488', radius: 9,
+        desc: '10:00–22:00｜狸小路旁 moyuk SAPPORO 大樓'
+      },
+      {
+        cat: 'ref',
+        name: '參考｜札幌工廠（Sapporo Factory）',
+        lat: 43.0649, lng: 141.3632, color: '#0d9488', radius: 9,
+        desc: '10:00–20:00｜紅磚廠房改建大型室內商場'
+      },
+      {
+        cat: 'ref',
+        name: '參考｜中島公園 & 豐平館',
+        lat: 43.0468, lng: 141.3547, color: '#0d9488', radius: 9,
+        desc: '雪景公園搭配明治時期藍白洋風建築'
+      },
+      {
+        cat: 'ref',
+        name: '參考｜羊之丘展望台',
+        lat: 43.0046, lng: 141.3941, color: '#0d9488', radius: 9,
+        desc: '克拉克博士銅像與大片雪原風景'
+      },
+      {
+        cat: 'ref',
+        name: '參考｜北海道廳舊本廳舍 & 時計台',
+        lat: 43.0639, lng: 141.3479, color: '#0d9488', radius: 9,
+        desc: '札幌市區經典地標建築'
       }
     ];
 
@@ -218,7 +464,7 @@
       [shops[2].lat, shops[2].lng],
       [shops[3].lat, shops[3].lng]
     ];
-    L.polyline(routeCoords, { color: '#38bdf8', weight: 3, dashArray: '6 6', opacity: 0.85 }).addTo(map);
+    const stationeryRoute = L.polyline(routeCoords, { color: '#2563eb', weight: 3, dashArray: '6 6', opacity: 0.7 }).addTo(map);
 
     function focusShop(idx) {
       const s = shops[idx];
@@ -226,19 +472,37 @@
       markers[idx].openPopup();
     }
 
-    function focusCenter(mode, btn) {
+    function filterCategory(cat, btn) {
       if (btn) {
-        document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.topbar-left .btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
       }
-      if (mode === 'all5') {
-        const group = L.featureGroup(markers);
-        map.fitBounds(group.getBounds().pad(0.15));
+      document.querySelectorAll('#sidebar [data-cat]').forEach(el => {
+        el.style.display = (cat === 'all' || el.getAttribute('data-cat') === cat) ? '' : 'none';
+      });
+      const visibleMarkers = [];
+      shops.forEach((s, i) => {
+        const show = (cat === 'all' || s.cat === cat);
+        if (show) {
+          if (!map.hasLayer(markers[i])) markers[i].addTo(map);
+          visibleMarkers.push(markers[i]);
+        } else {
+          if (map.hasLayer(markers[i])) map.removeLayer(markers[i]);
+        }
+      });
+      if (cat === 'stationery' || cat === 'all') {
+        if (!map.hasLayer(stationeryRoute)) stationeryRoute.addTo(map);
       } else {
-        const centerGroup = L.featureGroup(markers.slice(0, 4));
-        map.fitBounds(centerGroup.getBounds().pad(0.25));
+        if (map.hasLayer(stationeryRoute)) map.removeLayer(stationeryRoute);
+      }
+      if (visibleMarkers.length > 0) {
+        const group = L.featureGroup(visibleMarkers);
+        map.fitBounds(group.getBounds().pad(0.2));
       }
     }
+
+    // 預設顯示文具 5 店
+    filterCategory('stationery');
 
     let watchId = null;
     let myMarker = null;
