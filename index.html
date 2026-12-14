@@ -1398,7 +1398,13 @@
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">附加帳單照片（選填，將自動上傳至雲端硬碟）</label>
-            <input type="file" id="sbReceiptFile" accept="image/*" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;" />
+            <input type="file" id="sbReceiptFile" accept="image/*" style="display:none;" onchange="sbOnReceiptSelected(this, 'add')" />
+            <input type="file" id="sbReceiptCamera" accept="image/*" capture="environment" style="display:none;" onchange="sbOnReceiptSelected(this, 'add')" />
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button type="button" onclick="document.getElementById('sbReceiptCamera').click()" style="padding:6px 12px; font-size:13px; border:1px solid #0284c7; background:#e0f2fe; color:#0369a1; border-radius:8px; cursor:pointer; font-weight:600;">📷 拍照上傳</button>
+              <button type="button" onclick="document.getElementById('sbReceiptFile').click()" style="padding:6px 12px; font-size:13px; border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:8px; cursor:pointer;">🖼️ 從相簿／檔案選擇</button>
+              <span id="sbReceiptFileName" style="font-size:12px; color:#475569;"></span>
+            </div>
             <span id="sbReceiptUploadStatus" style="font-size:12px; color:#0284c7; display:block; margin-top:4px;"></span>
           </div>
           <div style="margin-bottom:10px;">
@@ -1480,7 +1486,13 @@
       </div>
       <div style="margin-bottom:10px;">
         <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">附加／更換帳單照片（選填）</label>
-        <input type="file" id="sbEditReceiptFile" accept="image/*" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;" />
+        <input type="file" id="sbEditReceiptFile" accept="image/*" style="display:none;" onchange="sbOnReceiptSelected(this, 'edit')" />
+        <input type="file" id="sbEditReceiptCamera" accept="image/*" capture="environment" style="display:none;" onchange="sbOnReceiptSelected(this, 'edit')" />
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" onclick="document.getElementById('sbEditReceiptCamera').click()" style="padding:6px 12px; font-size:13px; border:1px solid #0284c7; background:#e0f2fe; color:#0369a1; border-radius:8px; cursor:pointer; font-weight:600;">📷 拍照上傳</button>
+          <button type="button" onclick="document.getElementById('sbEditReceiptFile').click()" style="padding:6px 12px; font-size:13px; border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:8px; cursor:pointer;">🖼️ 從相簿／檔案選擇</button>
+          <span id="sbEditReceiptFileName" style="font-size:12px; color:#475569;"></span>
+        </div>
         <div id="sbEditReceiptCurrent" style="font-size:12px; color:#64748b; margin-top:4px;"></div>
       </div>
       <div style="margin-bottom:14px;">
@@ -1857,6 +1869,22 @@
       if (modal) modal.style.display = 'flex';
     }
 
+    let sbSelectedReceiptFile = null;
+    let sbEditSelectedReceiptFile = null;
+
+    function sbOnReceiptSelected(input, mode) {
+      const file = input?.files?.[0] || null;
+      if (mode === 'edit') {
+        sbEditSelectedReceiptFile = file;
+        const nameEl = document.getElementById('sbEditReceiptFileName');
+        if (nameEl) nameEl.textContent = file ? `已選取：${file.name}` : '';
+      } else {
+        sbSelectedReceiptFile = file;
+        const nameEl = document.getElementById('sbReceiptFileName');
+        if (nameEl) nameEl.textContent = file ? `已選取：${file.name}` : '';
+      }
+    }
+
     async function sbAddExpense() {
       const title = document.getElementById('sbItemTitle').value.trim() || '未命名項目';
       const note = (document.getElementById('sbNote')?.value || '').trim();
@@ -1865,7 +1893,8 @@
       const currency = document.getElementById('sbCurrency').value;
       const splitWith = Array.from(document.querySelectorAll('.sb-split-cb:checked')).map(cb => cb.value);
       const fileInput = document.getElementById('sbReceiptFile');
-      const file = fileInput?.files?.[0] || null;
+      const cameraInput = document.getElementById('sbReceiptCamera');
+      const file = sbSelectedReceiptFile || fileInput?.files?.[0] || cameraInput?.files?.[0] || null;
       const statusEl = document.getElementById('sbReceiptUploadStatus');
       const btn = document.getElementById('sbAddExpenseBtn');
 
@@ -1912,6 +1941,10 @@
       if (document.getElementById('sbNote')) document.getElementById('sbNote').value = '';
       document.getElementById('sbAmount').value = '';
       if (fileInput) fileInput.value = '';
+      if (cameraInput) cameraInput.value = '';
+      sbSelectedReceiptFile = null;
+      const nameEl = document.getElementById('sbReceiptFileName');
+      if (nameEl) nameEl.textContent = '';
       if (btn) btn.disabled = false;
       sbSave();
       sbRender();
@@ -2089,6 +2122,11 @@
       document.getElementById('sbEditNote').value = ex.note || '';
       const editFileEl = document.getElementById('sbEditReceiptFile');
       if (editFileEl) editFileEl.value = '';
+      const editCamEl = document.getElementById('sbEditReceiptCamera');
+      if (editCamEl) editCamEl.value = '';
+      sbEditSelectedReceiptFile = null;
+      const editNameEl = document.getElementById('sbEditReceiptFileName');
+      if (editNameEl) editNameEl.textContent = '';
       const editCurEl = document.getElementById('sbEditReceiptCurrent');
       if (editCurEl) {
         editCurEl.innerHTML = ex.receiptUrl
@@ -2128,7 +2166,8 @@
       const note = document.getElementById('sbEditNote').value.trim();
       const splitWith = Array.from(document.querySelectorAll('.sb-edit-split-cb:checked')).map(cb => cb.value);
       const fileInput = document.getElementById('sbEditReceiptFile');
-      const file = fileInput?.files?.[0] || null;
+      const cameraInput = document.getElementById('sbEditReceiptCamera');
+      const file = sbEditSelectedReceiptFile || fileInput?.files?.[0] || cameraInput?.files?.[0] || null;
       const btn = document.getElementById('sbSaveEditBtn');
 
       if (!payer) { alert('請選擇付款人'); return; }
