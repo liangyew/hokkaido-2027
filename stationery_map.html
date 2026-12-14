@@ -98,6 +98,7 @@
       <select id="tileSelect" class="cat-select" onchange="switchTileSource(this.value)" style="background:#f1f5f9; color:#334155; border-color:#cbd5e1;">
         <option value="osm" selected>🗺️ OSM</option>
         <option value="maptiler">✨ MapTiler</option>
+        <option value="here">🌍 HERE</option>
       </select>
       <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 定位</button>
       <button class="btn" id="fullscreenBtn" onclick="toggleFullscreenMap()">⛶ 滿版</button>
@@ -471,11 +472,22 @@
       zoomOffset: -1,
       maxZoom: 20
     });
+    const hereLayer = L.tileLayer('https://maps.hereapi.com/v3/base/mc/{z}/{x}/{y}/png?apiKey=7rDk8xOPadbF6L6bsYL8C-evivGnXw8MCNOuji5jWhI&ppi=400', {
+      attribution: '&copy; HERE 2026',
+      maxZoom: 20,
+      detectRetina: true
+    });
     let currentTileLayer = osmLayer.addTo(map);
 
     function switchTileSource(source) {
       if (currentTileLayer) map.removeLayer(currentTileLayer);
-      currentTileLayer = (source === 'maptiler') ? maptilerLayer : osmLayer;
+      if (source === 'maptiler') {
+        currentTileLayer = maptilerLayer;
+      } else if (source === 'here') {
+        currentTileLayer = hereLayer;
+      } else {
+        currentTileLayer = osmLayer;
+      }
       currentTileLayer.addTo(map);
     }
 
