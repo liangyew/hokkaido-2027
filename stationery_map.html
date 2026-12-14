@@ -86,7 +86,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="topbar-left">
+    <div class="topbar-left" style="width:100%;">
       <strong style="font-size:15px;">🗺️ 札幌地圖</strong>
       <select id="catSelect" class="cat-select" onchange="filterCategory(this.value)">
         <option value="all" selected>🌐 全部</option>
@@ -97,8 +97,8 @@
       </select>
       <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 定位</button>
       <button class="btn" id="fullscreenBtn" onclick="toggleFullscreenMap()">⛶ 滿版</button>
+      <a class="back" href="index.html" style="margin-left:auto;">← 返回儀表板</a>
     </div>
-    <a class="back" href="index.html">← 返回儀表板</a>
   </div>
 
   <div class="main">
