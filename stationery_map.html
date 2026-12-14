@@ -95,6 +95,10 @@
         <option value="day5">📅 Day 5</option>
         <option value="ref">📍 參考景點</option>
       </select>
+      <select id="tileSelect" class="cat-select" onchange="switchTileSource(this.value)" style="background:#f1f5f9; color:#334155; border-color:#cbd5e1;">
+        <option value="osm" selected>🗺️ OSM</option>
+        <option value="maptiler">✨ MapTiler</option>
+      </select>
       <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 定位</button>
       <button class="btn" id="fullscreenBtn" onclick="toggleFullscreenMap()">⛶ 滿版</button>
       <a class="back" href="index.html" style="margin-left:auto;">← 返回儀表板</a>
@@ -456,12 +460,24 @@
     ];
 
     const map = L.map('map').setView([43.061, 141.354], 15);
-    L.tileLayer('https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}@2x.png?key=DWWPaVKI0pq7HelOTY36', {
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+      detectRetina: true
+    });
+    const maptilerLayer = L.tileLayer('https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}@2x.png?key=DWWPaVKI0pq7HelOTY36', {
       attribution: '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a>',
       tileSize: 512,
       zoomOffset: -1,
       maxZoom: 20
-    }).addTo(map);
+    });
+    let currentTileLayer = osmLayer.addTo(map);
+
+    function switchTileSource(source) {
+      if (currentTileLayer) map.removeLayer(currentTileLayer);
+      currentTileLayer = (source === 'maptiler') ? maptilerLayer : osmLayer;
+      currentTileLayer.addTo(map);
+    }
 
     const cardEls = document.querySelectorAll('#sidebar .card');
     const markers = shops.map((s, i) => {
