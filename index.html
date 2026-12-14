@@ -2559,25 +2559,27 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
 
     function sbExportExcel() {
-      const expenses = Array.isArray(sbData?.expenses) ? sbData.expenses : [];
-      if (expenses.length === 0 && !confirm('目前尚無支出明細紀錄，仍要匯出空白範本嗎？')) return;
-      const { blob, fileName } = sbCreateExportFile();
-      sbDownloadBlob(blob, fileName);
-      sbSetStatus(`✅ 已下載 ${fileName}`, '#059669');
+      try {
+        const expenses = Array.isArray(sbData?.expenses) ? sbData.expenses : [];
+        if (expenses.length === 0 && !confirm('目前尚無支出明細紀錄，仍要匯出空白範本嗎？')) return;
+        const { blob, fileName } = sbCreateExportFile();
+        sbDownloadBlob(blob, fileName);
+        sbSetStatus(`✅ 已下載 ${fileName}`, '#059669');
+      } catch (err) {
+        alert('匯出失敗：' + (err?.message || err));
+      }
     }
 
     async function sbExportToCloudDrive() {
-      const expenses = Array.isArray(sbData?.expenses) ? sbData.expenses : [];
-      if (expenses.length === 0 && !confirm('目前尚無支出明細紀錄，仍要匯出至雲端硬碟嗎？')) return;
-      const { blob, fileName } = sbCreateExportFile();
-      const file = new File([blob], fileName, { type: blob.type });
+      try {
+        const { blob, fileName } = sbCreateExportFile();
+        const file = new File([blob], fileName, { type: 'application/vnd.ms-excel' });
 
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
             title: '2027 北海道自由行支出明細',
@@ -2585,16 +2587,15 @@
           });
           sbSetStatus('✅ 已開啟系統分享，請選擇雲端硬碟儲存', '#059669');
           return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
         }
-      }
 
-      // 桌機瀏覽器不支援檔案分享時：先下載到本地，並引導開啟 Google 雲端硬碟上傳
-      sbDownloadBlob(blob, fileName);
-      sbSetStatus(`✅ 已下載 ${fileName}，可拖曳上傳至 Google 雲端硬碟`, '#0284c7');
-      if (confirm(`已為您下載「${fileName}」！\n\n由於目前瀏覽器不支援直接呼叫系統雲端分享，是否立即開啟您的 Google 雲端硬碟，方便您直接拖曳上傳？`)) {
-        window.open('https://drive.google.com/drive/my-drive', '_blank', 'noopener,noreferrer');
+        sbDownloadBlob(blob, fileName);
+        sbSetStatus(`✅ 已下載 ${fileName}，可上傳至 Google 雲端硬碟`, '#0284c7');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        const { blob, fileName } = sbCreateExportFile();
+        sbDownloadBlob(blob, fileName);
+        sbSetStatus(`✅ 已下載 ${fileName}，可手動上傳至雲端硬碟`, '#0284c7');
       }
     }
   </script>
