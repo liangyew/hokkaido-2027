@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>🧾 旅伴分帳計算機｜2027 北海道旅遊</title>
+    <style>
+    :root {
+      --bg: #cbd5e1;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0ea5e9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+      color: #fff;
+      padding: 28px 32px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    header h1 { font-size: 26px; margin-bottom: 6px; }
+    header p { font-size: 14px; opacity: 0.9; }
+    .flight-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+    .flight-pill {
+      background: rgba(255,255,255,0.14);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .day-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+    .day-date {
+      font-size: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .timeline { list-style: none; }
+    .timeline li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .timeline li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: bold;
+    }
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 13px;
+    }
+
+    /* Budget */
+    .budget-controls {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .control-group input, .control-group select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      width: 140px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; }
+    td input[type="number"] {
+      width: 110px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .summary-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .stat {
+      background: var(--primary-light);
+      padding: 14px 16px;
+      border-radius: 10px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
+    /* Checklist */
+    .progress-wrap {
+      background: var(--border);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 18px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #1d4ed8);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .check-item input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    /* Transit */
+    .transit-result {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .back-to-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 999;
+      background: rgba(2, 132, 199, 0.22);
+      color: rgba(2, 132, 199, 0.9);
+      border: 1px solid rgba(2, 132, 199, 0.4);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .back-to-top:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
+    @media (max-width: 640px) {
+      body { padding: 8px 6px; }
+      header { padding: 16px 14px; border-radius: 12px; margin-bottom: 14px; }
+      header h1 { font-size: 20px; }
+      .card { padding: 12px 10px; border-radius: 12px; }
+      .card h2 { font-size: 16px; margin-bottom: 10px; }
+      th, td { padding: 8px 4px; font-size: 13px; }
+      th { white-space: nowrap; }
+    }
+  </style>
+
+  <style>
+    body { background: var(--bg, #f1f5f9); margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    .sb-topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: #fff; border-bottom: 1px solid #e2e8f0;
+      padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+    }
+    .sb-topbar h1 { margin: 0; font-size: 17px; color: #0f172a; }
+    .back {
+      margin-left: auto; text-decoration: none;
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .back:hover { background: #dbeafe; }
+    .sb-container { max-width: 960px; margin: 16px auto; padding: 0 12px 40px; }
+  </style>
+</head>
+<body>
+  <header class="sb-topbar">
+    <h1>🧾 旅伴分帳計算機</h1>
+    <a class="back" href="index.html">← 返回儀表板</a>
+  </header>
+
+  <main class="sb-container">
+          <div class="card">
+        <h2>🧾 旅伴分帳計算機</h2>
+        <p style="color:var(--muted); font-size:14px; margin-bottom:14px;">
+          記錄每位旅伴代墊的共同花費，系統會自動計算「誰該付給誰多少錢」（資料自動同步至雲端，所有旅伴可即時共享檢視）。
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; padding:10px 12px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; font-size:13px;">
+          <span style="font-weight:700; color:#92400e;">☁️ 雲端同步（Google 試算表）：</span>
+          <span id="sbSyncStatus" style="color:#b45309; font-weight:600;">⏳ 正在連線...</span>
+          <button class="tab-btn" style="padding:5px 10px; font-size:12px; margin-left:auto;" onclick="sbSyncFromCloud()">🔄 立即同步</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px; padding:12px; background:#f8fafc; border:1px solid var(--line); border-radius:10px;">
+          <div style="font-weight:700; font-size:14px;">👥 旅伴名單：</div>
+          <div id="sbMembersList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <div style="display:flex; gap:6px; margin-left:auto;">
+            <input type="text" id="sbNewMember" placeholder="輸入旅伴名稱" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; width:130px;" />
+            <button class="tab-btn" style="padding:6px 12px; font-size:13px;" onclick="sbAddMember()">＋ 新增旅伴</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; font-size:13px; color:var(--muted);">
+          <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="if(typeof sbData==='object'){sbData.rate=parseFloat(this.value||0.215);sbSave();}sbRender();" /> TWD）</label>
+          <button type="button" id="sbFetchRateBtn" onclick="sbFetchLiveRate()" style="padding:4px 10px; font-size:12px; font-weight:600; border:1px solid #3b82f6; background:#eff6ff; color:#1d4ed8; border-radius:6px; cursor:pointer;">🔄 抓取即時匯率</button>
+          <button type="button" onclick="document.getElementById('sbRateInfoModal').style.display='flex'" title="匯率來源與日本購物說明" style="padding:3px 7px; font-size:12px; font-weight:700; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; border-radius:999px; cursor:pointer;">ⓘ</button>
+          <span id="sbRateStatus" style="font-size:12px; color:#64748b;"></span>
+          <span style="margin-left:auto; display:flex; gap:8px;">
+            <button class="tab-btn" style="padding:6px 12px; font-size:13px;" onclick="sbCopySummary()">📋 複製結算結果</button>
+          </span>
+        </div>
+
+        <div style="padding:14px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; margin-bottom:18px;">
+          <div style="font-weight:700; font-size:15px; margin-bottom:10px; color:#0369a1;">➕ 新增一筆共同支出</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:10px;">
+            <div>
+              <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">項目名稱</label>
+              <input type="text" id="sbItemTitle" placeholder="例如：味噌拉麵晚餐" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">誰先付的（付款人）</label>
+              <select id="sbPayer" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;"></select>
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">金額</label>
+              <input type="number" id="sbAmount" placeholder="0" min="0" step="any" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">幣別</label>
+              <select id="sbCurrency" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;">
+                <option value="JPY">日圓 (JPY ¥)</option>
+                <option value="TWD">台幣 (TWD NT$)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">備註（選填）</label>
+            <input type="text" id="sbNote" placeholder="例如：含稅、誰先代墊、刷卡匯率備註..." style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">附加帳單照片（選填，將自動上傳至雲端硬碟）</label>
+            <input type="file" id="sbReceiptFile" accept="image/*" style="display:none;" onchange="sbOnReceiptSelected(this, 'add')" />
+            <input type="file" id="sbReceiptCamera" accept="image/*" capture="environment" style="display:none;" onchange="sbOnReceiptSelected(this, 'add')" />
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button type="button" onclick="document.getElementById('sbReceiptCamera').click()" style="padding:6px 12px; font-size:13px; border:1px solid #0284c7; background:#e0f2fe; color:#0369a1; border-radius:8px; cursor:pointer; font-weight:600;">📷 拍照上傳</button>
+              <button type="button" onclick="document.getElementById('sbReceiptFile').click()" style="padding:6px 12px; font-size:13px; border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:8px; cursor:pointer;">🖼️ 從相簿／檔案選擇</button>
+              <span id="sbReceiptFileName" style="font-size:12px; color:#475569;"></span>
+            </div>
+            <span id="sbReceiptUploadStatus" style="font-size:12px; color:#0284c7; display:block; margin-top:4px;"></span>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">分攤對象（勾選要一起分攤的人）：</div>
+            <div id="sbSplitCheckboxes" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+          </div>
+          <button id="sbAddExpenseBtn" class="tab-btn active" style="padding:8px 18px; font-size:14px;" onclick="sbAddExpense()">儲存這筆支出</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:18px;">
+          <div style="padding:14px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px;">
+            <h3 style="margin:0 0 10px 0; font-size:15px; color:#065f46;">💸 最終結算（誰該付給誰）</h3>
+            <div id="sbSettlements" style="font-size:14px; color:#1e293b;"></div>
+          </div>
+          <div style="padding:14px; background:#f8fafc; border:1px solid var(--line); border-radius:12px;">
+            <h3 style="margin:0 0 10px 0; font-size:15px; color:#0f172a;">📊 個人收支總覽</h3>
+            <div id="sbBalances" style="font-size:13px; color:#334155;"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:15px;">📝 支出明細紀錄</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="sbDeletedBtn" class="tab-btn" style="padding:6px 12px; font-size:12.5px; background:#fef2f2; color:#b91c1c; border:1px solid #fecaca;" onclick="sbOpenDeletedModal()">🗑️ 刪除紀錄</button>
+            <button type="button" class="tab-btn" style="padding:6px 12px; font-size:12.5px; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;" onclick="sbExportExcel()">📥 匯出 Excel</button>
+            <button type="button" class="tab-btn" style="padding:6px 12px; font-size:12.5px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;" onclick="sbExportToCloudDrive()">☁️ 匯出至雲端硬碟</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>付款人</th>
+                <th>金額</th>
+                <th>分攤人</th>
+                <th style="width:115px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="sbExpenseRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+    <!-- 分帳編輯浮動視窗 -->
+  <div id="sbEditModal" onclick="if(event.target===this)sbCloseEditModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:14px; max-width:480px; width:100%; padding:20px; box-shadow:0 20px 40px rgba(15,23,42,0.25);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h4 style="margin:0; font-size:16px; color:#0f172a;">✏️ 編輯支出明細</h4>
+        <button onclick="sbCloseEditModal()" style="border:none; background:none; font-size:20px; color:#64748b; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+      <input type="hidden" id="sbEditId" />
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:10px;">
+        <div>
+          <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">項目名稱</label>
+          <input type="text" id="sbEditTitle" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">付款人</label>
+          <select id="sbEditPayer" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;"></select>
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">金額</label>
+          <input type="number" id="sbEditAmount" min="0" step="any" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">幣別</label>
+          <select id="sbEditCurrency" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;">
+            <option value="JPY">日圓 (JPY ¥)</option>
+            <option value="TWD">台幣 (TWD NT$)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">備註（選填）</label>
+        <input type="text" id="sbEditNote" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">附加／更換帳單照片（選填）</label>
+        <input type="file" id="sbEditReceiptFile" accept="image/*" style="display:none;" onchange="sbOnReceiptSelected(this, 'edit')" />
+        <input type="file" id="sbEditReceiptCamera" accept="image/*" capture="environment" style="display:none;" onchange="sbOnReceiptSelected(this, 'edit')" />
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" onclick="document.getElementById('sbEditReceiptCamera').click()" style="padding:6px 12px; font-size:13px; border:1px solid #0284c7; background:#e0f2fe; color:#0369a1; border-radius:8px; cursor:pointer; font-weight:600;">📷 拍照上傳</button>
+          <button type="button" onclick="document.getElementById('sbEditReceiptFile').click()" style="padding:6px 12px; font-size:13px; border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:8px; cursor:pointer;">🖼️ 從相簿／檔案選擇</button>
+          <span id="sbEditReceiptFileName" style="font-size:12px; color:#475569;"></span>
+        </div>
+        <div id="sbEditReceiptCurrent" style="font-size:12px; color:#64748b; margin-top:4px;"></div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">分攤對象：</div>
+        <div id="sbEditSplitCheckboxes" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="sbCloseEditModal()" style="border:1px solid #cbd5e1; background:#fff; color:#334155; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:13px;">取消</button>
+        <button id="sbSaveEditBtn" onclick="sbSaveEdit()" class="tab-btn active" style="padding:6px 16px; font-size:13px;">儲存變更</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分帳帳單照片預覽浮動視窗 -->
+  <div id="sbReceiptModal" onclick="if(event.target===this)this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:14px; max-width:560px; width:100%; padding:18px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.25); max-height:90vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="sbReceiptModalTitle" style="margin:0; font-size:15px; color:#0f172a;">🧾 帳單照片</h3>
+        <button onclick="document.getElementById('sbReceiptModal').style.display='none'" style="border:none; background:#f1f5f9; color:#475569; padding:4px 10px; border-radius:8px; cursor:pointer; font-size:13px;">關閉</button>
+      </div>
+      <div style="overflow:auto; text-align:center; background:#f8fafc; border-radius:10px; padding:8px; border:1px solid #e2e8f0;">
+        <img id="sbReceiptModalImg" src="" alt="帳單照片" style="max-width:100%; max-height:65vh; border-radius:6px; object-fit:contain;" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+        <a id="sbReceiptModalDriveLink" href="#" target="_blank" rel="noopener noreferrer" style="font-size:13px; color:#2563eb; text-decoration:none; font-weight:600;">🔗 在 Google 雲端硬碟開啟原圖</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分帳備註浮動視窗 -->
+  <div id="sbNoteModal" onclick="if(event.target===this)sbCloseNoteModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:14px; max-width:420px; width:100%; padding:20px; box-shadow:0 20px 40px rgba(15,23,42,0.25);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h4 id="sbNoteModalTitle" style="margin:0; font-size:16px; color:#0f172a;">📝 備註內容</h4>
+        <button onclick="sbCloseNoteModal()" style="border:none; background:none; font-size:20px; color:#64748b; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+      <div id="sbNoteModalBody" style="font-size:14px; color:#334155; white-space:pre-wrap; word-break:break-word; line-height:1.6; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+      <div style="margin-top:14px; text-align:right;">
+        <button onclick="sbCloseNoteModal()" class="tab-btn active" style="padding:6px 14px; font-size:13px;">關閉</button>
+      </div>
+    </div>
+  </div>
+
+
+    <div id="sbRateInfoModal" onclick="if(event.target===this)this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; color:#1e293b; max-width:460px; width:100%; border-radius:14px; padding:18px 20px; box-shadow:0 20px 40px rgba(0,0,0,0.25); font-size:13.5px; line-height:1.65; position:relative;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:15px; color:#0f172a;">💱 匯率來源與日本購物說明</strong>
+        <button type="button" onclick="document.getElementById('sbRateInfoModal').style.display='none'" style="background:none; border:none; font-size:18px; color:#64748b; cursor:pointer;">✕</button>
+      </div>
+      <p style="margin-bottom:8px;"><strong>1. 匯率從哪裡查？</strong><br/>本工具向公開外匯 API（<code>open.er-api.com</code>）抓取<strong>國際市場中間匯率</strong>作為基準參考價。</p>
+      <p style="margin-bottom:8px;"><strong>2. 日本實際購物匯率會一樣嗎？</strong><br/>通常非常接近（誤差約 0.5%～1.5%），依付款方式略有不同：</p>
+      <ul style="padding-left:18px; margin-bottom:8px;">
+        <li><strong>💳 刷信用卡</strong>：依「請款入帳日」的發卡組織匯率＋1.5% 海外手續費。<strong>切記刷卡機一定要選「日圓」結帳</strong>，選台幣（DCC）會被收極差匯率！</li>
+        <li><strong>📱 PayPay / 台灣電子支付</strong>：依合作銀行當下即期賣出匯率（多免 1.5% 手續費），最接近市場價。</li>
+        <li><strong>💴 日圓現金</strong>：依當初台灣換匯的實際成本。</li>
+      </ul>
+      <p style="font-size:12.5px; color:#475569;">💡 <strong>小建議</strong>：現場分帳用自動抓取的匯率即可；若為大額刷卡（如住宿），可等帳單出爐後直接記「台幣實付金額」最精準。</p>
+    </div>
+  </div>
+  <!-- 刪除紀錄浮動視窗 -->
+  <div id="sbDeletedModal" onclick="if(event.target===this)sbCloseDeletedModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:14px; max-width:520px; width:100%; max-height:80vh; display:flex; flex-direction:column; padding:20px; box-shadow:0 20px 40px rgba(15,23,42,0.25);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h4 style="margin:0; font-size:16px; color:#0f172a;">🗑️ 已刪除的支出明細紀錄</h4>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" onclick="sbCloseDeletedModal()" style="background:none; border:none; font-size:18px; color:#64748b; cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div id="sbDeletedList" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:2px;"></div>
+    </div>
+  </div>
+
+
+  <script>
+    const SB_KEY = 'hokkaido2027_split_bill_v2';
+    const sbGasUrl = 'https://script.google.com/macros/s/AKfycbzm1nLwfJnE2_VLXnoHVbK9e_xcrfpSz_3FxzLexHojkjMFRwJIe7KYB277kTwF2ml18w/exec';
+    let sbData = (() => {
+      try {
+        const saved = localStorage.getItem(SB_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return { members: ['佑', '利', '如', '哲'], expenses: [] };
+    })();
+
+    function sbSetStatus(text, color = '#059669') {
+      const el = document.getElementById('sbSyncStatus');
+      if (el) { el.textContent = text; el.style.color = color; }
+    }
+
+    function sbSaveGasUrl() {
+      const val = document.getElementById('sbGasUrl').value.trim();
+      sbGasUrl = val;
+      try { localStorage.setItem(SB_GAS_KEY, val); } catch (e) {}
+      if (val) {
+        sbSetStatus('已綁定，正在同步...', '#0284c7');
+        sbSyncFromCloud();
+      } else {
+        sbSetStatus('尚未設定（目前僅存本機）', '#b45309');
+      }
+    }
+
+    async function sbSyncToCloud() {
+      if (!sbGasUrl) return;
+      sbSetStatus('⏳ 正在儲存到雲端...', '#0284c7');
+      try {
+        await fetch(sbGasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(sbData)
+        });
+        const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        sbSetStatus(`✅ 已同步至雲端 (${now})`, '#059669');
+      } catch (e) {
+        sbSetStatus('⚠️ 雲端儲存失敗（已先存於本機）', '#dc2626');
+      }
+    }
+
+    async function sbSyncFromCloud() {
+      if (!sbGasUrl) {
+        sbSetStatus('尚未設定（目前僅存本機）', '#b45309');
+        return;
+      }
+      sbSetStatus('⏳ 正在從雲端讀取...', '#0284c7');
+      try {
+        const res = await fetch(sbGasUrl + '?t=' + Date.now());
+        const cloudData = await res.json();
+        if (cloudData && Array.isArray(cloudData.members) && Array.isArray(cloudData.expenses)) {
+          sbData = cloudData;
+          try { localStorage.setItem(SB_KEY, JSON.stringify(sbData)); } catch (e) {}
+          sbRender();
+          const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+          sbSetStatus(`✅ 已同步至雲端 (${now})`, '#059669');
+        } else {
+          await sbSyncToCloud();
+        }
+      } catch (e) {
+        sbSetStatus('⚠️ 無法讀取雲端，請確認網址或權限', '#dc2626');
+      }
+    }
+
+    function sbSave() {
+      try { localStorage.setItem(SB_KEY, JSON.stringify(sbData)); } catch (e) {}
+      sbSyncToCloud();
+    }
+
+    function sbAddMember() {
+      const inp = document.getElementById('sbNewMember');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (sbData.members.includes(name)) {
+        alert('旅伴名稱已存在！');
+        return;
+      }
+      sbData.members.push(name);
+      inp.value = '';
+      sbSave();
+      sbRender();
+    }
+
+    function sbRemoveMember(name) {
+      if (sbData.members.length <= 2) {
+        alert('至少需要保留 2 位旅伴才能分帳喔！');
+        return;
+      }
+      if (!confirm(`確定要移除「${name}」嗎？（已記錄的支出中若有此人也會一併移除）`)) return;
+      sbData.members = sbData.members.filter(m => m !== name);
+      sbData.expenses = sbData.expenses
+        .filter(ex => ex.payer !== name)
+        .map(ex => ({ ...ex, splitWith: ex.splitWith.filter(m => m !== name) }))
+        .filter(ex => ex.splitWith.length > 0);
+      sbSave();
+      sbRender();
+    }
+
+    function sbCompressImageToBase64(file, maxWidth = 1400, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function sbUploadReceipt(file, title) {
+      const base64 = await sbCompressImageToBase64(file);
+      const safeTitle = (title || 'receipt').replace(/[\\/:*?"<>|]/g, '_');
+      const fileName = `${Date.now()}_${safeTitle}.jpg`;
+      const res = await fetch(sbGasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'uploadReceipt',
+          fileName,
+          mimeType: 'image/jpeg',
+          base64
+        })
+      });
+      const data = await res.json();
+      if (!data || !data.success || !data.url) {
+        throw new Error(data?.error || '上傳失敗');
+      }
+      return data;
+    }
+
+    function sbShowReceipt(id) {
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex || !ex.receiptUrl) return;
+      const modal = document.getElementById('sbReceiptModal');
+      const titleEl = document.getElementById('sbReceiptModalTitle');
+      const imgEl = document.getElementById('sbReceiptModalImg');
+      const linkEl = document.getElementById('sbReceiptModalDriveLink');
+      if (titleEl) titleEl.textContent = `🧾 ${ex.title} — 帳單照片`;
+      if (imgEl) imgEl.src = ex.receiptUrl;
+      if (linkEl) linkEl.href = ex.receiptDriveUrl || ex.receiptUrl;
+      if (modal) modal.style.display = 'flex';
+    }
+
+    let sbSelectedReceiptFile = null;
+    let sbEditSelectedReceiptFile = null;
+
+    function sbOnReceiptSelected(input, mode) {
+      const file = input?.files?.[0] || null;
+      if (mode === 'edit') {
+        sbEditSelectedReceiptFile = file;
+        const nameEl = document.getElementById('sbEditReceiptFileName');
+        if (nameEl) nameEl.textContent = file ? `已選取：${file.name}` : '';
+      } else {
+        sbSelectedReceiptFile = file;
+        const nameEl = document.getElementById('sbReceiptFileName');
+        if (nameEl) nameEl.textContent = file ? `已選取：${file.name}` : '';
+      }
+    }
+
+    async function sbAddExpense() {
+      const title = document.getElementById('sbItemTitle').value.trim() || '未命名項目';
+      const note = (document.getElementById('sbNote')?.value || '').trim();
+      const payer = document.getElementById('sbPayer').value;
+      const amount = parseFloat(document.getElementById('sbAmount').value);
+      const currency = document.getElementById('sbCurrency').value;
+      const splitWith = Array.from(document.querySelectorAll('.sb-split-cb:checked')).map(cb => cb.value);
+      const fileInput = document.getElementById('sbReceiptFile');
+      const cameraInput = document.getElementById('sbReceiptCamera');
+      const file = sbSelectedReceiptFile || fileInput?.files?.[0] || cameraInput?.files?.[0] || null;
+      const statusEl = document.getElementById('sbReceiptUploadStatus');
+      const btn = document.getElementById('sbAddExpenseBtn');
+
+      if (!payer) { alert('請選擇付款人'); return; }
+      if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
+      if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
+
+      let receiptUrl = '';
+      let receiptDriveUrl = '';
+      if (file) {
+        try {
+          if (btn) btn.disabled = true;
+          if (statusEl) statusEl.textContent = '⏳ 正在壓縮並上傳帳單照片至雲端硬碟...';
+          const uploaded = await sbUploadReceipt(file, title);
+          receiptUrl = uploaded.url;
+          receiptDriveUrl = uploaded.driveUrl || uploaded.url;
+          if (statusEl) statusEl.textContent = '';
+        } catch (err) {
+          if (statusEl) statusEl.textContent = '';
+          if (btn) btn.disabled = false;
+          alert('帳單照片上傳失敗：' + (err.message || '請確認 Apps Script 已更新並重新部署'));
+          return;
+        }
+      }
+
+      let rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      if (currency === 'JPY') {
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/JPY', { signal: AbortSignal.timeout(3000) });
+          const data = await res.json();
+          const twd = data?.rates?.TWD;
+          if (typeof twd === 'number' && twd > 0) {
+            rate = twd;
+            if (typeof sbData === 'object') sbData.rate = parseFloat(twd.toFixed(4));
+            const rateInput = document.getElementById('sbRate');
+            const status = document.getElementById('sbRateStatus');
+            if (rateInput) rateInput.value = twd.toFixed(4);
+            if (status) status.textContent = `已自動更新（1 JPY = ${twd.toFixed(4)} TWD）`;
+          }
+        } catch (_) {}
+      }
+      sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, rate, splitWith, receiptUrl, receiptDriveUrl });
+      document.getElementById('sbItemTitle').value = '';
+      if (document.getElementById('sbNote')) document.getElementById('sbNote').value = '';
+      document.getElementById('sbAmount').value = '';
+      if (fileInput) fileInput.value = '';
+      if (cameraInput) cameraInput.value = '';
+      sbSelectedReceiptFile = null;
+      const nameEl = document.getElementById('sbReceiptFileName');
+      if (nameEl) nameEl.textContent = '';
+      if (btn) btn.disabled = false;
+      sbSave();
+      sbRender();
+    }
+
+    function sbDeleteExpense(id) {
+      const target = sbData.expenses.find(ex => ex.id === id);
+      if (target) {
+        if (!Array.isArray(sbData.deletedExpenses)) sbData.deletedExpenses = [];
+        sbData.deletedExpenses.unshift({
+          ...target,
+          deletedAt: new Date().toLocaleString('zh-TW', { hour12: false })
+        });
+      }
+      sbData.expenses = sbData.expenses.filter(ex => ex.id !== id);
+      sbSave();
+      sbRender();
+      sbUpdateDeletedBadge();
+    }
+
+    function sbCalcSettlements() {
+      const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      const paid = {};
+      const owed = {};
+      sbData.members.forEach(m => {
+        paid[m] = 0;
+        owed[m] = 0;
+      });
+
+      sbData.expenses.forEach(ex => {
+        const exRate = (typeof ex.rate === 'number' && ex.rate > 0) ? ex.rate : rate;
+        const twd = ex.currency === 'JPY' ? ex.amount * exRate : ex.amount;
+        if (paid[ex.payer] !== undefined) paid[ex.payer] += twd;
+        const share = twd / ex.splitWith.length;
+        ex.splitWith.forEach(m => {
+          if (owed[m] !== undefined) owed[m] += share;
+        });
+      });
+
+      const net = {};
+      sbData.members.forEach(m => { net[m] = paid[m] - owed[m]; });
+
+      // 總淨額結算（最小轉帳次數）：淨額為正者只收錢，淨額為負者只付錢
+      const debtors = [];
+      const creditors = [];
+      sbData.members.forEach(m => {
+        if (net[m] < -0.5) debtors.push({ name: m, amount: -net[m] });
+        else if (net[m] > 0.5) creditors.push({ name: m, amount: net[m] });
+      });
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        if (pay > 0.5) {
+          transfers.push({ from: debtors[i].name, to: creditors[j].name, twd: pay, jpy: pay / rate });
+        }
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount <= 0.5) i++;
+        if (creditors[j].amount <= 0.5) j++;
+      }
+
+      return { rate, paid, owed, net, transfers };
+    }
+
+    function sbRender() {
+      const rateEl = document.getElementById('sbRate');
+      if (rateEl && document.activeElement !== rateEl && typeof sbData === 'object' && typeof sbData.rate === 'number' && sbData.rate > 0) {
+        rateEl.value = sbData.rate;
+      }
+      const membersEl = document.getElementById('sbMembersList');
+      if (!membersEl) return;
+
+      membersEl.innerHTML = sbData.members.map(m =>
+        `<span style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:999px; font-size:13px;">
+          ${m} <button onclick="sbRemoveMember('${m.replace(/'/g, "\\'")}')" style="border:none; background:none; color:#94a3b8; cursor:pointer; font-size:14px; padding:0 2px;" title="移除">×</button>
+        </span>`
+      ).join('');
+
+      const payerEl = document.getElementById('sbPayer');
+      const prevPayer = payerEl.value;
+      payerEl.innerHTML = sbData.members.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (sbData.members.includes(prevPayer)) payerEl.value = prevPayer;
+
+      const cbEl = document.getElementById('sbSplitCheckboxes');
+      cbEl.innerHTML = sbData.members.map(m =>
+        `<label style="display:inline-flex; align-items:center; gap:4px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" class="sb-split-cb" value="${m}" checked /> ${m}
+        </label>`
+      ).join('');
+
+      const { paid, owed, net, transfers } = sbCalcSettlements();
+
+      const settleEl = document.getElementById('sbSettlements');
+      if (transfers.length === 0) {
+        settleEl.innerHTML = '<div style="color:#059669;">目前沒有需要轉帳的款項 🎉</div>';
+      } else {
+        settleEl.innerHTML = transfers.map(t =>
+          `<div style="padding:6px 0; border-bottom:1px dashed #a7f3d0;">
+            <strong>${t.from}</strong> ➜ 付給 <strong>${t.to}</strong>：
+            <span style="color:#047857; font-weight:700;">¥${Math.round(t.jpy).toLocaleString()}</span>
+            <span style="color:#64748b; font-size:12px;">（約 NT$ ${Math.round(t.twd).toLocaleString()}）</span>
+          </div>`
+        ).join('');
+      }
+
+      const balEl = document.getElementById('sbBalances');
+      const rate = Math.max(0.001, parseFloat(document.getElementById('sbRate')?.value || 0.215));
+      balEl.innerHTML = sbData.members.map(m => {
+        const paidJpy = Math.round(paid[m] / rate);
+        const owedJpy = Math.round(owed[m] / rate);
+        const netJpy = Math.round(net[m] / rate);
+        const netTwd = Math.round(net[m]);
+        const badge = netJpy > 0 ? `<span style="color:#059669; font-weight:700;">應收 +¥${netJpy.toLocaleString()} <span style="font-size:11px; font-weight:400; color:#64748b;">(約 NT$ ${netTwd.toLocaleString()})</span></span>`
+          : netJpy < 0 ? `<span style="color:#dc2626; font-weight:700;">應付 -¥${Math.abs(netJpy).toLocaleString()} <span style="font-size:11px; font-weight:400; color:#64748b;">(約 NT$ ${Math.abs(netTwd).toLocaleString()})</span></span>`
+          : `<span style="color:#64748b;">已結清</span>`;
+        return `<div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #e2e8f0;">
+          <span><strong>${m}</strong>（墊付 ¥${paidJpy.toLocaleString()} / 應攤 ¥${owedJpy.toLocaleString()}）</span>
+          <span>${badge}</span>
+        </div>`;
+      }).join('');
+
+      const rowsEl = document.getElementById('sbExpenseRows');
+      if (sbData.expenses.length === 0) {
+        rowsEl.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">尚無支出紀錄，請從上方新增</td></tr>';
+      } else {
+        rowsEl.innerHTML = sbData.expenses.slice().reverse().map(ex => {
+          const sym = ex.currency === 'JPY' ? '¥' : 'NT$ ';
+          const noteBtn = ex.note
+            ? `<button onclick="sbShowNote(${ex.id})" title="查看備註" style="border:none; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:6px; cursor:pointer; font-size:12px; margin-left:6px; vertical-align:middle;">📝</button>`
+            : '';
+          const titleHtml = ex.receiptUrl
+            ? `<a href="javascript:void(0)" onclick="sbShowReceipt(${ex.id})" title="點擊查看帳單照片" style="color:#0284c7; text-decoration:underline; font-weight:700;">${ex.title} 🧾</a>`
+            : `<strong>${ex.title}</strong>`;
+          return `<tr>
+            <td>${titleHtml}${noteBtn}</td>
+            <td>${ex.payer}</td>
+            <td>${sym}${Number(ex.amount).toLocaleString()}</td>
+            <td style="font-size:12px; color:var(--muted);">${ex.splitWith.join('、')}</td>
+            <td style="white-space:nowrap;">
+              <button onclick="sbEditExpense(${ex.id})" style="border:none; background:#e0f2fe; color:#0369a1; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px; margin-right:4px;">編輯</button>
+              <button onclick="sbDeleteExpense(${ex.id})" style="border:none; background:#fee2e2; color:#dc2626; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;">刪除</button>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+    }
+
+    function sbShowNote(id) {
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex || !ex.note) return;
+      const modal = document.getElementById('sbNoteModal');
+      const titleEl = document.getElementById('sbNoteModalTitle');
+      const bodyEl = document.getElementById('sbNoteModalBody');
+      if (titleEl) titleEl.textContent = `📝 ${ex.title} — 備註`;
+      if (bodyEl) bodyEl.textContent = ex.note;
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function sbCloseNoteModal() {
+      const modal = document.getElementById('sbNoteModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function sbEditExpense(id) {
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex) return;
+      document.getElementById('sbEditId').value = ex.id;
+      document.getElementById('sbEditTitle').value = ex.title || '';
+      document.getElementById('sbEditAmount').value = ex.amount;
+      document.getElementById('sbEditCurrency').value = ex.currency || 'JPY';
+      document.getElementById('sbEditNote').value = ex.note || '';
+      const editFileEl = document.getElementById('sbEditReceiptFile');
+      if (editFileEl) editFileEl.value = '';
+      const editCamEl = document.getElementById('sbEditReceiptCamera');
+      if (editCamEl) editCamEl.value = '';
+      sbEditSelectedReceiptFile = null;
+      const editNameEl = document.getElementById('sbEditReceiptFileName');
+      if (editNameEl) editNameEl.textContent = '';
+      const editCurEl = document.getElementById('sbEditReceiptCurrent');
+      if (editCurEl) {
+        editCurEl.innerHTML = ex.receiptUrl
+          ? `目前已有帳單照片（<a href="javascript:void(0)" onclick="sbShowReceipt(${ex.id})" style="color:#0284c7;">點此預覽</a>），若不更換可留空`
+          : '目前尚未附加帳單照片';
+      }
+
+      const payerEl = document.getElementById('sbEditPayer');
+      payerEl.innerHTML = sbData.members.map(m => `<option value="${m}">${m}</option>`).join('');
+      payerEl.value = ex.payer;
+
+      const cbEl = document.getElementById('sbEditSplitCheckboxes');
+      cbEl.innerHTML = sbData.members.map(m => {
+        const checked = ex.splitWith.includes(m) ? 'checked' : '';
+        return `<label style="display:inline-flex; align-items:center; gap:4px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" class="sb-edit-split-cb" value="${m}" ${checked} /> ${m}
+        </label>`;
+      }).join('');
+
+      document.getElementById('sbEditModal').style.display = 'flex';
+    }
+
+    function sbCloseEditModal() {
+      const modal = document.getElementById('sbEditModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    async function sbSaveEdit() {
+      const id = Number(document.getElementById('sbEditId').value);
+      const ex = sbData.expenses.find(item => item.id === id);
+      if (!ex) return;
+
+      const title = document.getElementById('sbEditTitle').value.trim() || '未命名項目';
+      const payer = document.getElementById('sbEditPayer').value;
+      const amount = parseFloat(document.getElementById('sbEditAmount').value);
+      const currency = document.getElementById('sbEditCurrency').value;
+      const note = document.getElementById('sbEditNote').value.trim();
+      const splitWith = Array.from(document.querySelectorAll('.sb-edit-split-cb:checked')).map(cb => cb.value);
+      const fileInput = document.getElementById('sbEditReceiptFile');
+      const cameraInput = document.getElementById('sbEditReceiptCamera');
+      const file = sbEditSelectedReceiptFile || fileInput?.files?.[0] || cameraInput?.files?.[0] || null;
+      const btn = document.getElementById('sbSaveEditBtn');
+
+      if (!payer) { alert('請選擇付款人'); return; }
+      if (isNaN(amount) || amount <= 0) { alert('請輸入大於 0 的金額'); return; }
+      if (splitWith.length === 0) { alert('請至少勾選 1 位分攤對象'); return; }
+
+      if (file) {
+        try {
+          if (btn) { btn.disabled = true; btn.textContent = '上傳中...'; }
+          const uploaded = await sbUploadReceipt(file, title);
+          ex.receiptUrl = uploaded.url;
+          ex.receiptDriveUrl = uploaded.driveUrl || uploaded.url;
+        } catch (err) {
+          if (btn) { btn.disabled = false; btn.textContent = '儲存變更'; }
+          alert('帳單照片上傳失敗：' + (err.message || '請確認 Apps Script 已更新並重新部署'));
+          return;
+        }
+      }
+      if (btn) { btn.disabled = false; btn.textContent = '儲存變更'; }
+
+      ex.title = title;
+      ex.payer = payer;
+      ex.amount = amount;
+      ex.currency = currency;
+      ex.note = note;
+      ex.splitWith = splitWith;
+
+      sbCloseEditModal();
+      sbSave();
+      sbRender();
+    }
+
+    function sbCopySummary() {
+      const { transfers } = sbCalcSettlements();
+      if (transfers.length === 0) {
+        alert('目前沒有需要轉帳的結算項目！');
+        return;
+      }
+      const lines = ['🧾 北海道旅伴分帳結算：', ...transfers.map(t => `• ${t.from} ➜ 付給 ${t.to}：¥${Math.round(t.jpy).toLocaleString()}（約 NT$ ${Math.round(t.twd).toLocaleString()}）`)];
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        alert('已複製結算結果到剪貼簿，可直接貼到 LINE 群組！');
+      }).catch(() => {
+        alert(lines.join('\n'));
+      });
+    }
+
+    sbRender();
+    if (sbGasUrl) {
+      const urlInp = document.getElementById('sbGasUrl');
+      if (urlInp) urlInp.value = sbGasUrl;
+      sbSyncFromCloud();
+    }
+    async function sbFetchLiveRate() {
+      const btn = document.getElementById('sbFetchRateBtn');
+      const status = document.getElementById('sbRateStatus');
+      const input = document.getElementById('sbRate');
+      if (!btn || !input) return;
+      btn.disabled = true;
+      btn.textContent = '抓取中...';
+      if (status) status.textContent = '';
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/JPY');
+        const data = await res.json();
+        const twd = data?.rates?.TWD;
+        if (typeof twd === 'number' && twd > 0) {
+          input.value = twd.toFixed(4);
+          if (typeof sbData === 'object') { sbData.rate = parseFloat(twd.toFixed(4)); sbSave(); }
+          sbRender();
+          if (status) status.textContent = `已更新（1 JPY = ${twd.toFixed(4)} TWD）`;
+        } else {
+          throw new Error('Invalid rate data');
+        }
+      } catch (e) {
+        if (status) status.textContent = '抓取失敗，請稍後再試或手動輸入';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 抓取即時匯率';
+      }
+    }
+
+    function sbCreateExportFile() {
+      const expenses = Array.isArray(sbData?.expenses) ? sbData.expenses : [];
+      const members = Array.isArray(sbData?.members) ? sbData.members : [];
+      const dateTag = new Date().toISOString().slice(0, 10);
+
+      const detailRows = expenses.map((ex, idx) => {
+        const amt = Number(ex.amount) || 0;
+        const rate = ex.currency === 'JPY' ? (Number(ex.rate) || 0.22) : 1;
+        const twd = Math.round(amt * rate);
+        const splitList = Array.isArray(ex.splitWith) ? ex.splitWith : [];
+        const perPerson = splitList.length > 0 ? Math.round(twd / splitList.length) : 0;
+        return {
+          '序號': idx + 1,
+          '項目': ex.title || '',
+          '付款人': ex.payer || '',
+          '原幣金額': amt,
+          '幣別': ex.currency || 'TWD',
+          '匯率': ex.currency === 'JPY' ? rate : 1,
+          '換算台幣(TWD)': twd,
+          '分攤人數': splitList.length,
+          '分攤人': splitList.join('、'),
+          '每人分攤(TWD)': perPerson,
+          '備註': ex.note || ''
+        };
+      });
+
+      const netMap = {};
+      members.forEach(m => { netMap[m] = { paid: 0, share: 0 }; });
+      expenses.forEach(ex => {
+        const amt = Number(ex.amount) || 0;
+        const rate = ex.currency === 'JPY' ? (Number(ex.rate) || 0.22) : 1;
+        const twd = Math.round(amt * rate);
+        const splitList = Array.isArray(ex.splitWith) ? ex.splitWith : [];
+        if (ex.payer && netMap[ex.payer]) netMap[ex.payer].paid += twd;
+        if (splitList.length > 0) {
+          const share = twd / splitList.length;
+          splitList.forEach(m => {
+            if (netMap[m]) netMap[m].share += share;
+          });
+        }
+      });
+      const summaryRows = members.map(m => {
+        const paid = Math.round(netMap[m].paid);
+        const share = Math.round(netMap[m].share);
+        return {
+          '旅伴': m,
+          '已代墊總額(TWD)': paid,
+          '應分攤總額(TWD)': share,
+          '結算淨額(TWD)': paid - share
+        };
+      });
+
+      if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.utils.book_new();
+        const wsDetail = XLSX.utils.json_to_sheet(detailRows.length ? detailRows : [{ '提示': '目前尚無支出明細紀錄' }]);
+        const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+        XLSX.utils.book_append_sheet(wb, wsDetail, '支出明細');
+        XLSX.utils.book_append_sheet(wb, wsSummary, '個人收支總覽');
+        const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const fileName = `2027北海道自由行_支出明細_${dateTag}.xlsx`;
+        const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        return { blob, fileName };
+      }
+
+      // 離線備援：UTF-8 BOM CSV
+      const headers = ['序號', '項目', '付款人', '原幣金額', '幣別', '匯率', '換算台幣(TWD)', '分攤人數', '分攤人', '每人分攤(TWD)', '備註'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csvLines = [headers.join(','), ...detailRows.map(r => headers.map(h => esc(r[h])).join(','))];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      return { blob, fileName: `2027北海道自由行_支出明細_${dateTag}.csv` };
+    }
+
+    function sbDownloadBlob(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function sbExportExcel() {
+      const expenses = Array.isArray(sbData?.expenses) ? sbData.expenses : [];
+      if (expenses.length === 0 && !confirm('目前尚無支出明細紀錄，仍要匯出空白範本嗎？')) return;
+      const { blob, fileName } = sbCreateExportFile();
+      sbDownloadBlob(blob, fileName);
+      sbSetStatus(`✅ 已下載 ${fileName}`, '#059669');
+    }
+
+    async function sbExportToCloudDrive() {
+      const expenses = Array.isArray(sbData?.expenses) ? sbData.expenses : [];
+      if (expenses.length === 0 && !confirm('目前尚無支出明細紀錄，仍要匯出至雲端硬碟嗎？')) return;
+      const { blob, fileName } = sbCreateExportFile();
+      const file = new File([blob], fileName, { type: blob.type });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: '2027 北海道自由行支出明細',
+            text: '請選擇要儲存的雲端硬碟（如 Google 雲端硬碟 / iCloud 雲碟）'
+          });
+          sbSetStatus('✅ 已開啟系統分享，請選擇雲端硬碟儲存', '#059669');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // 桌機瀏覽器不支援檔案分享時：先下載到本地，並引導開啟 Google 雲端硬碟上傳
+      sbDownloadBlob(blob, fileName);
+      sbSetStatus(`✅ 已下載 ${fileName}，可拖曳上傳至 Google 雲端硬碟`, '#0284c7');
+      if (confirm(`已為您下載「${fileName}」！\n\n由於目前瀏覽器不支援直接呼叫系統雲端分享，是否立即開啟您的 Google 雲端硬碟，方便您直接拖曳上傳？`)) {
+        window.open('https://drive.google.com/drive/my-drive', '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function sbUpdateDeletedBadge() {
+      const btn = document.getElementById('sbDeletedBtn');
+      if (!btn) return;
+      const count = Array.isArray(sbData?.deletedExpenses) ? sbData.deletedExpenses.length : 0;
+      btn.textContent = count > 0 ? `🗑️ 刪除紀錄 (${count})` : '🗑️ 刪除紀錄';
+    }
+
+    function sbOpenDeletedModal() {
+      const modal = document.getElementById('sbDeletedModal');
+      const listEl = document.getElementById('sbDeletedList');
+      if (!modal || !listEl) return;
+      const list = Array.isArray(sbData?.deletedExpenses) ? sbData.deletedExpenses : [];
+      if (list.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; color:#64748b; padding:24px 0; font-size:13.5px;">目前沒有任何刪除紀錄</div>';
+      } else {
+        listEl.innerHTML = list.map((ex, idx) => {
+          const amt = Number(ex.amount) || 0;
+          const cur = ex.currency || 'TWD';
+          const splitText = Array.isArray(ex.splitWith) ? ex.splitWith.join('、') : '';
+          const noteHtml = ex.note ? `<div style="font-size:12px; color:#475569; margin-top:2px;">備註：${ex.note}</div>` : '';
+          return `
+            <div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div style="min-width:0;">
+                <div style="font-weight:600; color:#0f172a; font-size:13.5px;">${ex.title || '(未命名項目)'} ・ ${amt.toLocaleString()} ${cur}</div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">付款：${ex.payer || '-'} ｜ 分攤：${splitText || '-'}</div>
+                ${noteHtml}
+                <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">刪除時間：${ex.deletedAt || '-'}</div>
+              </div>
+              <button type="button" onclick="sbRestoreDeleted(${idx})" style="flex-shrink:0; border:1px solid #bfdbfe; background:#eff6ff; color:#1d4ed8; border-radius:8px; padding:5px 10px; font-size:12px; cursor:pointer;">♻️ 還原</button>
+            </div>
+          `;
+        }).join('');
+      }
+      modal.style.display = 'flex';
+    }
+
+    function sbCloseDeletedModal() {
+      const modal = document.getElementById('sbDeletedModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function sbRestoreDeleted(idx) {
+      if (!Array.isArray(sbData?.deletedExpenses) || !sbData.deletedExpenses[idx]) return;
+      const item = { ...sbData.deletedExpenses[idx] };
+      delete item.deletedAt;
+      sbData.expenses.push(item);
+      sbData.deletedExpenses.splice(idx, 1);
+      sbSave();
+      sbRender();
+      sbUpdateDeletedBadge();
+      sbOpenDeletedModal();
+    }
+
+    function sbClearDeleted_removed() {}
+
+    sbUpdateDeletedBadge();
+
+  </script>
+</body>
+</html>
