@@ -456,10 +456,11 @@
     ];
 
     const map = L.map('map').setView([43.061, 141.354], 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-      detectRetina: true
+    L.tileLayer('https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}@2x.png?key=DWWPaVKI0pq7HelOTY36', {
+      attribution: '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a>',
+      tileSize: 512,
+      zoomOffset: -1,
+      maxZoom: 20
     }).addTo(map);
 
     const cardEls = document.querySelectorAll('#sidebar .card');
