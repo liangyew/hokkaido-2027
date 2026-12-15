@@ -270,80 +270,60 @@
       white-space: nowrap !important;
     }
 
-    /* 限制性單色調極簡風 (Monochromatic Minimalist UI) */
+    /* 極簡日系無印風 (Minimalist Japanese Style) */
     :root {
-      --bg: #f5f5f7;
+      --bg: #f7f6f2;
       --card: #ffffff;
-      --primary: #111111;
-      --primary-light: #f4f4f5;
-      --accent: #52525b;
-      --text: #111111;
-      --muted: #71717a;
-      --border: #e4e4e7;
-      --warn-bg: #fafafa;
-      --warn-border: #d4d4d8;
-      --warn-text: #27272a;
-      --ok-bg: #f4f4f5;
-      --ok-text: #111111;
-      --radius: 12px;
+      --primary: #2c2c2c;
+      --primary-light: #f0efe9;
+      --accent: #78716c;
+      --text: #292524;
+      --muted: #78716c;
+      --border: #e5e4df;
+      --warn-bg: #faf8f5;
+      --warn-border: #d6d3cd;
+      --warn-text: #57534e;
+      --ok-bg: #f4f5f2;
+      --ok-text: #3f4a3c;
+      --radius: 8px;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: 0.015em;
     }
     header {
       background: #ffffff;
       color: var(--text);
       border: 1px solid var(--border);
       box-shadow: none;
-      padding: 24px 26px;
-    }
-    header h1 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
     }
     .flight-pill {
       background: var(--primary-light);
-      color: #27272a;
+      color: var(--text);
       border: 1px solid var(--border);
-      font-weight: 500;
     }
     .tab-btn {
-      background: #ffffff;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-weight: 600;
-    }
-    .tab-btn:hover {
-      border-color: #111111;
-      color: #111111;
+      border-radius: 6px;
+      font-weight: 500;
+      border-color: #d6d3cd;
     }
     .tab-btn.active {
-      background: #111111;
-      color: #ffffff;
-      border-color: #111111;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
       box-shadow: none;
     }
     .card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
       box-shadow: none;
+      border-color: var(--border);
     }
-    .day-title { color: #111111; font-weight: 700; }
-    .day-date { background: #f4f4f5; color: #52525b; }
-    .stat { background: #f4f4f5; border: 1px solid var(--border); }
-    .stat-value { color: #111111; }
-    .progress-bar { background: #111111; }
+    .progress-bar {
+      background: var(--primary);
+    }
     .back-to-top {
-      background: #111111;
-      color: #ffffff;
-      border: 1px solid #111111;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #d6d3cd;
     }
   </style>
 </head>
