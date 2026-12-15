@@ -72,6 +72,29 @@
       margin-bottom: 20px;
       flex-wrap: wrap;
     }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .tabs .tab-btn {
+      width: 100%;
+      text-align: center;
+      padding: 10px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 640px) {
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .tabs .tab-btn {
+        font-size: 13px;
+        padding: 9px 6px;
+      }
+    }
     .tab-btn {
       background: var(--card);
       border: 1px solid var(--border);
@@ -303,6 +326,29 @@
       background: var(--primary-light);
       color: var(--text);
       border: 1px solid var(--border);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .tabs .tab-btn {
+      width: 100%;
+      text-align: center;
+      padding: 10px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 640px) {
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .tabs .tab-btn {
+        font-size: 13px;
+        padding: 9px 6px;
+      }
     }
     .tab-btn {
       border-radius: 6px;
