@@ -626,6 +626,9 @@
     function renderTripLayer(cat) {
       tripLayerGroup.clearLayers();
       tripBounds = [];
+      document.querySelectorAll('#sidebar [data-trip-card="1"]').forEach(el => el.remove());
+      const sidebar = document.getElementById('sidebar');
+      const showInSidebar = (cat === 'trip' || cat === 'day1' || cat === 'day4' || cat === 'day6');
       const daysToShow = /^day([1-6])$/.test(cat) ? [parseInt(RegExp.$1, 10)] : [1, 2, 3, 4, 5, 6];
       daysToShow.forEach(d => {
         const pts = tripSpots.filter(s => s.day === d);
@@ -646,9 +649,30 @@
                 🔗 <a class="gmaps-link" href="${gUrl}" target="_blank" rel="noopener noreferrer">Google Maps 導航 ↗</a>
               </div>
             </div>`;
-          L.circleMarker([p.lat, p.lng], {
+          const marker = L.circleMarker([p.lat, p.lng], {
             radius: 7, fillColor: dayColors[d], color: '#fff', weight: 2, fillOpacity: 0.95
           }).bindPopup(popupHtml).addTo(tripLayerGroup);
+
+          if (showInSidebar && sidebar) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.setAttribute('data-trip-card', '1');
+            card.innerHTML = `
+              <div class="card-header">
+                <div class="card-title">Day ${p.day}｜${p.name}</div>
+                <span class="badge gold">${p.badge}</span>
+              </div>
+              <div class="meta">
+                📍 ${p.addr}<br/>
+                🕒 ${p.info}<br/>
+                🔗 <a class="gmaps-link" href="${gUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Google Maps 導航 ↗</a>
+              </div>`;
+            card.onclick = () => {
+              map.setView([p.lat, p.lng], 15);
+              marker.openPopup();
+            };
+            sidebar.appendChild(card);
+          }
         });
       });
     }
