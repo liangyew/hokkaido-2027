@@ -721,6 +721,7 @@
         if (nameEl) nameEl.textContent = file ? `已選取：${file.name}` : '';
         const parseBtn = document.getElementById('sbParseReceiptBtn');
         if (parseBtn) parseBtn.style.display = file ? 'inline-block' : 'none';
+        if (file) sbParseReceipt();
       }
     }
 
