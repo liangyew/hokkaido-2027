@@ -598,28 +598,28 @@
 
     const dayColors = { 1:'#2563eb', 2:'#0891b2', 3:'#16a34a', 4:'#9333ea', 5:'#ea580c', 6:'#dc2626' };
     const tripSpots = [
-      { day:1, name:'新千歲機場 (CTS)', lat:42.7752, lng:141.6923 },
-      { day:1, name:'JR 札幌站', lat:43.0687, lng:141.3508 },
-      { day:1, name:'大通公園', lat:43.0600, lng:141.3510 },
-      { day:1, name:'狸小路 / 薄野', lat:43.0568, lng:141.3536 },
-      { day:2, name:'JR 札幌站', lat:43.0687, lng:141.3508 },
-      { day:2, name:'札幌手稻滑雪場', lat:43.0956, lng:141.2025 },
-      { day:3, name:'北海道大學', lat:43.0714, lng:141.3422 },
-      { day:3, name:'札幌啤酒博物館', lat:43.0713, lng:141.3693 },
-      { day:3, name:'JR 札幌站（大丸/Stellar Place）', lat:43.0687, lng:141.3508 },
-      { day:3, name:'大通公園 & 札幌電視塔', lat:43.0611, lng:141.3564 },
-      { day:3, name:'藻岩山展望台', lat:43.0226, lng:141.3223 },
-      { day:4, name:'JR 札幌站', lat:43.0687, lng:141.3508 },
-      { day:4, name:'小樽三角市場', lat:43.1977, lng:140.9922 },
-      { day:4, name:'堺町通商店街', lat:43.1945, lng:141.0051 },
-      { day:4, name:'天狗山展望台', lat:43.1753, lng:140.9735 },
-      { day:4, name:'小樽運河', lat:43.1994, lng:141.0017 },
-      { day:4, name:'小樽神仏湯（可彈性取消）', lat:43.1862, lng:141.0072 },
-      { day:5, name:'二條市場', lat:43.0585, lng:141.3586 },
-      { day:5, name:'北海道神宮', lat:43.0542, lng:141.3077 },
-      { day:5, name:'白色戀人公園', lat:43.0886, lng:141.2708 },
-      { day:6, name:'JR 札幌站', lat:43.0687, lng:141.3508 },
-      { day:6, name:'新千歲機場 (CTS)', lat:42.7752, lng:141.6923 }
+      { day:1, name:'新千歲機場 (CTS)', badge:'13:40 抵達', addr:'千歲市美々987-22（JR 快速 Airport 約 37 分至札幌）', info:'入境領行李、購買交通票券／JR Pass', lat:42.7752, lng:141.6923 },
+      { day:1, name:'JR 札幌站', badge:'15:00 轉乘', addr:'北區北6條西4丁目（南北線／東豐線轉乘）', info:'寄放行李或搭地鐵至大通／薄野飯店', lat:43.0687, lng:141.3508 },
+      { day:1, name:'大通公園', badge:'17:00 散步', addr:'中央區大通西1〜12丁目（地鐵「大通站」）', info:'札幌地標公園，傍晚散步看電視塔點燈', lat:43.0600, lng:141.3510 },
+      { day:1, name:'狸小路 / 薄野', badge:'18:30 晚餐', addr:'中央區南2條〜南3條西1〜7丁目', info:'湯咖哩／味噌拉麵晚餐、藥妝採買', lat:43.0568, lng:141.3536 },
+      { day:2, name:'JR 札幌站', badge:'08:00 集合', addr:'北區北6條西4丁目（JR 函館本線往手稻站）', info:'搭 JR 約 15 分至手稻站轉巴士上山', lat:43.0687, lng:141.3508 },
+      { day:2, name:'札幌手稻滑雪場', badge:'09:00 滑雪', addr:'手稻區手稻本町593-3', info:'全日滑雪體驗（奧林匹亞／高地區）', lat:43.0956, lng:141.2025 },
+      { day:3, name:'北海道大學', badge:'09:30 散步', addr:'北區北8條西5丁目（JR「札幌站」北口步行 7 分）', info:'白楊木林道、克拉克博士像、中央草坪', lat:43.0714, lng:141.3422 },
+      { day:3, name:'札幌啤酒博物館', badge:'11:30 參觀', addr:'東區北7條東9丁目1-1（Ario 札幌旁）', info:'紅磚建築、免費參觀（付費試飲三種生啤）', lat:43.0713, lng:141.3693 },
+      { day:3, name:'JR 札幌站（大丸/Stellar Place）', badge:'13:30 逛街', addr:'北區北5條西2〜4丁目', info:'百貨午餐、伴手禮與服飾逛街', lat:43.0687, lng:141.3508 },
+      { day:3, name:'大通公園 & 札幌電視塔', badge:'15:30 景點', addr:'中央區大通西1丁目', info:'電視塔展望台俯瞰大通公園全景', lat:43.0611, lng:141.3564 },
+      { day:3, name:'藻岩山展望台', badge:'17:30 夜景', addr:'南區伏見5丁目3-7（市電「纜車入口站」轉免費接駁車）', info:'日本新三大夜景，搭纜車＋迷你纜車登頂', lat:43.0226, lng:141.3223 },
+      { day:4, name:'JR 札幌站', badge:'08:30 出發', addr:'北區北6條西4丁目（JR 函館本線往小樽）', info:'搭快速 Airport 約 32 分直達小樽', lat:43.0687, lng:141.3508 },
+      { day:4, name:'小樽三角市場', badge:'09:30 早午餐', addr:'小樽市稻穗3丁目10-16（JR「小樽站」旁步行 1 分）', info:'現點海鮮丼、帝王蟹、烤扇貝', lat:43.1977, lng:140.9922 },
+      { day:4, name:'堺町通商店街', badge:'11:00 逛街', addr:'小樽市堺町（南小樽站〜小樽運河間）', info:'北一硝子、音樂盒堂、LeTAO 雙層起司蛋糕', lat:43.1945, lng:141.0051 },
+      { day:4, name:'天狗山展望台', badge:'15:30 展望台', addr:'小樽市最上2丁目16-15（小樽站搭巴士約 17 分）', info:'《First Love》取景地、俯瞰小樽港夜景', lat:43.1753, lng:140.9735 },
+      { day:4, name:'小樽運河', badge:'18:00 夜景', addr:'小樽市港町（JR「小樽站」步行約 10 分）', info:'煤油燈點燈散步、倉庫群夜景', lat:43.1994, lng:141.0017 },
+      { day:4, name:'小樽神仏湯（可彈性取消）', badge:'19:00 泡湯', addr:'小樽市色內1丁目（運河附近）', info:'復古錢湯體驗，視體力決定是否前往', lat:43.1862, lng:141.0072 },
+      { day:5, name:'二條市場', badge:'09:30 海鮮早餐', addr:'中央區南3條東1〜2丁目（地鐵「大通站」步行 5 分）', info:'約 07:00–17:00｜どんぶり茶屋海鮮丼、烤帆立貝', lat:43.0585, lng:141.3586 },
+      { day:5, name:'北海道神宮', badge:'11:00 參拜', addr:'中央區宮丘474（地鐵「圓山公園站」3號出口步行 10 分）', info:'07:00–16:00｜六花亭判官さま、水晶御守', lat:43.0542, lng:141.3077 },
+      { day:5, name:'白色戀人公園', badge:'13:30 歐風城堡', addr:'西區宮之澤2條2丁目11-36（地鐵「宮之澤站」步行 7 分）', info:'10:00–18:00｜付費參觀區約 ¥800、4F 甜品手作體驗', lat:43.0886, lng:141.2708 },
+      { day:6, name:'JR 札幌站', badge:'10:00 返程', addr:'北區北6條西4丁目（JR 快速 Airport 往機場）', info:'搭車約 37 分前往新千歲機場', lat:43.0687, lng:141.3508 },
+      { day:6, name:'新千歲機場 (CTS)', badge:'13:55 起飛', addr:'千歲市美々987-22（國際線航廈）', info:'國內線航廈最後伴手禮採買、11:55 前報到託運', lat:42.7752, lng:141.6923 }
     ];
     const tripLayerGroup = L.layerGroup().addTo(map);
     let tripBounds = [];
@@ -634,9 +634,21 @@
         pts.forEach(p => {
           tripBounds.push([p.lat, p.lng]);
           const gUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+          const popupHtml = `
+            <div class="popup-card">
+              <div class="card-header">
+                <div class="card-title">Day ${p.day}｜${p.name}</div>
+                <span class="badge gold">${p.badge}</span>
+              </div>
+              <div class="meta">
+                📍 ${p.addr}<br/>
+                🕒 ${p.info}<br/>
+                🔗 <a class="gmaps-link" href="${gUrl}" target="_blank" rel="noopener noreferrer">Google Maps 導航 ↗</a>
+              </div>
+            </div>`;
           L.circleMarker([p.lat, p.lng], {
             radius: 7, fillColor: dayColors[d], color: '#fff', weight: 2, fillOpacity: 0.95
-          }).bindPopup(`<strong>Day ${p.day}・${p.name}</strong><br/><a href="${gUrl}" target="_blank" rel="noopener noreferrer">🗺️ 在 Google Maps 開啟 ↗</a>`).addTo(tripLayerGroup);
+          }).bindPopup(popupHtml).addTo(tripLayerGroup);
         });
       });
     }
