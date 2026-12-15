@@ -269,6 +269,62 @@
     .sb-expense-table td:nth-child(4) {
       white-space: nowrap !important;
     }
+
+    /* 極簡日系無印風 (Minimalist Japanese Style) */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --primary: #2c2c2c;
+      --primary-light: #f0efe9;
+      --accent: #78716c;
+      --text: #292524;
+      --muted: #78716c;
+      --border: #e5e4df;
+      --warn-bg: #faf8f5;
+      --warn-border: #d6d3cd;
+      --warn-text: #57534e;
+      --ok-bg: #f4f5f2;
+      --ok-text: #3f4a3c;
+      --radius: 8px;
+    }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: 0.015em;
+    }
+    header {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .flight-pill {
+      background: var(--primary-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border-radius: 6px;
+      font-weight: 500;
+      border-color: #d6d3cd;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: none;
+    }
+    .card {
+      box-shadow: none;
+      border-color: var(--border);
+    }
+    .progress-bar {
+      background: var(--primary);
+    }
+    .back-to-top {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #d6d3cd;
+    }
   </style>
 </head>
 <body>
