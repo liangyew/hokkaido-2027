@@ -92,10 +92,13 @@
       <select id="catSelect" class="cat-select" onchange="filterCategory(this.value)">
         <option value="all" selected>🌐 全部</option>
         <option value="trip">🗺️ 6 天行程路線</option>
+        <option value="day1">📅 Day 1 札幌抵達</option>
+        <option value="day2">⛷️ Day 2 手稻滑雪</option>
+        <option value="day3">📅 Day 3 札幌市區</option>
+        <option value="day4">📅 Day 4 小樽一日遊</option>
+        <option value="day5">📅 Day 5 札幌經典</option>
+        <option value="day6">📅 Day 6 返台</option>
         <option value="stationery">✒️ 文具 5 店</option>
-        <option value="day2">⛷️ Day 2 滑雪集合</option>
-        <option value="day3">📅 Day 3</option>
-        <option value="day5">📅 Day 5</option>
         <option value="ref">📍 參考景點</option>
       </select>
       <select id="tileSelect" class="cat-select" onchange="switchTileSource(this.value)" style="background:#f1f5f9; color:#334155; border-color:#cbd5e1;">
@@ -579,13 +582,14 @@
       } else {
         if (map.hasLayer(stationeryRoute)) map.removeLayer(stationeryRoute);
       }
-      if (cat === 'trip' || cat === 'all') {
+      if (cat === 'trip' || cat === 'all' || /^day[1-6]$/.test(cat)) {
+        renderTripLayer(cat);
         if (!map.hasLayer(tripLayerGroup)) tripLayerGroup.addTo(map);
       } else {
         if (map.hasLayer(tripLayerGroup)) map.removeLayer(tripLayerGroup);
       }
-      if (cat === 'trip') {
-        map.fitBounds(tripBounds, { padding: [40, 40] });
+      if (cat === 'trip' || /^day[1-6]$/.test(cat)) {
+        if (tripBounds.length) map.fitBounds(tripBounds, { padding: [40, 40] });
       } else if (visibleMarkers.length > 0) {
         const group = L.featureGroup(visibleMarkers);
         map.fitBounds(group.getBounds().pad(0.2));
@@ -618,19 +622,24 @@
       { day:6, name:'新千歲機場 (CTS)', lat:42.7752, lng:141.6923 }
     ];
     const tripLayerGroup = L.layerGroup().addTo(map);
-    const tripBounds = [];
-    [1, 2, 3, 4, 5, 6].forEach(d => {
-      const pts = tripSpots.filter(s => s.day === d);
-      if (!pts.length) return;
-      L.polyline(pts.map(p => [p.lat, p.lng]), { color: dayColors[d], weight: 4, opacity: 0.8 }).addTo(tripLayerGroup);
-      pts.forEach(p => {
-        tripBounds.push([p.lat, p.lng]);
-        const gUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
-        L.circleMarker([p.lat, p.lng], {
-          radius: 7, fillColor: dayColors[d], color: '#fff', weight: 2, fillOpacity: 0.95
-        }).bindPopup(`<strong>Day ${p.day}・${p.name}</strong><br/><a href="${gUrl}" target="_blank" rel="noopener noreferrer">🗺️ 在 Google Maps 開啟 ↗</a>`).addTo(tripLayerGroup);
+    let tripBounds = [];
+    function renderTripLayer(cat) {
+      tripLayerGroup.clearLayers();
+      tripBounds = [];
+      const daysToShow = /^day([1-6])$/.test(cat) ? [parseInt(RegExp.$1, 10)] : [1, 2, 3, 4, 5, 6];
+      daysToShow.forEach(d => {
+        const pts = tripSpots.filter(s => s.day === d);
+        if (!pts.length) return;
+        L.polyline(pts.map(p => [p.lat, p.lng]), { color: dayColors[d], weight: 4, opacity: 0.85 }).addTo(tripLayerGroup);
+        pts.forEach(p => {
+          tripBounds.push([p.lat, p.lng]);
+          const gUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+          L.circleMarker([p.lat, p.lng], {
+            radius: 7, fillColor: dayColors[d], color: '#fff', weight: 2, fillOpacity: 0.95
+          }).bindPopup(`<strong>Day ${p.day}・${p.name}</strong><br/><a href="${gUrl}" target="_blank" rel="noopener noreferrer">🗺️ 在 Google Maps 開啟 ↗</a>`).addTo(tripLayerGroup);
+        });
       });
-    });
+    }
 
     // 預設顯示全部地點
     filterCategory('all');
