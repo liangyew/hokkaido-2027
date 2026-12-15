@@ -363,7 +363,8 @@
             </div>
             <span id="sbReceiptUploadStatus" style="font-size:12px; color:#0284c7; display:block; margin-top:4px;"></span>
           </div>
-          <div style="margin-bottom:10px;">
+          <div id="sbItemizedSplitBox" style="display:none; margin-bottom:12px; padding:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px;"></div>
+          <div id="sbSplitWithWrap" style="margin-bottom:10px;">
             <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">分攤對象（勾選要一起分攤的人）：</div>
             <div id="sbSplitCheckboxes" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
           </div>
@@ -766,14 +767,85 @@
           if (noteEl) {
             noteEl.value = noteEl.value.trim() ? `${noteEl.value.trim()}｜明細：${summary}` : `明細：${summary}`;
           }
+          sbRenderItemizedSplit(data.items, data.currency || 'JPY');
         }
-        if (statusEl) statusEl.textContent = '✅ 帳單辨識完成！請確認金額與項目後點擊「儲存這筆支出」。';
+        if (statusEl) statusEl.textContent = '✅ 帳單辨識完成！請確認各品項的分攤對象後點擊「儲存這筆支出」。';
       } catch (err) {
         if (statusEl) statusEl.textContent = '';
         alert('AI 辨識失敗：' + (err.message || '請稍後再試'));
       } finally {
         if (parseBtn) { parseBtn.disabled = false; parseBtn.textContent = '✨ AI 辨識帳單'; }
       }
+    }
+
+    let sbParsedItems = [];
+
+    function sbRenderItemizedSplit(items, currency) {
+      sbParsedItems = (items || []).map((it, idx) => ({
+        idx,
+        name: it.name || `品項 ${idx + 1}`,
+        amount: Number(it.amount) || 0
+      }));
+      const box = document.getElementById('sbItemizedSplitBox');
+      const splitWrap = document.getElementById('sbSplitWithWrap');
+      if (!box) return;
+      if (sbParsedItems.length === 0) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        if (splitWrap) splitWrap.style.display = 'block';
+        return;
+      }
+      if (splitWrap) splitWrap.style.display = 'none';
+      const members = (typeof sbData === 'object' && Array.isArray(sbData.members)) ? sbData.members : [];
+      const sym = currency === 'TWD' ? 'NT$' : '¥';
+      const rowsHtml = sbParsedItems.map(it => {
+        const cbs = members.map(m =>
+          `<label style="display:inline-flex; align-items:center; gap:3px; font-size:12px; cursor:pointer; background:#fff; padding:2px 6px; border:1px solid #cbd5e1; border-radius:6px;">
+            <input type="checkbox" class="sb-item-cb" data-idx="${it.idx}" value="${m}" checked onchange="sbUpdateItemizedSummary()" /> ${m}
+          </label>`
+        ).join('');
+        return `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed #e2e8f0;">
+            <div style="font-size:13px; font-weight:600; color:#0f172a;">${it.name} <span style="color:#0369a1;">(${sym}${it.amount})</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">${cbs}</div>
+          </div>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-size:13px; font-weight:700; color:#1e293b;">📋 品項拆單（勾選每道菜誰點的）</div>
+          <button type="button" onclick="sbClearItemizedSplit()" style="font-size:11px; padding:3px 8px; border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:6px; cursor:pointer;">改回整筆均分</button>
+        </div>
+        <div>${rowsHtml}</div>
+        <div id="sbItemizedSummary" style="margin-top:8px; font-size:12px; color:#065f46; font-weight:600;"></div>
+      `;
+      box.style.display = 'block';
+      sbUpdateItemizedSummary();
+    }
+
+    function sbUpdateItemizedSummary() {
+      const summaryEl = document.getElementById('sbItemizedSummary');
+      if (!summaryEl || sbParsedItems.length === 0) return;
+      const currency = document.getElementById('sbCurrency')?.value || 'JPY';
+      const sym = currency === 'TWD' ? 'NT$' : '¥';
+      const totals = {};
+      sbParsedItems.forEach(it => {
+        const checked = Array.from(document.querySelectorAll(`.sb-item-cb[data-idx="${it.idx}"]:checked`)).map(cb => cb.value);
+        if (checked.length > 0 && it.amount > 0) {
+          const share = it.amount / checked.length;
+          checked.forEach(m => { totals[m] = (totals[m] || 0) + share; });
+        }
+      });
+      const parts = Object.entries(totals).map(([m, val]) => `${m}: ${sym}${Math.round(val)}`);
+      summaryEl.textContent = parts.length > 0 ? `每人應付小計 → ${parts.join('、')}` : '⚠️ 請至少為每個品項勾選 1 位分攤人';
+    }
+
+    function sbClearItemizedSplit() {
+      sbParsedItems = [];
+      const box = document.getElementById('sbItemizedSplitBox');
+      const splitWrap = document.getElementById('sbSplitWithWrap');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      if (splitWrap) splitWrap.style.display = 'block';
     }
 
     async function sbAddExpense() {
@@ -827,7 +899,49 @@
           }
         } catch (_) {}
       }
-      sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, rate, splitWith, receiptUrl, receiptDriveUrl });
+      if (sbParsedItems.length > 0) {
+        const memberTotals = {};
+        const memberNotes = {};
+        let hasValidItem = false;
+        sbParsedItems.forEach(it => {
+          const checked = Array.from(document.querySelectorAll(`.sb-item-cb[data-idx="${it.idx}"]:checked`)).map(cb => cb.value);
+          if (checked.length > 0 && it.amount > 0) {
+            hasValidItem = true;
+            const share = it.amount / checked.length;
+            checked.forEach(m => {
+              memberTotals[m] = (memberTotals[m] || 0) + share;
+              if (!memberNotes[m]) memberNotes[m] = [];
+              memberNotes[m].push(checked.length > 1 ? `${it.name}(1/${checked.length})` : it.name);
+            });
+          }
+        });
+        if (!hasValidItem) {
+          if (btn) btn.disabled = false;
+          alert('請至少為 1 個品項勾選分攤人');
+          return;
+        }
+        const baseId = Date.now();
+        let offset = 0;
+        Object.entries(memberTotals).forEach(([member, total]) => {
+          const rounded = Math.round(total * 100) / 100;
+          if (rounded > 0) {
+            sbData.expenses.push({
+              id: baseId + (offset++),
+              title: `${title}（${member}）`,
+              note: `品項：${memberNotes[member].join('、')}`,
+              payer,
+              amount: rounded,
+              currency,
+              rate,
+              splitWith: [member],
+              receiptUrl,
+              receiptDriveUrl
+            });
+          }
+        });
+      } else {
+        sbData.expenses.push({ id: Date.now(), title, note, payer, amount, currency, rate, splitWith, receiptUrl, receiptDriveUrl });
+      }
       document.getElementById('sbItemTitle').value = '';
       if (document.getElementById('sbNote')) document.getElementById('sbNote').value = '';
       document.getElementById('sbAmount').value = '';
@@ -836,6 +950,9 @@
       sbSelectedReceiptFile = null;
       const nameEl = document.getElementById('sbReceiptFileName');
       if (nameEl) nameEl.textContent = '';
+      const parseBtn = document.getElementById('sbParseReceiptBtn');
+      if (parseBtn) parseBtn.style.display = 'none';
+      sbClearItemizedSplit();
       if (btn) btn.disabled = false;
       sbSave();
       sbRender();
