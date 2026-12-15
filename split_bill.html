@@ -280,6 +280,12 @@
     }
     .back:hover { background: #dbeafe; }
     .sb-container { max-width: 960px; margin: 16px auto; padding: 0 12px 40px; }
+    .sb-expense-table th,
+    .sb-expense-table td:nth-child(2),
+    .sb-expense-table td:nth-child(3),
+    .sb-expense-table td:nth-child(4) {
+      white-space: nowrap !important;
+    }
   </style>
 </head>
 <body>
@@ -385,7 +391,7 @@
           </div>
         </div>
         <div style="overflow-x:auto; background:#fff;">
-          <table>
+          <table class="sb-expense-table">
             <thead>
               <tr>
                 <th>項目</th>
