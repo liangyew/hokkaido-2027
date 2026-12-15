@@ -405,8 +405,7 @@
       <button class="tab-btn" onclick="switchTab('budget', this)">💰 旅費預算試算</button>
       <button class="tab-btn" onclick="switchTab('packing', this)">🎒 行李與滑雪清單</button>
       <button class="tab-btn" onclick="switchTab('transit', this)">🚇 札幌地鐵票券計算</button>
-      <button class="tab-btn" onclick="switchTab('hotels', this)">🏨 住宿比較與分析</button>
-      <button class="tab-btn" onclick="switchTab('officialLinks', this)">🔗 官方網站總覽</button>
+      <button class="tab-btn" onclick="switchTab('officialLinks', this)">🔗 官方網站與住宿</button>
       <button class="tab-btn" onclick="switchTab('payment', this)">💳 刷卡與支付攻略</button>
       <button class="tab-btn" onclick="switchTab('food', this)">🍜 美食清單（如）</button>
       <button class="tab-btn" onclick="switchTab('sources', this)">🔍 資料查證與來源</button>
@@ -905,7 +904,8 @@
     </div>
 
     <!-- Tab 5: Hotels -->
-    <div id="hotels" class="panel">
+    <!-- Tab: Official Links & Hotels -->
+    <div id="officialLinks" class="panel">
       <div class="card" style="border:2px solid #10b981; background:#ecfdf5;">
         <h3 style="color:#065f46; margin-bottom:8px;">✅ 已確定預訂：威斯特酒店 札幌（大通）Hotel Vista Sapporo Odori</h3>
         <p style="font-size:13.5px; color:#065f46; line-height:1.7;">
@@ -916,111 +916,7 @@
         </p>
       </div>
       <div class="card">
-        <h3 style="margin-bottom:8px;">🏨 札幌住宿候選比較與分析（原討論紀錄）</h3>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
-          針對 2027/03/25–03/30（5 晚）自由行（含滑雪、一日遊團、狸小路採買）進行位置、設施與價格帶比較，方便旅伴共同討論決定。
-        </p>
-
-        <table>
-          <thead>
-            <tr>
-              <th style="width:18%;">比較項目</th>
-              <th style="width:41%;">札幌薄野 63 昆特薩飯店（哲）</th>
-              <th style="width:41%;">S-Peria Hotel Sapporo（如）</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>地址位置</strong></td>
-              <td>南 6 条西 3 丁目（薄野鬧區南側）</td>
-              <td>南 3 条西 5 丁目（緊鄰狸小路商店街 40m）</td>
-            </tr>
-            <tr>
-              <td><strong>最近地鐵</strong></td>
-              <td>薄野站步行 5 分鐘 / 豐水薄野站 4 分鐘</td>
-              <td>薄野站步行 3 分鐘 / 大通站步行 5 分鐘</td>
-            </tr>
-            <tr>
-              <td><strong>參考房價</strong><br /><span style="font-size:11px; color:var(--muted);">3 月淡季估算</span></td>
-              <td>平日均價約 US$72（~NT$2,300/晚）、週末約 US$155（~NT$5,000/晚）；5 晚雙人房約 NT$16,800 起（來源：KAYAK）</td>
-              <td>同為薄野/狸小路 4 星級飯店，3 月下旬雙人房約 NT$2,500–4,500/晚（實際即時報價依 Agoda 選定日期與房型為準）</td>
-            </tr>
-            <tr>
-              <td><strong>大浴場 / SPA</strong></td>
-              <td>✅ 有（主打大浴場與三溫暖）</td>
-              <td>✅ 有（設有 Spa 大浴場與桑拿）</td>
-            </tr>
-            <tr>
-              <td><strong>逛街採買</strong></td>
-              <td>步行至狸小路約 10 分鐘；樓下餐廳與居酒屋極多</td>
-              <td><strong>下樓就是狸小路</strong>（有屋頂遮雪），藥妝採買完可直接放回飯店</td>
-            </tr>
-            <tr>
-              <td><strong>往返札幌站</strong></td>
-              <td>需搭地鐵南北線（2 站）或計程車</td>
-              <td>可搭地鐵（1–2 站）或<strong>走地下街（Chi-Ka-Ho）直通札幌站</strong>（約 15 分鐘，不淋雪）</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="summary-box" style="margin-top:20px;">
-          <div class="stat" style="background:#ecfdf5;">
-            <div class="stat-label" style="color:#065f46;">🏆 綜合推薦（依本次行程動線）</div>
-            <div style="font-size:15px; font-weight:700; color:#065f46; margin-top:6px;">
-              S-Peria Hotel Sapporo（如提案）
-            </div>
-            <p style="font-size:13px; color:#065f46; margin-top:6px;">
-              離大通站與地下街極近，早上趕滑雪接駁或旭川一日遊最穩；且就在狸小路旁，買完戰利品不用扛著走雪地。
-            </p>
-          </div>
-          <div class="stat" style="background:#eff6ff;">
-            <div class="stat-label" style="color:#1e40af;">🍻 替代考量（若偏好夜生活/宵夜）</div>
-            <div style="font-size:15px; font-weight:700; color:#1e40af; margin-top:6px;">
-              札幌薄野 63 昆特薩（哲提案）
-            </div>
-            <p style="font-size:13px; color:#1e40af; margin-top:6px;">
-              樓下就是薄野美食一級戰區，晚上吃成吉思汗烤肉、拉麵、居酒屋最方便，滑完雪泡三溫暖也很享受。
-            </p>
-          </div>
-        </div>
-
-        <h4 style="margin:24px 0 10px; color:var(--primary);">♨️ 不住宿・付費私人湯屋（日歸貸切風呂）推薦</h4>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-          兩間市區飯店皆為公共大浴場，若想體驗包廂式私人湯屋，可考慮以下日歸設施（皆附來源供審核）：
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:24%;">設施名稱 / 地點</th>
-              <th style="width:48%;">私人湯屋資訊與費用</th>
-              <th style="width:28%;">資料來源</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>溫暖之宿 古川</strong><br /><span style="font-size:12px; color:var(--muted);">定山溪溫泉（札幌出發約 60 分）</span></td>
-              <td>溫泉旅館提供之日歸服務（<strong>不住宿亦可預約</strong>）：私人湯屋「檜風呂」，<strong>每室 ¥2,200 / 50 分鐘</strong>（可搭配定山溪日歸交通套票）。</td>
-              <td style="font-size:13px;"><a href="https://cjscene.com/yado-furu-jozankei.html" target="_blank" rel="noopener noreferrer">CJ 夫人日歸套票實測</a></td>
-            </tr>
-            <tr>
-              <td><strong>定山溪溫泉 花楓葉</strong><br /><span style="font-size:12px; color:var(--muted);">定山溪溫泉</span></td>
-              <td>溫泉旅館提供之日歸服務（<strong>不住宿亦可預約</strong>）：頂樓半露天私人湯屋，可一覽定山溪群山，每次 <strong>60 分鐘</strong>。</td>
-              <td style="font-size:13px;"><a href="https://shikanoyu.co.jp/tw/hanamomiji/spa/charter" target="_blank" rel="noopener noreferrer">花楓葉官方網站</a></td>
-            </tr>
-            <tr>
-              <td><strong>小樽神仏湯（家族風呂）</strong><br /><span style="font-size:12px; color:var(--muted);">小樽市（可搭配 Day 4）</span></td>
-              <td><strong>純日歸澡堂（無住宿服務）</strong>：專門提供包廂式家族風呂（完全私人空間），直接付費即可使用。</td>
-              <td style="font-size:13px;"><a href="https://shinbutuyu.com/familybath" target="_blank" rel="noopener noreferrer">小樽神仏湯官網</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Tab: Official Links -->
-    <div id="officialLinks" class="panel">
-      <div class="card">
-        <h3 style="margin-bottom:8px;">🔗 所有行程點・官方網站總覽</h3>
+        <h3 style="margin-bottom:8px;">🔗 所有行程點・官方網站與住宿</h3>
         <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
           集中收錄本次 6 天 5 夜行程中所有景點、雪場、纜車、交通與住宿的官方網站，方便出發前或現場隨時點擊查詢最新營業與公告資訊。
         </p>
