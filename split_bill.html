@@ -321,11 +321,11 @@
           <button class="tab-btn" style="padding:5px 10px; font-size:12px; margin-left:auto;" onclick="sbSyncFromCloud()">🔄 立即同步</button>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; font-size:13px; color:var(--muted);">
-          <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="if(typeof sbData==='object'){sbData.rate=parseFloat(this.value||0.215);sbSave();}sbRender();" /> TWD）</label>
-          <button type="button" id="sbFetchRateBtn" onclick="sbFetchLiveRate()" style="padding:4px 10px; font-size:12px; font-weight:600; border:1px solid #3b82f6; background:#eff6ff; color:#1d4ed8; border-radius:6px; cursor:pointer;">🔄 抓取即時匯率</button>
-          <button type="button" onclick="document.getElementById('sbRateInfoModal').style.display='flex'" title="匯率來源與日本購物說明" style="padding:3px 7px; font-size:12px; font-weight:700; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; border-radius:999px; cursor:pointer;">ⓘ</button>
-          <span id="sbRateStatus" style="font-size:12px; color:#64748b;"></span>
+        <div style="display:flex; flex-wrap:nowrap; gap:5px; align-items:center; margin-bottom:14px; font-size:12px; color:var(--muted); white-space:nowrap; overflow-x:auto;">
+          <label>匯率（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:58px; padding:3px 4px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;" onchange="if(typeof sbData==='object'){sbData.rate=parseFloat(this.value||0.215);sbSave();}sbRender();" /> TWD）</label>
+          <button type="button" id="sbFetchRateBtn" onclick="sbFetchLiveRate()" style="padding:3px 7px; font-size:11px; font-weight:600; border:1px solid #3b82f6; background:#eff6ff; color:#1d4ed8; border-radius:6px; cursor:pointer;">🔄 即時匯率</button>
+          <button type="button" onclick="document.getElementById('sbRateInfoModal').style.display='flex'" title="匯率來源與日本購物說明" style="padding:2px 6px; font-size:11px; font-weight:700; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; border-radius:999px; cursor:pointer;">ⓘ</button>
+          <span id="sbRateStatus" style="font-size:11px; color:#64748b;"></span>
         </div>
 
         <div style="padding:14px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; margin-bottom:18px;">
