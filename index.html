@@ -263,6 +263,12 @@
       th, td { padding: 8px 4px; font-size: 13px; }
       th { white-space: nowrap; }
     }
+    .sb-expense-table th,
+    .sb-expense-table td:nth-child(2),
+    .sb-expense-table td:nth-child(3),
+    .sb-expense-table td:nth-child(4) {
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -1434,7 +1440,7 @@
           </div>
         </div>
         <div style="overflow-x:auto;">
-          <table>
+          <table class="sb-expense-table">
             <thead>
               <tr>
                 <th>項目</th>
