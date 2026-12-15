@@ -92,15 +92,24 @@ function parseReceiptWithGemini_(base64Data, mimeType) {
   };
 
   try {
-    const response = UrlFetchApp.fetch(url, {
-      method: 'post',
-      contentType: 'application/json',
-      payload: JSON.stringify(requestBody),
-      muteHttpExceptions: true
-    });
+    let response, code, text;
+    const maxRetries = 3;
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      response = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify(requestBody),
+        muteHttpExceptions: true
+      });
+      code = response.getResponseCode();
+      text = response.getContentText();
+      if ((code === 503 || code === 429) && attempt < maxRetries) {
+        Utilities.sleep(2000);
+        continue;
+      }
+      break;
+    }
 
-    const code = response.getResponseCode();
-    const text = response.getContentText();
     if (code < 200 || code >= 300) {
       return { ok: false, error: 'Gemini API 錯誤 (' + code + '): ' + text };
     }
