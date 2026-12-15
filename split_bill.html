@@ -899,6 +899,7 @@
           }
         } catch (_) {}
       }
+      try { await sbSyncFromCloud(); } catch (_) {}
       if (sbParsedItems.length > 0) {
         const memberTotals = {};
         const memberNotes = {};
