@@ -40,7 +40,7 @@ function parseReceiptWithGemini_(base64Data, mimeType) {
     return { ok: false, error: '尚未在指令碼屬性設定 GEMINI_API_KEY' };
   }
 
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
 
   const prompt = [
     '你是一個旅遊分帳助手，請辨識這張收據或帳單照片。',

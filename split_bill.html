@@ -734,7 +734,7 @@
       const statusEl = document.getElementById('sbReceiptUploadStatus');
       try {
         if (parseBtn) { parseBtn.disabled = true; parseBtn.textContent = '⏳ AI 辨識中...'; }
-        if (statusEl) statusEl.textContent = '⏳ 正在透過 Gemini 2.5 Flash 辨識帳單項目與金額...';
+        if (statusEl) statusEl.textContent = '⏳ 正在透過 Gemini 3.5 Flash Lite 辨識帳單項目與金額...';
 
         const base64 = await sbCompressImageToBase64(file);
         const res = await fetch(sbGasUrl, {
