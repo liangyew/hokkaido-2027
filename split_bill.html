@@ -287,16 +287,20 @@
     .sb-expense-table td:nth-child(4) {
       white-space: nowrap !important;
     }
+    @media (max-width: 640px) {
+      body { padding: 0; background: #fff; }
+      .sb-container { margin: 0; padding: 0 0 40px; }
+      .sb-container > .card { border: none; border-radius: 0; box-shadow: none; padding: 12px 12px 20px; }
+    }
   </style>
 </head>
 <body>
-  <header class="sb-topbar">
-    <h1>🧾 旅伴分帳計算機</h1>
-    <a class="back" href="index.html">← 返回儀表板</a>
-  </header>
-
   <main class="sb-container">
           <div class="card">
+        <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; margin-bottom:12px; border-bottom:1px solid var(--border);">
+          <h1 style="margin:0; font-size:17px; color:#0f172a;">🧾 旅伴分帳計算機</h1>
+          <a class="back" href="index.html">← 返回儀表板</a>
+        </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px;">
           <button type="button" onclick="document.getElementById('sbHelpModal').style.display='flex'" style="padding:5px 12px; font-size:13px; font-weight:600; border:1px solid #bfdbfe; background:#eff6ff; color:#1d4ed8; border-radius:8px; cursor:pointer;">📖 說明</button>
           <button type="button" id="sbMembersToggleBtn" onclick="const p=document.getElementById('sbMembersPanel'); const show=p.style.display==='none'; p.style.display=show?'flex':'none'; this.textContent=show?'👥 旅伴名單 ▴':'👥 旅伴名單 ▾';" style="padding:5px 12px; font-size:13px; font-weight:600; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; border-radius:8px; cursor:pointer;">👥 旅伴名單 ▾</button>
