@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>北海道・道央 103 景點互動地圖</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; display: flex; height: 100vh; overflow: hidden; color: #1e293b; }
+    #sidebar {
+      width: 360px; min-width: 300px; max-width: 420px; background: #ffffff;
+      border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; z-index: 1000;
+    }
+    .header { padding: 16px; background: #0f172a; color: #fff; }
+    .header h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .header p { font-size: 12px; color: #94a3b8; }
+    .controls { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
+    .controls input, .controls select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff;
+    }
+    .row { display: flex; gap: 8px; }
+    .count-bar { padding: 6px 16px; font-size: 12px; color: #64748b; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    #spot-list { flex: 1; overflow-y: auto; }
+    .spot-item {
+      padding: 12px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.15s;
+    }
+    .spot-item:hover { background: #f8fafc; }
+    .spot-item.active { background: #eff6ff; border-left: 3px solid #2563eb; }
+    .spot-title { font-size: 14px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+    .spot-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+    .badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #e2e8f0; color: #334155; }
+    .badge.region { background: #dbeafe; color: #1d4ed8; }
+    .badge.closed { background: #fee2e2; color: #b91c1c; }
+    .spot-desc { font-size: 12px; color: #475569; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #map { flex: 1; height: 100%; }
+    .popup-content h3 { font-size: 15px; margin-bottom: 6px; color: #0f172a; }
+    .popup-content .p-meta { font-size: 12px; color: #475569; margin-bottom: 6px; }
+    .popup-content .p-desc { font-size: 13px; line-height: 1.5; margin-bottom: 8px; }
+    .popup-content .p-note { font-size: 12px; color: #b45309; background: #fef3c7; padding: 6px 8px; border-radius: 4px; margin-bottom: 8px; }
+    .popup-content a { display: inline-block; font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 600; }
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; max-width: none; height: 42vh; }
+      #map { height: 58vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <div class="header">
+      <h1>北海道・道央 103 景點地圖</h1>
+      <p>點擊左側列表或地圖標記查看詳細資訊</p>
+    </div>
+    <div class="controls">
+      <input type="text" id="search" placeholder="搜尋景點名稱、簡介或關鍵字..." />
+      <div class="row">
+        <select id="region-filter"><option value="">全部地區</option></select>
+        <select id="category-filter"><option value="">全部類別</option></select>
+      </div>
+    </div>
+    <div class="count-bar">
+      <span id="visible-count">顯示 103 / 103 個景點</span>
+      <button id="fit-btn" style="border:none;background:none;color:#2563eb;cursor:pointer;font-size:12px;font-weight:600;">縮放至全部</button>
+    </div>
+    <div id="spot-list"></div>
+  </div>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const SPOTS = [{"id": 1, "name": "美瑛 白金青池", "category": "自然・公園", "region": "美瑛", "lng": 142.6139, "lat": 43.4934, "desc": "原是擋火山泥流的堤防積水而成，含鋁的湧水讓池水呈現夢幻藍色，水中枯立的落葉松很上相，冬季有期間限定點燈", "transport": "建議開車・包車", "note": "水色隨天候與季節變化"}, {"id": 2, "name": "美瑛神社", "category": "神社・寺", "region": "美瑛", "lng": 142.4678, "lat": 43.5861, "desc": "美瑛三大能量景點之一，社殿刻有多處心形豬目紋，相傳全部找到可得戀愛運，御朱印繪有美瑛丘陵風景", "transport": "要轉公車", "note": "御朱印"}, {"id": 3, "name": "Zelve之丘", "category": "自然・公園", "region": "美瑛", "lng": 142.4567, "lat": 43.6119, "desc": "美瑛的花田，約30種花卉排成彩色花帶，薰衣草、罌粟、向日葵依序開，園內展望台可俯瞰花海，免費入園", "transport": "要轉公車", "note": "冬季休園（約10月中旬至4月中旬）／封閉中"}, {"id": 4, "name": "北西之丘展望公園", "category": "自然・公園", "region": "美瑛", "lng": 142.4508, "lat": 43.6003, "desc": "金字塔形展望台可眺望大雪山與十勝岳連峰，夏天有薰衣草", "transport": "要轉公車", "note": "冬季休業／封閉中"}, {"id": 5, "name": "七星之樹", "category": "自然・公園", "region": "美瑛", "lng": 142.4294, "lat": 43.6033, "desc": "香菸「Seven Stars」包裝上的柏樹，立在丘陵上", "transport": "要轉公車", "note": "提醒：附近農地禁止進入"}, {"id": 6, "name": "十勝岳望岳台", "category": "自然・公園", "region": "美瑛", "lng": 142.6483, "lat": 43.4375, "desc": "可近看活火山十勝岳的展望台", "transport": "建議開車・包車", "note": "冬季休業（約11月上旬至隔年4月下旬）；請留意火山資訊／封閉中"}, {"id": 7, "name": "十勝千年之森", "category": "自然・公園", "region": "十勝・清水", "lng": 142.8511, "lat": 42.9686, "desc": "日高山脈山腳的四座庭園，可體驗騎馬", "transport": "建議開車・包車", "note": "冬季休園，營業期間約4月下旬至11月上旬／封閉中"}, {"id": 8, "name": "拓真館", "category": "美術館・博物館", "region": "美瑛", "lng": 142.5072, "lat": 43.5414, "desc": "攝影家前田真三的攝影美術館，戶外有白樺迴廊與薰衣草田，免費", "transport": "要轉公車", "note": "提醒：週三休館（7至9月無休）；白樺道以外農地請勿進入"}, {"id": 9, "name": "肯與瑪麗之樹", "category": "自然・公園", "region": "美瑛", "lng": 142.4436, "lat": 43.6094, "desc": "1972年日產汽車廣告中出現的白楊樹，樹齡超過100年；周圍是農地請勿進入", "transport": "要轉公車", "note": ""}, {"id": 10, "name": "白鬚瀑布", "category": "自然・公園", "region": "美瑛", "lng": 142.6394, "lat": 43.4733, "desc": "從岩縫湧出流入藍色美瑛川的瀑布，展望橋上可同時拍到藍色河水與瀑布", "transport": "建議開車・包車", "note": ""}, {"id": 11, "name": "四季彩之丘", "category": "自然・公園", "region": "美瑛", "lng": 142.4875, "lat": 43.5539, "desc": "美瑛丘陵上的花田，春到秋有鬱金香、薰衣草、向日葵等花帶像彩虹一樣排列，背景是十勝岳連峰", "transport": "要轉公車", "note": ""}, {"id": 12, "name": "小樽運河", "category": "建築・街景", "region": "小樽", "lng": 141.0017, "lat": 43.1994, "desc": "1923年完工、以填海方式建成所以帶有和緩彎曲，沿岸石造倉庫群保留原貌，傍晚63盞瓦斯燈點亮，也能搭遊船從水上看", "transport": "電車可到", "note": "推薦 ★4.1／積雪與飄雪氛圍／日景・夜景"}, {"id": 13, "name": "舊日本郵船小樽支店", "category": "建築・街景", "region": "小樽", "lng": 140.9992, "lat": 43.2044, "desc": "1906年的石造建築，國家重要文化財，貴賓室有天空色灰泥天花板", "transport": "電車可到", "note": "提醒：週二休館，12/29至1/3休館"}, {"id": 14, "name": "小樽市綜合博物館本館", "category": "美術館・博物館", "region": "小樽", "lng": 141.0003, "lat": 43.2094, "desc": "舊手宮鐵道設施改建的鐵道博物館，機關車庫是國家重要文化財", "transport": "要轉公車", "note": "提醒：蒸汽火車冬季停駛；週二休館；⚠ 年末年始（12/29～1/3）可能休息／親子"}, {"id": 15, "name": "小樽市鰊御殿", "category": "建築・街景", "region": "小樽", "lng": 141.0125, "lat": 43.2378, "desc": "現存最大級的鯡魚漁場主宅邸，從積丹移築", "transport": "建議開車・包車", "note": "冬季休館（約11月下旬至隔年4月上旬）／封閉中"}, {"id": 16, "name": "小樽藝術村", "category": "美術館・博物館", "region": "小樽", "lng": 141.0008, "lat": 43.1967, "desc": "把小樽歷史建築改成美術館的藝術村", "transport": "電車可到", "note": "購票"}, {"id": 17, "name": "舊日本銀行小樽分行金融資料館", "category": "建築・街景", "region": "小樽", "lng": 140.9989, "lat": 43.1964, "desc": "1912年竣工的小樽市指定有形文化財，免費入館，可以體驗拿起模擬的一億日圓", "transport": "電車可到", "note": "⚠ 年末年始（12/29～1/6）可能休息，出發前請先看官網確認"}, {"id": 18, "name": "小樽貴賓館（舊青山別邸）", "category": "建築・街景", "region": "小樽", "lng": 141.0117, "lat": 43.2353, "desc": "大正年間花了約6年半建成的鯡魚漁場主別邸，欅木打造、細部由宮大工完成，拉門上有名家書畫，國登錄有形文化財", "transport": "建議開車・包車", "note": "⚠ 年末年始（1/1～1/7）可能休息／購票"}, {"id": 19, "name": "「線的去向」荒井善則特展（市立小樽美術館）", "category": "季節活動", "region": "小樽", "lng": 140.9975, "lat": 43.195, "desc": "市立小樽美術館的特別展，介紹藝術家荒井善則的創作，在 3 樓的一原有徳紀念廳展出；需買入館票", "transport": "電車可到", "note": "2026/12/5～2027/3/21（週一休，1/11開館；12/29～1/3、1/12、1/13、2/12、2/24休館；9:30～17:00）"}, {"id": 20, "name": "手宮洞窟", "category": "美術館・博物館", "region": "小樽", "lng": 141.0033, "lat": 43.2108, "desc": "保存續繩文時代刻在岩壁上的人物與帶角人像，1921年指定國家史跡，隔著保護艙就能近距離看古代刻畫", "transport": "要轉公車", "note": "冬季休館（約11月上旬至4月下旬）／封閉中"}, {"id": 21, "name": "田中酒造 龜甲藏（小樽）", "category": "美術館・博物館", "region": "小樽", "lng": 141.0056, "lat": 43.1886, "desc": "免費參觀的酒藏，可隔著玻璃看麴室和釀造槽，參觀後可試飲；全年無休", "transport": "電車可到", "note": ""}, {"id": 22, "name": "札幌雪祭", "category": "季節活動", "region": "札幌", "lng": 141.3508, "lat": 43.06, "desc": "札幌冬天最大的祭典，2027 年在大通、つどーむ、すすきの三個會場舉行，大通會場以大型雪像最受矚目", "transport": "電車可到", "note": "2027年 2/4～2/11（大通、つどーむ、すすきの 3 會場）／尚未開始"}, {"id": 23, "name": "千歲鶴 酒博物館", "category": "美術館・博物館", "region": "札幌", "lng": 141.3636, "lat": 43.0581, "desc": "札幌唯一的酒藏「千歲鶴」直營的展示館，用精細的迷你模型重現釀酒流程，賣店有只在這裡買得到的酒藏限定酒，也有酒粕軟冰淇淋", "transport": "電車可到", "note": ""}, {"id": 24, "name": "札幌市鐘樓", "category": "建築・街景", "region": "札幌", "lng": 141.3536, "lat": 43.0626, "desc": "1878 年札幌農學校的演武場、國家重要文化財，鐘到現在還在報時，路過拍一張打卡就很值得", "transport": "電車可到", "note": "⚠ 年末年始（1/1～1/3）可能休息，出發前請先看官網確認"}, {"id": 25, "name": "札幌白色燈樹節", "category": "季節活動", "region": "札幌", "lng": 141.3519, "lat": 43.0603, "desc": "日本最早的正式燈飾活動，雪地裡的大通公園整片點亮；2025 年改選前曾名列日本三大燈飾", "transport": "電車可到", "note": "2026年大通 11/20～12/25；站前通到 2027年 2/11／夜景・親子"}, {"id": 26, "name": "慕尼黑聖誕市集 in 札幌", "category": "季節活動", "region": "札幌", "lng": 141.3544, "lat": 43.0606, "desc": "札幌和姊妹市慕尼黑合辦的德式聖誕市集，雪地裡喝熱紅酒最有氣氛", "transport": "電車可到", "note": "2026年 11/20～12/25／日景・親子"}, {"id": 27, "name": "札幌 中島公園 光之藝術", "category": "音樂祭・藝術祭", "region": "札幌", "lng": 141.3547, "lat": 43.0442, "desc": "札幌國際藝術祭監修的燈光藝術，在雪地公園裡的新作品展", "transport": "電車可到", "note": "2027年 1/9～1/28／尚未開始／夜景"}, {"id": 28, "name": "札幌巨蛋", "category": "建築・街景", "region": "札幌", "lng": 141.4097, "lat": 43.015, "desc": "原廣司設計、2001年開幕的札幌巨蛋，從屋頂突出的展望台高約53公尺，是日本體育場中唯一，戶外還有藝術作品", "transport": "電車可到", "note": "提醒：展望台依活動可能休業，請先查官網"}, {"id": 29, "name": "北海道博物館", "category": "美術館・博物館", "region": "札幌", "lng": 141.4981, "lat": 43.0539, "desc": "用猛獁象骨骼、愛努文化和開拓史認識北海道，就在開拓之村旁邊，國中生以下免費", "transport": "要轉公車", "note": "⚠ 年末年始（12/29～1/3）可能休息／親子・購票"}, {"id": 30, "name": "札幌市青少年科學館", "category": "美術館・博物館", "region": "札幌", "lng": 141.4744, "lat": 43.0389, "desc": "可以動手玩的科學館，有人工降雪、極光模擬和天象儀，國中生以下免費", "transport": "電車可到", "note": "⚠ 年末年始（12/27～1/4）可能休息／親子"}, {"id": 31, "name": "札幌圓山動物園", "category": "樂園・動物園・水族館", "region": "札幌", "lng": 141.3075, "lat": 43.0508, "desc": "札幌市區的動物園，北極熊館可以從水底隧道看北極熊游泳，國中生以下免費", "transport": "要轉公車", "note": "⚠ 年末年始（12/29～12/31）可能休息／親子・購票"}, {"id": 32, "name": "北海道開拓之村", "category": "美術館・博物館", "region": "札幌", "lng": 141.4958, "lat": 43.0467, "desc": "移築明治大正時期建築的戶外博物館，冬天有馬拉雪橇", "transport": "要轉公車", "note": "提醒：10至4月週一休村；⚠ 年末年始（12/28～1/4）可能休息／親子・購票"}, {"id": 33, "name": "北海道大學 白楊與銀杏並木", "category": "自然・公園", "region": "札幌", "lng": 141.3414, "lat": 43.0736, "desc": "約380公尺的銀杏大道，10月下旬到11月上旬滿地金黃，免費參觀", "transport": "電車可到", "note": "提醒：校園無停車場，一般車輛不可入校"}, {"id": 34, "name": "札幌市資料館（舊控訴院）", "category": "建築・街景", "region": "札幌", "lng": 141.3375, "lat": 43.0586, "desc": "大通公園西端的石造舊控訴院建築，免費入館，館內外都能拍照", "transport": "電車可到", "note": "⚠ 年末年始（12/29～1/3）可能休息"}, {"id": 35, "name": "北海道立近代美術館", "category": "美術館・博物館", "region": "札幌", "lng": 141.3333, "lat": 43.0594, "desc": "札幌的近代美術館", "transport": "電車可到", "note": "⚠ 年末年始（12/29～1/3）可能休息"}, {"id": 36, "name": "札幌啤酒博物館", "category": "美術館・博物館", "region": "札幌", "lng": 141.3686, "lat": 43.0714, "desc": "日本唯一的啤酒博物館，紅磚建築被選為北海道遺產；可以付費試喝工廠直送的啤酒，2026年7月整修後新增多國語言語音導覽", "transport": "電車可到", "note": ""}, {"id": 37, "name": "白色戀人公園", "category": "樂園・動物園・水族館", "region": "札幌", "lng": 141.2708, "lat": 43.0886, "desc": "石屋製菓的工廠與歐風庭園，可以隔著玻璃看白色戀人的製作線，整點有機關鐘塔表演", "transport": "電車可到", "note": "⚠ 年末年始（1/1～1/2）可能休息／親子・購票"}, {"id": 38, "name": "北海道廳舊本廳舍（紅磚廳舍）", "category": "建築・街景", "region": "札幌", "lng": 141.3478, "lat": 43.0639, "desc": "國家重要文化財，1888年建的美式新巴洛克紅磚建築；2025年7月整修後重新開放，可登上八角塔陽台（另收費）", "transport": "電車可到", "note": ""}, {"id": 39, "name": "札幌羊之丘展望台", "category": "自然・公園", "region": "札幌", "lng": 141.3944, "lat": 42.9997, "desc": "克拉克博士指向遠方的銅像就在這裡，草原上有羊群，可遠眺札幌市區與札幌巨蛋", "transport": "要轉公車", "note": ""}, {"id": 40, "name": "札幌藝術之森野外美術館", "category": "美術館・博物館", "region": "札幌", "lng": 141.3422, "lat": 42.9464, "desc": "約7.5公頃的森林丘陵中，散布64位雕刻家的74件作品，很多是作家來到現場、配合地形製作的", "transport": "建議開車・包車", "note": "冬季休園（11/4～隔年4/28），1月中旬至3月中旬有雪鞋步道免費開放／封閉中"}, {"id": 41, "name": "札幌電視塔", "category": "建築・街景", "region": "札幌", "lng": 141.3564, "lat": 43.0611, "desc": "國家登錄有形文化財，1957年完成的電視塔；90公尺高的展望台可以看到大通公園筆直延伸，冬天雪祭期間景色最熱鬧", "transport": "電車可到", "note": "購票"}, {"id": 42, "name": "札幌諏訪神社", "category": "神社・寺", "region": "札幌", "lng": 141.3556, "lat": 43.0764, "desc": "1882年信濃移民自諏訪大社迎來分靈，祭祀夫婦神，祈求結緣與安產，御朱印每月更換設計，花手水也很上相", "transport": "電車可到", "note": "御朱印"}, {"id": 43, "name": "札幌護國神社（多賀神社）", "category": "神社・寺", "region": "札幌", "lng": 141.3511, "lat": 43.0414, "desc": "1879年為祭祀西南戰爭陣亡的屯田兵而建，1949年迎來多賀大社的結緣之神，有護國與多賀兩種御朱印；境內還有彌彥神社", "transport": "電車可到", "note": "御朱印"}, {"id": 44, "name": "北海道神宮頓宮", "category": "神社・寺", "region": "札幌", "lng": 141.3586, "lat": 43.0583, "desc": "1878年為冬天難以上山參拜北海道神宮而設，1890年的狛犬據說是北海道最古老，據說摸狛犬可求戀愛運", "transport": "電車可到", "note": "御朱印"}, {"id": 45, "name": "北海道神宮", "category": "神社・寺", "region": "札幌", "lng": 141.3078, "lat": 43.0542, "desc": "1869年創祀的北海道開拓守護神社，也合祀明治天皇，境內約1000株櫻花與梅花春天幾乎同時綻放，常見野生蝦夷松鼠", "transport": "電車可到", "note": "推薦 ★4.3／御朱印"}, {"id": 46, "name": "本鄉新記念札幌彫刻美術館", "category": "美術館・博物館", "region": "札幌", "lng": 141.2981, "lat": 43.0561, "desc": "札幌出身雕刻家本鄉新的美術館，利用他生前蓋的畫室兼藝廊，可看到實際用過的家具和戶外雕塑的石膏原型", "transport": "要轉公車", "note": "⚠ 年末年始（12/28～1/4）可能休息"}, {"id": 47, "name": "麒麟啤酒北海道千歲工廠", "category": "見學・展望設施", "region": "千歲", "lng": 141.63, "lat": 42.8453, "desc": "一番搾啤酒工廠見學與試飲", "transport": "電車可到", "note": "⚠ 年末年始（12/26～1/5）可能休息／需預約"}, {"id": 48, "name": "札幌啤酒北海道工廠", "category": "見學・展望設施", "region": "惠庭", "lng": 141.5775, "lat": 42.8936, "desc": "札幌Classic啤酒工廠見學，含試飲2杯", "transport": "電車可到", "note": "需預約"}, {"id": 49, "name": "北大植物園", "category": "自然・公園", "region": "札幌", "lng": 141.3442, "lat": 43.0631, "desc": "札幌市中心的植物園，1882年的博物館本館等6棟為國家重要文化財，館內有蝦夷狼標本等北海道自然史資料", "transport": "電車可到", "note": "冬季休園（約11月上旬至4月下旬）／封閉中"}, {"id": 50, "name": "北大古河講堂", "category": "建築・街景", "region": "札幌", "lng": 141.345, "lat": 43.0706, "desc": "1909年建的北大舊林學教室，法國文藝復興風格，中央小塔與馬薩式屋頂很好認，古河家捐建9棟中唯一留下來的", "transport": "電車可到", "note": "提醒：內部不開放，只能看外觀；校園無停車場"}, {"id": 51, "name": "清華亭", "category": "建築・街景", "region": "札幌", "lng": 141.3489, "lat": 43.0703, "desc": "1880年開拓使為接待貴賓所建的和洋折衷建築，明治天皇行幸時曾在此休息，札幌市指定有形文化財，免費參觀", "transport": "電車可到", "note": ""}, {"id": 52, "name": "豐平峽水壩", "category": "自然・公園", "region": "札幌・定山溪", "lng": 141.1489, "lat": 42.9222, "desc": "定山溪溫泉深處的水壩，秋天紅葉時搭電動巴士進入", "transport": "建議開車・包車", "note": "冬季休業（11月上旬至隔年4月下旬）／封閉中"}, {"id": 53, "name": "豐平館", "category": "建築・街景", "region": "札幌", "lng": 141.3531, "lat": 43.0456, "desc": "國家重要文化財，1880年開拓使建造的西式飯店，白色外牆配群青色飾邊；位在中島公園內", "transport": "電車可到", "note": "⚠ 年末年始（12/29～1/3）可能休息／購票"}, {"id": 54, "name": "平岡公園梅林", "category": "自然・公園", "region": "札幌", "lng": 141.4547, "lat": 43.0003, "desc": "札幌的梅花名所，每年4月下旬到5月上旬梅花祭", "transport": "要轉公車", "note": ""}, {"id": 55, "name": "二見吊橋（定山溪）", "category": "自然・公園", "region": "札幌・定山溪", "lng": 141.1603, "lat": 42.9669, "desc": "定山溪溫泉的紅色吊橋，秋天紅葉最美", "transport": "建議開車・包車", "note": ""}, {"id": 56, "name": "藻岩山纜車", "category": "見學・展望設施", "region": "札幌", "lng": 141.3264, "lat": 43.0281, "desc": "搭纜車與小型纜車到海拔531公尺山頂，可俯瞰札幌市區；札幌夜景三度入選「日本新三大夜景」", "transport": "電車可到", "note": "提醒：留意末班纜車／巴士時間；⚠ 年末年始（12/31～1/1）可能休息／夜景・購票"}, {"id": 57, "name": "西野神社", "category": "神社・寺", "region": "札幌", "lng": 141.2736, "lat": 43.0658, "desc": "1885年由開拓者創建，主祭神豐玉姬命，祈求安產、結緣，御守多達600種以上，御朱印皆為手寫", "transport": "要轉公車", "note": "御朱印"}, {"id": 58, "name": "伏見稻荷神社", "category": "神社・寺", "region": "札幌", "lng": 141.3267, "lat": 43.0358, "desc": "1884年創建，是京都伏見稻荷大社在北海道唯一的分社，27座朱紅鳥居相連，相傳戒掉喜愛之物向願石許願便能實現", "transport": "電車可到", "note": "御朱印"}, {"id": 59, "name": "Moerenuma 公園（莫埃來沼公園）", "category": "自然・公園", "region": "札幌", "lng": 141.4281, "lat": 43.1233, "desc": "雕刻家野口勇最後也是最大的作品，把整座公園當成一件雕塑來設計，有玻璃金字塔、可登頂的模埃雷山、海之噴泉", "transport": "建議開車・包車", "note": "親子"}, {"id": 60, "name": "真駒内滝野霊園 頭大佛", "category": "建築・街景", "region": "札幌", "lng": 141.3589, "lat": 42.9219, "desc": "安藤忠雄設計、2016年完成，高13.5公尺的大佛被薰衣草山丘包圍只露出頭部，冬天則可見頂著雪帽的大佛", "transport": "建議開車・包車", "note": ""}, {"id": 61, "name": "大通公園", "category": "自然・公園", "region": "札幌", "lng": 141.3489, "lat": 43.0597, "desc": "起源於1871年整備的防火帶，橫貫札幌市中心，是札幌雪祭與燈飾活動的主會場，東端有札幌電視塔", "transport": "電車可到", "note": "推薦 ★4.1"}, {"id": 62, "name": "渡邊淳一文學館", "category": "美術館・博物館", "region": "札幌", "lng": 141.3478, "lat": 43.0469, "desc": "安藤忠雄設計，以天鵝為意象的清水模建築，1樓挑高到天花板的大書牆收藏渡邊淳一全部著作", "transport": "電車可到", "note": "⚠ 年末年始（12/28～1/4）可能休息"}, {"id": 63, "name": "狸小路商店街", "category": "散步", "region": "札幌", "lng": 141.3519, "lat": 43.0569, "desc": "札幌市中心橫跨 7 個街區的有頂商店街，購物、餐飲、遊戲體驗等店家密集", "transport": "電車可到", "note": "提醒：店內拍照先問店家，避免拍到路人正臉"}, {"id": 64, "name": "洞爺湖Long Run花火大會", "category": "花火大會", "region": "洞爺湖", "lng": 140.8228, "lat": 42.5647, "desc": "每年從 4 月底到 10 月底、連續半年每晚在洞爺湖上施放的花火，每晚約 450 發", "transport": "建議開車・包車", "note": "例年 4月下旬～10月每晚 20:45～21:05；2027年日期未公布"}, {"id": 65, "name": "洞爺湖溫泉冬季煙火", "category": "花火大會", "region": "洞爺湖", "lng": 140.8228, "lat": 42.5647, "desc": "洞爺湖面倒影的冬季音樂煙火，今年日期尚未公布", "transport": "建議開車・包車", "note": "往年 2026年 2/3～2/12 20:30～約20:38／夜景"}, {"id": 66, "name": "洞爺湖", "category": "自然・公園", "region": "洞爺湖", "lng": 140.85, "lat": 42.5833, "desc": "約11萬年前火山噴發形成的破火山口湖，冬天也不結冰；屬洞爺湖有珠山世界地質公園", "transport": "建議開車・包車", "note": ""}, {"id": 67, "name": "西山山麓火口散策路", "category": "自然・公園", "region": "洞爺湖", "lng": 140.8253, "lat": 42.5489, "desc": "環繞2000年有珠山噴火火口的木棧道，可見被火山灰掩埋的房屋", "transport": "要轉公車", "note": "冬季休園（11/11～隔年4月中旬）／封閉中"}, {"id": 68, "name": "有珠山纜車", "category": "自然・公園", "region": "洞爺湖", "lng": 140.8617, "lat": 42.5419, "desc": "約6分鐘到山頂，俯瞰洞爺湖與仍在冒煙的昭和新山", "transport": "建議開車・包車", "note": "提醒：冬季可能因檢修停駛；留意末班纜車／巴士時間"}, {"id": 69, "name": "筒倉展望台", "category": "自然・公園", "region": "洞爺湖", "lng": 140.7908, "lat": 42.6083, "desc": "洞爺湖北側高台的展望台，可一次看到洞爺湖、湖中的中島與遠方的羊蹄山", "transport": "建議開車・包車", "note": ""}, {"id": 70, "name": "留壽都度假村", "category": "見學・展望設施", "region": "留壽都", "lng": 140.9006, "lat": 42.7547, "desc": "北海道留壽都村的大型度假村，冬天是滑雪場，春夏有遊樂園；飯店有室內外泳池，適合帶小孩", "transport": "建議開車・包車", "note": "滑雪季約 11月底到4月初；從新千歲機場或札幌有接駁巴士／日景"}, {"id": 71, "name": "北之錦紀念館（小林酒造）", "category": "美術館・博物館", "region": "栗山", "lng": 141.7875, "lat": 43.0597, "desc": "北海道最古的酒藏小林酒造的紀念館，園區裡有13棟國家登錄有形文化財的紅磚與札幌軟石建築；館內展示釀酒器具，也有賣店與試飲", "transport": "電車可到", "note": ""}, {"id": 72, "name": "舊幾寅站（《鐵道員》幌舞站）", "category": "建築・街景", "region": "南富良野", "lng": 142.5494, "lat": 43.1683, "desc": "電影《鐵道員》的取景地，站名牌保留劇中虛構站名「幌舞驛」，站前還留著拍攝用的食堂與車廂", "transport": "電車可到", "note": "提醒：鐵路區間已於2024年廢止，站舍開放狀況請先向南富良野町觀光協會確認／親子"}, {"id": 73, "name": "撿來的家", "category": "建築・街景", "region": "富良野", "lng": 142.4964, "lat": 43.2556, "desc": "《來自北國 2002遺言》的外景地，用廢材蓋成的房子", "transport": "建議開車・包車", "note": "提醒：冬季開放時間縮短，不定休"}, {"id": 74, "name": "麓鄉之森", "category": "建築・街景", "region": "富良野", "lng": 142.5017, "lat": 43.2519, "desc": "電視劇《來自北國》的外景地，有五郎的石頭屋", "transport": "建議開車・包車", "note": "冬季休業（11月下旬至隔年4月中旬）／封閉中"}, {"id": 75, "name": "富良野起司工房", "category": "見學・展望設施", "region": "富良野", "lng": 142.3931, "lat": 43.3186, "desc": "可隔著玻璃看起司製作過程，入場免費；隔壁有手作體驗（需預約）", "transport": "要轉公車", "note": "⚠ 年末年始（12/31～1/4）可能休息"}, {"id": 76, "name": "風之花園", "category": "自然・公園", "region": "富良野", "lng": 142.3578, "lat": 43.3144, "desc": "倉本聰編劇的日劇《風之花園》拍攝地，在新富良野王子飯店內，約450種花輪流盛開，劇中溫室與佈景保留至今", "transport": "要轉公車", "note": "冬季休園，2026年開園期間為4/25～10/12／封閉中"}, {"id": 77, "name": "日之出公園（上富良野）", "category": "自然・公園", "region": "上富良野", "lng": 142.4767, "lat": 43.4578, "desc": "山丘上的薰衣草園，7月花季整片紫色，可眺望十勝岳連峰，山頂有白色「愛之鐘」", "transport": "電車可到", "note": ""}, {"id": 78, "name": "俱多樂湖", "category": "自然・公園", "region": "白老・登別", "lng": 141.1833, "lat": 42.4986, "desc": "周長約8公里、幾乎正圓形的火口湖，透明度僅次於摩周湖，從展望台可看到整個湖", "transport": "建議開車・包車", "note": "通往湖的道路冬季封閉（約11月至4月下旬）／封閉中"}, {"id": 79, "name": "大湯沼", "category": "自然・公園", "region": "登別", "lng": 141.1475, "lat": 42.5039, "desc": "日和山的爆裂火口遺跡，旁邊的大湯沼川有天然足湯", "transport": "建議開車・包車", "note": "冬季道路封閉無法參觀／封閉中"}, {"id": 80, "name": "閻魔堂（登別溫泉）", "category": "見學・展望設施", "region": "登別", "lng": 141.1422, "lat": 42.4939, "desc": "登別溫泉的象徵，5.2公尺高的閻魔像每天有7次「變臉」機關表演，免費", "transport": "建議開車・包車", "note": ""}, {"id": 81, "name": "登別地獄谷", "category": "自然・公園", "region": "登別", "lng": 141.1489, "lat": 42.4978, "desc": "火山爆裂口形成的谷地，到處冒著白煙與溫泉，是登別溫泉的主要源泉；沿木棧道約10分鐘可走一圈，夜晚有期間限定點燈", "transport": "建議開車・包車", "note": ""}, {"id": 82, "name": "登別伊達時代村", "category": "樂園・動物園・水族館", "region": "登別", "lng": 141.1244, "lat": 42.4558, "desc": "重現江戶時代街景的主題村，可看忍者在高10公尺砦上飛躍的動作秀、華麗的花魁表演，還能挑戰射手裏劍、穿古裝逛街", "transport": "要轉公車", "note": "推薦 ★4.0／親子・購票"}, {"id": 83, "name": "烏波波伊", "category": "美術館・博物館", "region": "白老", "lng": 141.3636, "lat": 42.5567, "desc": "介紹愛努文化的國立博物館與公園，有傳統歌舞表演", "transport": "電車可到", "note": "⚠ 年末年始（12/28～1/4）可能休息"}, {"id": 84, "name": "雨龍沼濕原", "category": "自然・公園", "region": "雨龍", "lng": 141.6139, "lat": 43.7025, "desc": "標高約850公尺的高層濕原，木棧道一圈約4公里，有100多個池塘，是拉姆薩公約濕地，夏天高山植物、秋天草紅葉", "transport": "建議開車・包車", "note": "冬季封閉（開放期約6月下旬至10月上旬）；棕熊棲息地，需登山登記／封閉中"}, {"id": 85, "name": "神仙沼", "category": "自然・公園", "region": "新雪谷・共和", "lng": 140.5778, "lat": 42.9367, "desc": "從停車場走木棧道約20分鐘，林中出現的高層濕原池沼，春夏高山植物、秋天草紅葉，展望台還能看到日本海", "transport": "建議開車・包車", "note": "道道66號冬季封閉（約10月下旬至4月下旬）／封閉中"}, {"id": 86, "name": "太陽之森迪馬奇歐美術館", "category": "美術館・博物館", "region": "新冠", "lng": 142.3458, "lat": 42.4414, "desc": "以世界最大級油畫聞名的美術館，由廢校改建", "transport": "建議開車・包車", "note": "冬季休館（約12月中旬至4月下旬）／封閉中／需預約"}, {"id": 87, "name": "幸福的黃手帕回憶廣場", "category": "建築・街景", "region": "夕張", "lng": 141.9767, "lat": 43.0581, "desc": "電影《幸福的黃手帕》的外景地，掛滿黃色手帕", "transport": "要轉公車", "note": "冬季休業（11月上旬至隔年4月下旬）／封閉中"}, {"id": 88, "name": "夕張市煤炭博物館", "category": "美術館・博物館", "region": "夕張", "lng": 141.9781, "lat": 43.0708, "desc": "可走進真正礦坑的煤炭博物館", "transport": "要轉公車", "note": "冬季休業（11月上旬至隔年4月下旬）；週二休／封閉中"}, {"id": 89, "name": "島武意海岸", "category": "自然・公園", "region": "積丹", "lng": 140.4642, "lat": 43.3622, "desc": "穿過約30公尺的小隧道到展望台，俯瞰屏風岩與積丹藍", "transport": "建議開車・包車", "note": "提醒：下到海岸的步道禁止進入；冬季步道與廁所可能封閉"}, {"id": 90, "name": "神威岬", "category": "自然・公園", "region": "積丹", "lng": 140.3497, "lat": 43.3314, "desc": "從停車場走約20分的稜線步道到岬端，看神威岩與積丹藍的海", "transport": "建議開車・包車", "note": "提醒：強風時步道「チャレンカの道」禁止進入，入口開閉時間依季節變動"}, {"id": 91, "name": "山線鐵橋", "category": "建築・街景", "region": "支笏湖・千歲", "lng": 141.4044, "lat": 42.7731, "desc": "1899年英國製造的朱紅色鋼桁橋，現為步道橋，土木學會選獎土木遺產", "transport": "建議開車・包車", "note": ""}, {"id": 92, "name": "支笏湖", "category": "自然・公園", "region": "千歲", "lng": 141.3333, "lat": 42.7667, "desc": "水質日本最清澈等級的火口湖；10月中下旬紅葉，冬季有冰濤祭點燈", "transport": "建議開車・包車", "note": ""}, {"id": 93, "name": "Nikka 余市蒸餾所", "category": "體驗", "region": "余市", "lng": 140.7931, "lat": 43.1844, "desc": "1934年竹鶴政孝創立，晨間劇《阿政》的舞台；可以參觀石造蒸餾廠和舊竹鶴邸，免費導覽需網路預約，Nikka博物館可自由參觀；JR余市站步行約3分鐘", "transport": "電車可到", "note": "⚠ 年末年始（12/23～1/7）可能休息／需預約"}, {"id": 94, "name": "舊增毛站", "category": "建築・街景", "region": "增毛", "lng": 141.5256, "lat": 43.8542, "desc": "2016年廢止的車站，復原成大正時代開業時的樣子，電影《驛 STATION》拍攝地", "transport": "建議開車・包車", "note": ""}, {"id": 95, "name": "增毛嚴島神社", "category": "神社・寺", "region": "增毛", "lng": 141.5228, "lat": 43.8511, "desc": "明治34年的總櫸木本殿，有越後宮大工雕刻的「鶴與松」「獅子與貘」", "transport": "建議開車・包車", "note": ""}, {"id": 96, "name": "國稀酒造（增毛）", "category": "美術館・博物館", "region": "增毛", "lng": 141.5244, "lat": 43.8528, "desc": "獲北海道紅磚建築獎的石造酒藏，屬於增毛的歷史建築群，免費參觀", "transport": "建議開車・包車", "note": ""}, {"id": 97, "name": "龍雲閣", "category": "建築・街景", "region": "新日高・靜內", "lng": 142.3936, "lat": 42.3883, "desc": "明治時代的和式建築，只在櫻花祭期間開放，平時可從柵欄外看外觀", "transport": "建議開車・包車", "note": ""}, {"id": 98, "name": "靜內二十間道路櫻花並木", "category": "自然・公園", "region": "新日高・靜內", "lng": 142.3967, "lat": 42.3711, "desc": "全長約7公里、2,000棵以上的櫻花大道，5月上中旬盛開", "transport": "建議開車・包車", "note": ""}, {"id": 99, "name": "吹出公園", "category": "自然・公園", "region": "京極", "lng": 140.8806, "lat": 42.8669, "desc": "羊蹄山的伏流水湧出處，名水百選，每天湧出約8萬噸；冬季石階結冰請小心", "transport": "建議開車・包車", "note": ""}, {"id": 100, "name": "浦河優駿村 AERU", "category": "見學・展望設施", "region": "浦河", "lng": 142.8439, "lat": 42.1931, "desc": "賽馬故鄉的設施，有初學者騎馬體驗；5月中旬前方約3公里的櫻花隧道", "transport": "建議開車・包車", "note": "親子"}, {"id": 101, "name": "RISING SUN ROCK FESTIVAL（北海道 石狩）", "category": "音樂祭・藝術祭", "region": "石狩", "lng": 141.2981, "lat": 43.2044, "desc": "日本第一個通宵的戶外搖滾音樂祭，在石狩灣新港舉行兩天，可以露營，第二天演出到隔天清晨看日出", "transport": "建議開車・包車", "note": "往年 8 月中旬／明年日期未定"}, {"id": 102, "name": "Arte Piazza 美唄", "category": "美術館・博物館", "region": "美唄", "lng": 141.9158, "lat": 43.3372, "desc": "1992年把煤礦小鎮的廢校「舊榮小學」改造成雕刻公園，展示美唄出身雕刻家安田侃約40件作品，校舍1樓至今仍是市立幼稚園，免費入園", "transport": "要轉公車", "note": "⚠ 年末年始（12/31～1/3）可能休息"}, {"id": 103, "name": "水之教堂", "category": "建築・街景", "region": "占冠", "lng": 142.6258, "lat": 43.0631, "desc": "安藤忠雄1988年設計的婚禮教堂，鋼製十字架彷彿浮在池面上，大片玻璃牆可整面打開，四季借景各有不同", "transport": "要轉公車", "note": ""}];
+
+    const CATEGORY_COLORS = {
+      "自然・公園": "#16a34a",
+      "建築・街景": "#2563eb",
+      "美術館・博物館": "#9333ea",
+      "神社・寺": "#dc2626",
+      "季節活動": "#ea580c",
+      "音樂祭・藝術祭": "#db2777",
+      "樂園・動物園・水族館": "#0891b2",
+      "見學・展望設施": "#ca8a04",
+      "花火大會": "#e11d48",
+      "散步": "#4f46e5",
+      "體驗": "#0d9488"
+    };
+
+    const map = L.map("map").setView([43.06, 141.45], 8);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 18
+    }).addTo(map);
+
+    const regionSelect = document.getElementById("region-filter");
+    const categorySelect = document.getElementById("category-filter");
+    const searchInput = document.getElementById("search");
+    const spotListEl = document.getElementById("spot-list");
+    const visibleCountEl = document.getElementById("visible-count");
+
+    [...new Set(SPOTS.map(s => s.region))].forEach(r => {
+      const opt = document.createElement("option");
+      opt.value = r; opt.textContent = r;
+      regionSelect.appendChild(opt);
+    });
+    [...new Set(SPOTS.map(s => s.category))].forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c; opt.textContent = c;
+      categorySelect.appendChild(opt);
+    });
+
+    const markers = {};
+    const markerGroup = L.featureGroup().addTo(map);
+
+    SPOTS.forEach(s => {
+      const color = CATEGORY_COLORS[s.category] || "#334155";
+      const marker = L.circleMarker([s.lat, s.lng], {
+        radius: 7,
+        fillColor: color,
+        color: "#ffffff",
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.9
+      });
+
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + " 北海道")}`;
+      const noteHtml = s.note ? `<div class="p-note">${s.note}</div>` : "";
+      marker.bindPopup(`
+        <div class="popup-content">
+          <h3>${s.id}. ${s.name}</h3>
+          <div class="p-meta">📍 ${s.region} ｜ 🏷️ ${s.category} ｜ 🚗 ${s.transport}</div>
+          <div class="p-desc">${s.desc}</div>
+          ${noteHtml}
+          <a href="${gmapsUrl}" target="_blank" rel="noopener">在 Google Maps 中開啟 ↗</a>
+        </div>
+      `, { maxWidth: 300 });
+
+      marker.on("click", () => highlightListItem(s.id));
+      markers[s.id] = marker;
+    });
+
+    function highlightListItem(id) {
+      document.querySelectorAll(".spot-item").forEach(el => el.classList.remove("active"));
+      const target = document.querySelector(`.spot-item[data-id="${id}"]`);
+      if (target) {
+        target.classList.add("active");
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const reg = regionSelect.value;
+      const cat = categorySelect.value;
+
+      markerGroup.clearLayers();
+      spotListEl.innerHTML = "";
+
+      const filtered = SPOTS.filter(s => {
+        if (reg && s.region !== reg) return false;
+        if (cat && s.category !== cat) return false;
+        if (q && !`${s.name} ${s.desc} ${s.note} ${s.region}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      visibleCountEl.textContent = `顯示 ${filtered.length} / ${SPOTS.length} 個景點`;
+
+      filtered.forEach(s => {
+        markers[s.id].addTo(markerGroup);
+        const item = document.createElement("div");
+        item.className = "spot-item";
+        item.dataset.id = s.id;
+        const isClosed = s.note.includes("封閉中") || s.note.includes("休園") || s.note.includes("休業");
+        item.innerHTML = `
+          <div class="spot-title">${s.id}. ${s.name}</div>
+          <div class="spot-meta">
+            <span class="badge region">${s.region}</span>
+            <span class="badge">${s.category}</span>
+            <span class="badge">${s.transport}</span>
+            ${isClosed ? '<span class="badge closed">冬季休園/留意</span>' : ''}
+          </div>
+          <div class="spot-desc">${s.desc}</div>
+        `;
+        item.addEventListener("click", () => {
+          map.setView([s.lat, s.lng], 13, { animate: true });
+          markers[s.id].openPopup();
+          highlightListItem(s.id);
+        });
+        spotListEl.appendChild(item);
+      });
+    }
+
+    document.getElementById("fit-btn").addEventListener("click", () => {
+      if (markerGroup.getLayers().length > 0) {
+        map.fitBounds(markerGroup.getBounds().pad(0.08));
+      }
+    });
+
+    searchInput.addEventListener("input", render);
+    regionSelect.addEventListener("change", render);
+    categorySelect.addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+</html>
