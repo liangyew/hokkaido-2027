@@ -302,9 +302,19 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
+    controls.screenSpacePanning = false;
     controls.maxPolarAngle = Math.PI / 2 - 0.03;
     controls.minDistance = 12;
     controls.maxDistance = 320;
+    controls.touches = {
+      ONE: THREE.TOUCH.PAN,
+      TWO: THREE.TOUCH.DOLLY_ROTATE
+    };
+    controls.mouseButtons = {
+      LEFT: THREE.MOUSE.PAN,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.ROTATE
+    };
     controls.target.copy(INITIAL_TARGET);
 
     scene.add(new THREE.AmbientLight(0xcbd5e1, 0.85));
