@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>札幌地下街 3D 地圖｜北海道 2027</title>
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #141c30;
       --panel: rgba(15, 23, 42, 0.88);
       --panel-solid: #0f172a;
       --border: rgba(148, 163, 184, 0.24);
@@ -22,25 +20,49 @@
       width: 100%; height: 100%; overflow: hidden;
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      user-select: none;
     }
-    #map { position: fixed; inset: 0; width: 100%; height: 100%; }
+    #scene { position: fixed; inset: 0; width: 100%; height: 100%; }
+    #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
 
-    /* Custom MapLibre Markers */
-    .pin {
+    /* Loading Overlay */
+    #loader {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      transition: opacity 0.4s;
+    }
+    #loader.hide { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.2); border-top-color: #38bdf8;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 3D-to-2D Projected Labels */
+    .lab {
+      position: absolute; top: 0; left: 0;
+      transform: translate(-50%, -100%);
+      pointer-events: auto; cursor: pointer;
       padding: 4px 9px; border-radius: 999px;
       font-size: 11.5px; font-weight: 700; white-space: nowrap;
       background: rgba(15, 23, 42, 0.92);
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      color: #f8fafc; cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.26);
+      color: #f8fafc;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-      transition: transform 0.12s, border-color 0.15s;
     }
-    .pin:hover { transform: scale(1.07); border-color: var(--accent); z-index: 20; }
-    .pin.station { background: rgba(30, 58, 138, 0.95); border-color: #60a5fa; font-size: 12px; }
-    .pin.hotel { background: rgba(17, 94, 89, 0.94); border-color: #2dd4bf; color: #ccfbf1; }
-    .pin.landmark { background: rgba(120, 53, 15, 0.94); border-color: #fbbf24; color: #fef3c7; }
-    .pin.amenity { background: rgba(88, 28, 135, 0.94); border-color: #c084fc; color: #f3e8ff; font-size: 11px; }
-    .pin.active { border-color: #fde047; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45); z-index: 30; }
+    .lab:hover { border-color: var(--accent); background: rgba(30, 41, 59, 0.98); z-index: 30; }
+    .lab::after {
+      content: ""; position: absolute; left: 50%; bottom: -6px;
+      transform: translateX(-50%);
+      width: 2px; height: 6px; background: rgba(255, 255, 255, 0.45);
+    }
+    .lab.station { background: rgba(30, 58, 138, 0.95); border-color: #60a5fa; font-size: 12px; }
+    .lab.hotel { background: rgba(17, 94, 89, 0.94); border-color: #2dd4bf; color: #ccfbf1; }
+    .lab.landmark { background: rgba(120, 53, 15, 0.94); border-color: #fbbf24; color: #fef3c7; }
+    .lab.amenity { background: rgba(88, 28, 135, 0.94); border-color: #c084fc; color: #f3e8ff; font-size: 11px; }
+    .lab.active { border-color: #fde047; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45); z-index: 40; }
 
     /* Top Bar */
     .topbar {
@@ -159,27 +181,40 @@
     .route-clear { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; }
     .route-clear:hover { color: #fff; }
 
-    .maplibregl-ctrl-bottom-right { bottom: 115px !important; }
     @media (max-width: 680px) {
       .legend { display: none; }
       .title-wrap p { display: none; }
       .route-card { bottom: 68px; }
     }
   </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
-  <div id="map"></div>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div style="font-size:13px;font-weight:700;color:#e2e8f0;">正在載入札幌真實 OpenStreetMap 3D 建築與街道...</div>
+  </div>
+
+  <div id="scene"></div>
+  <div id="labels"></div>
 
   <div class="topbar">
     <div class="brand-card">
       <a class="back-btn" href="index.html">← 返回行程</a>
       <div class="title-wrap">
         <h1>🧊 札幌地下街 3D 地圖</h1>
-        <p>真實 3D 建築與街道｜拖曳移動、滾輪縮放、右鍵/雙指傾斜旋轉</p>
+        <p>真實 OpenStreetMap 3D 建築・市電軌道・地下街連通道</p>
       </div>
     </div>
     <div class="controls">
-      <button class="ctrl-btn on" id="fadeBtn">🪟 建築透視</button>
+      <button class="ctrl-btn on" id="cutBtn">🪟 剖面圖</button>
       <button class="ctrl-btn" id="findBtn">🔍 尋找設施</button>
       <button class="ctrl-btn" id="resetBtn">⌂ 回到札幌</button>
     </div>
@@ -225,126 +260,215 @@
 
   <div class="route-card" id="routeCard">
     <h2><span id="routeTitle">點擊飯店或景點開始導引</span><button class="route-clear" id="clearRoute" style="display:none">清除路線</button></h2>
-    <div class="route-meta" id="routeMeta">真實 3D 地圖・自由移動放大縮小</div>
-    <div class="route-desc" id="routeDesc">可隨時拖曳、縮放、右鍵傾斜旋轉。點選左下角「選飯店 / 景點」或地圖標籤，即可飛往該處並亮起地下步行路線。</div>
+    <div class="route-meta" id="routeMeta">真實 OSM 3D 建築＋自由旋轉縮放</div>
+    <div class="route-desc" id="routeDesc">可隨時拖曳旋轉、滾輪縮放、右鍵平移。點選左下角「選飯店 / 景點」或地圖標籤，即可亮起地下步行路線。</div>
   </div>
 
-  <script>
-    const INITIAL_CENTER = [141.3520, 43.0625];
-    const INITIAL_ZOOM = 15.3;
-    const INITIAL_PITCH = 56;
-    const INITIAL_BEARING = -12;
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const map = new maplibregl.Map({
-      container: 'map',
-      style: 'https://tiles.openfreemap.org/styles/liberty',
-      center: INITIAL_CENTER,
-      zoom: INITIAL_ZOOM,
-      pitch: INITIAL_PITCH,
-      bearing: INITIAL_BEARING,
-      antialias: true
+    const ORIGIN_LON = 141.3514;
+    const ORIGIN_LAT = 43.0604;
+    const METERS_PER_LON = 111320 * Math.cos(ORIGIN_LAT * Math.PI / 180);
+    const METERS_PER_LAT = 110540;
+    const SCALE = 0.08; // 1 meter = 0.08 Three.js units
+
+    function toXZ(lon, lat) {
+      return [
+        (lon - ORIGIN_LON) * METERS_PER_LON * SCALE,
+        -(lat - ORIGIN_LAT) * METERS_PER_LAT * SCALE
+      ];
+    }
+
+    const container = document.getElementById('scene');
+    const labelsEl = document.getElementById('labels');
+    const loaderEl = document.getElementById('loader');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x141c30);
+    scene.fog = new THREE.FogExp2(0x141c30, 0.0022);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 1200);
+    const INITIAL_CAM = new THREE.Vector3(45, 55, 75);
+    const INITIAL_TARGET = new THREE.Vector3(0, 0, -10);
+    camera.position.copy(INITIAL_CAM);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
+    controls.minDistance = 12;
+    controls.maxDistance = 320;
+    controls.target.copy(INITIAL_TARGET);
+
+    scene.add(new THREE.AmbientLight(0xcbd5e1, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.3);
+    dirLight.position.set(80, 140, 60);
+    scene.add(dirLight);
+
+    // Semi-transparent ground plane
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a, roughness: 0.95, transparent: true, opacity: 0.6
     });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
 
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
-
-    // Real GPS coordinates for Sapporo underground corridors
-    const CORRIDORS_GEOJSON = {
-      type: 'FeatureCollection',
-      features: [
-        { type: 'Feature', properties: { name: 'APIA', color: '#9a6ad8' }, geometry: { type: 'LineString', coordinates: [[141.3482, 43.0686], [141.3532, 43.0686]] } },
-        { type: 'Feature', properties: { name: 'Chi-Ka-Ho', color: '#19b8a6' }, geometry: { type: 'LineString', coordinates: [[141.3508, 43.0686], [141.3514, 43.0604]] } },
-        { type: 'Feature', properties: { name: 'Aurora Town', color: '#f09a2e' }, geometry: { type: 'LineString', coordinates: [[141.3514, 43.0604], [141.3566, 43.0609]] } },
-        { type: 'Feature', properties: { name: 'Pole Town', color: '#35b56a' }, geometry: { type: 'LineString', coordinates: [[141.3514, 43.0604], [141.3524, 43.0556]] } },
-        { type: 'Feature', properties: { name: '東豐線連通道', color: '#2a8fc8' }, geometry: { type: 'LineString', coordinates: [[141.3532, 43.0686], [141.3538, 43.0606]] } }
-      ]
-    };
-
-    let buildingLayerId = null;
-    let isFaded = true;
-
-    map.on('load', () => {
-      // Style base map into dark midnight-navy (#141c30) like sidequestjapan.com/underground
-      const layers = map.getStyle().layers;
-      for (const layer of layers) {
-        if (layer.type === 'background') {
-          map.setPaintProperty(layer.id, 'background-color', '#141c30');
-        } else if (layer.type === 'fill') {
-          const id = layer.id.toLowerCase();
-          if (id.includes('water')) {
-            map.setPaintProperty(layer.id, 'fill-color', '#0c192c');
-          } else if (id.includes('park') || id.includes('green') || id.includes('wood') || id.includes('grass')) {
-            map.setPaintProperty(layer.id, 'fill-color', '#102826');
-          } else if (id.includes('building')) {
-            map.setPaintProperty(layer.id, 'fill-color', '#1e293b');
-            map.setPaintProperty(layer.id, 'fill-opacity', 0.5);
-          } else {
-            map.setPaintProperty(layer.id, 'fill-color', '#162036');
-          }
-        } else if (layer.type === 'line') {
-          const id = layer.id.toLowerCase();
-          if (id.includes('road') || id.includes('street') || id.includes('highway') || id.includes('path')) {
-            map.setPaintProperty(layer.id, 'line-color', '#334155');
-          } else if (id.includes('rail')) {
-            map.setPaintProperty(layer.id, 'line-color', '#475569');
-          }
-        } else if (layer.type === 'symbol') {
-          if (layer.layout && layer.layout['text-field']) {
-            map.setPaintProperty(layer.id, 'text-color', '#94a3b8');
-            map.setPaintProperty(layer.id, 'text-halo-color', '#0f172a');
-          }
-        } else if (layer.type === 'fill-extrusion') {
-          buildingLayerId = layer.id;
-          map.setPaintProperty(layer.id, 'fill-extrusion-color', '#1e293b');
-          map.setPaintProperty(layer.id, 'fill-extrusion-opacity', 0.42);
+    // Procedural Lit Night-Window Texture
+    function createWindowTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, 128, 256);
+      for (let y = 8; y < 248; y += 16) {
+        for (let x = 8; x < 120; x += 16) {
+          const r = Math.random();
+          ctx.fillStyle = r > 0.62 ? '#fde68a' : (r > 0.35 ? '#334155' : '#0f172a');
+          ctx.fillRect(x, y, 9, 10);
         }
       }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(0.25, 0.25);
+      return tex;
+    }
 
-      // Add Underground Corridors
-      map.addSource('corridors', { type: 'geojson', data: CORRIDORS_GEOJSON });
-      map.addLayer({
-        id: 'corridors-glow',
-        type: 'line',
-        source: 'corridors',
-        paint: {
-          'line-color': ['get', 'color'],
-          'line-width': ['interpolate', ['linear'], ['zoom'], 13, 6, 17, 22],
-          'line-opacity': 0.35,
-          'line-blur': 6
-        }
-      });
-      map.addLayer({
-        id: 'corridors-core',
-        type: 'line',
-        source: 'corridors',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': ['get', 'color'],
-          'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3, 17, 10],
-          'line-opacity': 0.95
-        }
-      });
-
-      // Active Route Layer
-      map.addSource('active-route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addLayer({
-        id: 'active-route-line',
-        type: 'line',
-        source: 'active-route',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': '#fde047',
-          'line-width': ['interpolate', ['linear'], ['zoom'], 13, 4, 17, 12],
-          'line-dasharray': [2, 1.2]
-        }
-      });
+    const bldgSideMat = new THREE.MeshStandardMaterial({
+      map: createWindowTexture(),
+      roughness: 0.6,
+      transparent: true,
+      opacity: 0.52
+    });
+    const bldgTopMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.8,
+      transparent: true,
+      opacity: 0.62
     });
 
-    // POIs with real Sapporo [lng, lat]
+    // Fetch Real OSM Data via Overpass API (with localStorage cache)
+    async function loadOSMData() {
+      const CACHE_KEY = 'sapporo_osm_v1';
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        try { return JSON.parse(cached); } catch {}
+      }
+      const bbox = '43.0535,141.3455,43.0700,141.3585';
+      const query = `[out:json][timeout:35];(way["building"](${bbox});way["railway"="tram"](${bbox});way["highway"~"^(primary|secondary|tertiary|trunk)$"](${bbox}););out body;>;out skel qt;`;
+      const resp = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        body: 'data=' + encodeURIComponent(query)
+      });
+      const raw = await resp.json();
+      const nodes = {};
+      raw.elements.forEach(e => { if (e.type === 'node') nodes[e.id] = [e.lon, e.lat]; });
+
+      const buildings = [], roads = [], trams = [];
+      raw.elements.forEach(e => {
+        if (e.type !== 'way' || !e.nodes) return;
+        const coords = e.nodes.map(id => nodes[id]).filter(Boolean);
+        if (coords.length < 2) return;
+        const tags = e.tags || {};
+        if (tags.building && coords.length >= 3) {
+          let h = parseFloat(String(tags.height || '').replace('m', ''));
+          if (isNaN(h) && tags['building:levels']) h = parseFloat(tags['building:levels']) * 3.5;
+          buildings.push({ c: coords, h: isNaN(h) ? 14 : h });
+        } else if (tags.railway === 'tram') {
+          trams.push(coords);
+        } else if (tags.highway) {
+          roads.push(coords);
+        }
+      });
+      const data = { buildings, roads, trams };
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch {}
+      return data;
+    }
+
+    function buildCityFromOSM(data) {
+      // Buildings
+      data.buildings.forEach(b => {
+        const shape = new THREE.Shape();
+        b.c.forEach(([lon, lat], i) => {
+          const [x, z] = toXZ(lon, lat);
+          if (i === 0) shape.moveTo(x, -z);
+          else shape.lineTo(x, -z);
+        });
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: b.h * SCALE, bevelEnabled: false });
+        geo.rotateX(-Math.PI / 2);
+        const mesh = new THREE.Mesh(geo, [bldgTopMat, bldgSideMat]);
+        scene.add(mesh);
+      });
+
+      // Roads
+      const roadMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.75 });
+      data.roads.forEach(r => {
+        const pts = r.map(([lon, lat]) => {
+          const [x, z] = toXZ(lon, lat);
+          return new THREE.Vector3(x, 0.08, z);
+        });
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), roadMat));
+      });
+
+      // Sapporo Streetcar (Tram)
+      const tramMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
+      data.trams.forEach(t => {
+        const pts = t.map(([lon, lat]) => {
+          const [x, z] = toXZ(lon, lat);
+          return new THREE.Vector3(x, 0.14, z);
+        });
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), tramMat));
+      });
+    }
+
+    // Underground Corridors (Real GPS)
+    const UNDER_Y = -2.0;
+    function addCorridor(coords, width, color) {
+      const pts = coords.map(([lon, lat]) => {
+        const [x, z] = toXZ(lon, lat);
+        return new THREE.Vector3(x, UNDER_Y, z);
+      });
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const geo = new THREE.TubeGeometry(curve, 24, width, 6, false);
+      const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.55 });
+      scene.add(new THREE.Mesh(geo, mat));
+    }
+
+    addCorridor([[141.3482, 43.0686], [141.3532, 43.0686]], 0.7, 0x9a6ad8); // APIA
+    addCorridor([[141.3508, 43.0686], [141.3514, 43.0604]], 0.8, 0x19b8a6); // Chi-Ka-Ho
+    addCorridor([[141.3514, 43.0604], [141.3566, 43.0609]], 0.65, 0xf09a2e); // Aurora Town
+    addCorridor([[141.3514, 43.0604], [141.3524, 43.0556]], 0.75, 0x35b56a); // Pole Town
+    addCorridor([[141.3532, 43.0686], [141.3538, 43.0606]], 0.5, 0x2a8fc8); // Toho
+
+    // Active Route Highlight
+    let routeLine = null;
+    function showRoutePath(coords) {
+      if (routeLine) scene.remove(routeLine);
+      if (!coords || coords.length < 2) return;
+      const pts = coords.map(([lon, lat]) => {
+        const [x, z] = toXZ(lon, lat);
+        return new THREE.Vector3(x, UNDER_Y + 0.9, z);
+      });
+      const curve = new THREE.CatmullRomCurve3(pts);
+      routeLine = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 32, 0.45, 8, false),
+        new THREE.MeshBasicMaterial({ color: 0xfde047 })
+      );
+      scene.add(routeLine);
+    }
+
+    // Real POIs
     const POIS = [
       { id: 'jr_sapporo', name: 'JR 札幌站 / APIA', type: 'station', area: 'sapporo', coords: [141.3508, 43.0686], exit: 'APIA 地下街直結', walk: '起點樞紐', desc: '札幌最大交通樞紐，地下街 APIA 連接 JR、南北線、東豐線與多間直結飯店。' },
       { id: 'odori_stn', name: '地下鐵 大通站', type: 'station', area: 'odori', coords: [141.3514, 43.0604], exit: '三線交會樞紐', walk: '距札幌站地下約 7 分鐘', desc: '南北線、東西線、東豐線交會站，連接 Chi-Ka-Ho、Aurora Town 與 Pole Town。' },
       { id: 'susukino_stn', name: '地下鐵 薄野站', type: 'station', area: 'susukino', coords: [141.3524, 43.0556], exit: 'Pole Town 南端', walk: '距大通站地下約 5 分鐘', desc: '札幌夜生活與美食核心，從大通走 Pole Town 地下街即可全程避雪抵達。' },
-
       { id: 'nikko', name: 'JR 塔日航札幌飯店', type: 'hotel', area: 'sapporo', coords: [141.3532, 43.0685], exit: 'JR札幌站東口 / APIA 直結', walk: '地下約 1 分鐘（40m）', desc: 'JR 札幌站東側直結，免走雪地即可透過 APIA 地下通道進出車站。', path: [[141.3508,43.0686],[141.3532,43.0685]] },
       { id: 'century', name: '世紀皇家飯店', type: 'hotel', area: 'sapporo', coords: [141.3478, 43.0683], exit: 'APIA 西側地下連通道', walk: '地下約 2 分鐘（120m）', desc: '位於札幌站西側，透過 APIA 地下街可直接連通飯店地下入口。', path: [[141.3508,43.0686],[141.3478,43.0683]] },
       { id: 'keio', name: '京王廣場飯店札幌', type: 'hotel', area: 'sapporo', coords: [141.3452, 43.0677], exit: 'JR札幌站西口步行', walk: '地下至西口後平面約 4 分鐘', desc: '札幌站西側老字號五星飯店，空間寬敞、機場巴士直達門口。', path: [[141.3508,43.0686],[141.3482,43.0686],[141.3452,43.0677]] },
@@ -356,7 +480,6 @@
       { id: 'tokyu_stay', name: '東急 Stay 札幌大通', type: 'hotel', area: 'odori', coords: [141.3494, 43.0588], exit: '大通站 10號出口', walk: '地下約 3 分鐘', desc: '房內附洗脫烘衣機與微波爐，適合多天數北海道自由行。', path: [[141.3514,43.0604],[141.3494,43.0588]] },
       { id: 'mercure', name: '札幌薄野美居飯店', type: 'hotel', area: 'susukino', coords: [141.3547, 43.0556], exit: '薄野站 3號出口', walk: '距薄野站約 2 分鐘', desc: '薄野核心地帶，生活機能極佳，樓下就是機場巴士站。', path: [[141.3514,43.0604],[141.3524,43.0556],[141.3547,43.0556]] },
       { id: 'bespoke', name: 'Bespoke Hotel 札幌', type: 'hotel', area: 'susukino', coords: [141.3548, 43.0579], exit: 'Pole Town / 狸小路2丁目', walk: '地下約 4 分鐘', desc: '文青風格設計飯店，鄰近狸小路與二條市場。', path: [[141.3514,43.0604],[141.3519,43.0579],[141.3548,43.0579]] },
-
       { id: 'akarenga', name: '北海道廳舊本廳舍（紅磚廳舍）', type: 'landmark', area: 'landmark', coords: [141.3479, 43.0640], exit: 'Chi-Ka-Ho 3號/5號出口', walk: '地下約 4 分鐘＋平面 2 分鐘', desc: '札幌代表性歷史建築，前方北3條廣場（Akapla）冬季常有燈飾。', path: [[141.3508,43.0686],[141.3511,43.0640],[141.3479,43.0640]] },
       { id: 'clocktower', name: '札幌市時計台', type: 'landmark', area: 'landmark', coords: [141.3535, 43.0626], exit: 'Chi-Ka-Ho 7號/9號出口', walk: '地下約 5 分鐘＋平面 3 分鐘', desc: '日本重要文化財，夜間點燈後非常適合拍照。', path: [[141.3508,43.0686],[141.3512,43.0626],[141.3535,43.0626]] },
       { id: 'tvtower', name: '札幌電視塔', type: 'landmark', area: 'landmark', coords: [141.3564, 43.0611], exit: 'Aurora Town 27號出口', walk: '距大通站地下約 4 分鐘', desc: '大通公園東端地標，從 Aurora Town 地下街可直達塔底，免吹風受凍。', path: [[141.3514,43.0604],[141.3564,43.0611]] },
@@ -374,26 +497,25 @@
       { type: 'drug', label: '💊 藥妝店 (Pole Town)', coords: [141.3519, 43.0578], desc: 'Pole Town 中段至狸小路出口有多間大型藥妝店，免吹雪即可採買。' }
     ];
 
-    const markers = [];
-    POIS.forEach(p => {
-      const el = document.createElement('div');
-      el.className = `pin ${p.type}`;
-      el.textContent = p.name;
-      el.addEventListener('click', () => selectPOI(p, el));
-      const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(p.coords).addTo(map);
-      markers.push({ item: p, el, marker: m });
-    });
-
-    const amenityMarkers = [];
+    const labelNodes = [];
+    const amenityNodes = [];
     const activeAmenities = new Set();
-    AMENITIES.forEach(a => {
+
+    function createLabel(item, cls) {
       const el = document.createElement('div');
-      el.className = 'pin amenity';
-      el.textContent = a.label;
-      el.style.display = 'none';
-      el.addEventListener('click', () => selectPOI(a, el));
-      const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(a.coords).addTo(map);
-      amenityMarkers.push({ item: a, el, marker: m });
+      el.className = `lab ${cls}`;
+      el.textContent = item.name || item.label;
+      el.addEventListener('click', () => selectPOI(item, el));
+      labelsEl.appendChild(el);
+      const [x, z] = toXZ(item.coords[0], item.coords[1]);
+      return { item, el, posVec: new THREE.Vector3(x, item.type === 'station' ? 1.5 : 3.0, z) };
+    }
+
+    POIS.forEach(p => labelNodes.push(createLabel(p, p.type)));
+    AMENITIES.forEach(a => {
+      const node = createLabel(a, 'amenity');
+      node.el.style.display = 'none';
+      amenityNodes.push(node);
     });
 
     const routeTitle = document.getElementById('routeTitle');
@@ -402,38 +524,27 @@
     const clearRouteBtn = document.getElementById('clearRoute');
 
     function selectPOI(item, el) {
-      document.querySelectorAll('.pin.active').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.lab.active').forEach(p => p.classList.remove('active'));
       if (el) el.classList.add('active');
-
       routeTitle.textContent = item.name || item.label;
       routeMeta.textContent = item.exit ? `出口：${item.exit} ｜ ${item.walk}` : '地下街設施資訊';
       routeDesc.textContent = item.desc;
       clearRouteBtn.style.display = item.path ? 'inline-block' : 'none';
-
-      if (map.getSource('active-route')) {
-        map.getSource('active-route').setData(
-          item.path
-            ? { type: 'Feature', geometry: { type: 'LineString', coordinates: item.path } }
-            : { type: 'FeatureCollection', features: [] }
-        );
-      }
-
-      map.flyTo({ center: item.coords, zoom: 16.4, pitch: 58, duration: 900 });
+      if (item.path) showRoutePath(item.path);
+      const [x, z] = toXZ(item.coords[0], item.coords[1]);
+      controls.target.set(x, 0, z);
       drawer.classList.remove('open');
     }
 
     clearRouteBtn.addEventListener('click', () => {
-      if (map.getSource('active-route')) {
-        map.getSource('active-route').setData({ type: 'FeatureCollection', features: [] });
-      }
+      if (routeLine) { scene.remove(routeLine); routeLine = null; }
       clearRouteBtn.style.display = 'none';
       routeTitle.textContent = '點擊飯店或景點開始導引';
-      routeMeta.textContent = '真實 3D 地圖・自由移動放大縮小';
-      routeDesc.textContent = '可隨時拖曳、縮放、右鍵傾斜旋轉。點選左下角「選飯店 / 景點」或地圖標籤，即可飛往該處並亮起地下步行路線。';
-      document.querySelectorAll('.pin.active').forEach(p => p.classList.remove('active'));
+      routeMeta.textContent = '真實 OSM 3D 建築＋自由旋轉縮放';
+      routeDesc.textContent = '可隨時拖曳旋轉、滾輪縮放、右鍵平移。點選左下角「選飯店 / 景點」或地圖標籤，即可亮起地下步行路線。';
+      document.querySelectorAll('.lab.active').forEach(p => p.classList.remove('active'));
     });
 
-    // Drawer & Search
     const drawer = document.getElementById('drawer');
     const poiList = document.getElementById('poiList');
     const searchInput = document.getElementById('searchInput');
@@ -453,15 +564,9 @@
       filtered.forEach(p => {
         const div = document.createElement('div');
         div.className = 'poi-item';
-        div.innerHTML = `
-          <div>
-            <div class="name">${p.type === 'hotel' ? '🏨 ' : '📍 '}${p.name}</div>
-            <div class="sub">${p.exit}</div>
-          </div>
-          <span class="badge">${p.walk}</span>
-        `;
+        div.innerHTML = `<div><div class="name">${p.type === 'hotel' ? '🏨 ' : '📍 '}${p.name}</div><div class="sub">${p.exit}</div></div><span class="badge">${p.walk}</span>`;
         div.addEventListener('click', () => {
-          const found = markers.find(m => m.item === p);
+          const found = labelNodes.find(n => n.item === p);
           selectPOI(p, found ? found.el : null);
         });
         poiList.appendChild(div);
@@ -478,35 +583,75 @@
       });
     });
 
-    // Topbar Controls
-    const fadeBtn = document.getElementById('fadeBtn');
-    fadeBtn.addEventListener('click', () => {
-      isFaded = !isFaded;
-      fadeBtn.classList.toggle('on', isFaded);
-      if (buildingLayerId) {
-        map.setPaintProperty(buildingLayerId, 'fill-extrusion-opacity', isFaded ? 0.45 : 0.9);
-      }
+    let isCutaway = true;
+    const cutBtn = document.getElementById('cutBtn');
+    cutBtn.addEventListener('click', () => {
+      isCutaway = !isCutaway;
+      cutBtn.classList.toggle('on', isCutaway);
+      groundMat.opacity = isCutaway ? 0.6 : 0.96;
+      bldgSideMat.opacity = isCutaway ? 0.52 : 0.92;
+      bldgTopMat.opacity = isCutaway ? 0.62 : 0.95;
     });
 
     const findPanel = document.getElementById('findPanel');
     document.getElementById('findBtn').addEventListener('click', () => findPanel.classList.toggle('open'));
     document.getElementById('closeFind').addEventListener('click', () => findPanel.classList.remove('open'));
-
     document.querySelectorAll('#amenityChips .chip').forEach(chip => {
       chip.addEventListener('click', () => {
         const t = chip.dataset.type;
         chip.classList.toggle('on');
         if (activeAmenities.has(t)) activeAmenities.delete(t);
         else activeAmenities.add(t);
-        amenityMarkers.forEach(({ item, el }) => {
-          el.style.display = activeAmenities.has(item.type) ? 'block' : 'none';
-        });
       });
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
-      map.flyTo({ center: INITIAL_CENTER, zoom: INITIAL_ZOOM, pitch: INITIAL_PITCH, bearing: INITIAL_BEARING, duration: 900 });
+      camera.position.copy(INITIAL_CAM);
+      controls.target.copy(INITIAL_TARGET);
     });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const tempV = new THREE.Vector3();
+    function updateLabels(nodes, checkAmenity) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (const node of nodes) {
+        if (checkAmenity && !activeAmenities.has(node.item.type)) {
+          node.el.style.display = 'none';
+          continue;
+        }
+        tempV.copy(node.posVec).project(camera);
+        if (tempV.z > 1) {
+          node.el.style.display = 'none';
+        } else {
+          node.el.style.display = 'block';
+          const x = (tempV.x * 0.5 + 0.5) * w;
+          const y = (-tempV.y * 0.5 + 0.5) * h;
+          node.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+        }
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      updateLabels(labelNodes, false);
+      updateLabels(amenityNodes, true);
+      renderer.render(scene, camera);
+    }
+
+    loadOSMData()
+      .then(data => buildCityFromOSM(data))
+      .catch(err => console.warn('OSM load error:', err))
+      .finally(() => {
+        loaderEl.classList.add('hide');
+        animate();
+      });
   </script>
 </body>
 </html>
