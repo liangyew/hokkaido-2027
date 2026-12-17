@@ -263,7 +263,7 @@
     .back-to-top {
       position: fixed;
       right: 16px;
-      bottom: 2px;
+      bottom: 0px;
       z-index: 999;
       background: transparent;
       color: rgba(2, 132, 199, 0.9);
@@ -383,7 +383,8 @@
       background: var(--primary);
     }
     .back-to-top {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(4px);
       color: var(--text);
       border: 1px solid #d6d3cd;
     }
