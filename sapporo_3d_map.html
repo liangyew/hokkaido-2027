@@ -263,13 +263,39 @@
     let isFaded = true;
 
     map.on('load', () => {
-      // Darken base map & tint 3D buildings for clear underground contrast
+      // Style base map into dark midnight-navy (#141c30) like sidequestjapan.com/underground
       const layers = map.getStyle().layers;
       for (const layer of layers) {
-        if (layer.type === 'fill-extrusion') {
+        if (layer.type === 'background') {
+          map.setPaintProperty(layer.id, 'background-color', '#141c30');
+        } else if (layer.type === 'fill') {
+          const id = layer.id.toLowerCase();
+          if (id.includes('water')) {
+            map.setPaintProperty(layer.id, 'fill-color', '#0c192c');
+          } else if (id.includes('park') || id.includes('green') || id.includes('wood') || id.includes('grass')) {
+            map.setPaintProperty(layer.id, 'fill-color', '#102826');
+          } else if (id.includes('building')) {
+            map.setPaintProperty(layer.id, 'fill-color', '#1e293b');
+            map.setPaintProperty(layer.id, 'fill-opacity', 0.5);
+          } else {
+            map.setPaintProperty(layer.id, 'fill-color', '#162036');
+          }
+        } else if (layer.type === 'line') {
+          const id = layer.id.toLowerCase();
+          if (id.includes('road') || id.includes('street') || id.includes('highway') || id.includes('path')) {
+            map.setPaintProperty(layer.id, 'line-color', '#334155');
+          } else if (id.includes('rail')) {
+            map.setPaintProperty(layer.id, 'line-color', '#475569');
+          }
+        } else if (layer.type === 'symbol') {
+          if (layer.layout && layer.layout['text-field']) {
+            map.setPaintProperty(layer.id, 'text-color', '#94a3b8');
+            map.setPaintProperty(layer.id, 'text-halo-color', '#0f172a');
+          }
+        } else if (layer.type === 'fill-extrusion') {
           buildingLayerId = layer.id;
-          map.setPaintProperty(layer.id, 'fill-extrusion-color', '#334155');
-          map.setPaintProperty(layer.id, 'fill-extrusion-opacity', 0.45);
+          map.setPaintProperty(layer.id, 'fill-extrusion-color', '#1e293b');
+          map.setPaintProperty(layer.id, 'fill-extrusion-opacity', 0.42);
         }
       }
 
