@@ -409,6 +409,9 @@
     #foodTable th:nth-child(4), #foodTable td:nth-child(4) {
       text-align: center;
     }
+    #print-container {
+      display: none;
+    }
     @media print {
       @page {
         size: A4 portrait;
@@ -418,155 +421,114 @@
         background: #ffffff !important;
         font-size: 8.5px !important;
         line-height: 1.3 !important;
+        margin: 0 !important;
+        padding: 0 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .container {
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
+      /* 列印時隱藏原本的網頁容器與浮動按鈕，只顯示精確排版的 #print-container */
+      .container,
+      #backToTop,
+      .back-to-top {
+        display: none !important;
       }
-      header {
+      #print-container {
+        display: block !important;
+        width: 100% !important;
+      }
+      .print-page {
+        display: block !important;
+        width: 100% !important;
+        break-after: page !important;
+        page-break-after: always !important;
+      }
+      .print-page:last-child {
+        break-after: auto !important;
+        page-break-after: auto !important;
+      }
+      .print-cols {
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 8px !important;
+        align-items: flex-start !important;
+        width: 100% !important;
+      }
+      .print-col {
+        flex: 1 1 50% !important;
+        width: 50% !important;
+        min-width: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+      }
+      #print-container header {
         padding: 4px 8px !important;
         margin-bottom: 6px !important;
       }
-      header h1 {
+      #print-container header h1 {
         font-size: 13px !important;
         margin-bottom: 2px !important;
       }
-      header p, header .subtitle {
+      #print-container header p,
+      #print-container header .subtitle {
         font-size: 8.5px !important;
         margin: 0 !important;
       }
-      .tabs {
-        display: none !important;
-      }
-      /* 隱藏所有 panel，只顯示指定的 5 個區塊 */
-      .panel {
-        display: none !important;
-      }
-      #itinerary {
-        display: block !important;
-        margin-bottom: 0 !important;
-      }
-      /* 第 1 頁：左欄 Day 1 -> Day 2，右欄 Day 3 -> Day 4，Day 4 後強制換頁 */
-      #itinerary .grid-2 {
-        display: block !important;
-      }
-      #itinerary .grid-2 > .card:nth-child(1),
-      #itinerary .grid-2 > .card:nth-child(2) {
-        width: 49% !important;
-        float: left !important;
-        clear: left !important;
-        margin-bottom: 6px !important;
-      }
-      #itinerary .grid-2 > .card:nth-child(3),
-      #itinerary .grid-2 > .card:nth-child(4) {
-        width: 49% !important;
-        float: right !important;
-        clear: right !important;
-        margin-bottom: 6px !important;
-      }
-      #itinerary .grid-2 > .card:nth-child(4) {
-        break-after: page !important;
-        page-break-after: always !important;
-      }
-      /* 第 2 頁：左欄 Day 5 -> Day 6，右欄 行李與滑雪裝備檢查表，之後強制換頁 */
-      #itinerary .grid-2 > .card:nth-child(5),
-      #itinerary .grid-2 > .card:nth-child(6) {
-        width: 49% !important;
-        float: left !important;
-        clear: left !important;
-        margin-bottom: 6px !important;
-      }
-      #packing {
-        display: block !important;
-        width: 49% !important;
-        float: right !important;
-        clear: right !important;
-        margin-bottom: 6px !important;
-        break-after: page !important;
-        page-break-after: always !important;
-      }
-      #packing .card {
-        width: 100% !important;
-        margin-bottom: 6px !important;
-      }
-      #officialLinks,
-      #payment,
-      #sources {
-        clear: both !important;
-        display: block !important;
-        margin-bottom: 6px !important;
-      }
-      /* 官方網站與住宿分頁中，只保留第一個「已確定預訂住宿」卡片 */
-      #officialLinks > .card:not(:first-child) {
-        display: none !important;
-      }
-      .grid-2,
-      #payment {
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 6px !important;
-        align-items: start !important;
-      }
-      /* 資料查證與來源為寬表格，佔滿整頁寬度避免右邊被裁切，且整張卡片不跨頁斷開 */
-      #sources {
-        display: block !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-      #sources .card,
-      #officialLinks .card {
-        width: 100% !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-      .card {
+      #print-container .card {
         break-inside: avoid !important;
         page-break-inside: avoid !important;
         padding: 6px 8px !important;
-        margin-bottom: 0 !important;
+        margin-bottom: 6px !important;
         box-shadow: none !important;
         border-radius: 6px !important;
         font-size: 8.5px !important;
         line-height: 1.3 !important;
-        overflow: visible !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
       }
-      .day-header {
+      #print-container .print-col .card {
+        margin-bottom: 0 !important;
+      }
+      #print-container .day-header {
         margin-bottom: 4px !important;
         padding-bottom: 3px !important;
       }
-      .day-title, h2, h3 {
+      #print-container .day-title,
+      #print-container h2,
+      #print-container h3 {
         font-size: 10px !important;
         margin-bottom: 3px !important;
       }
-      .day-date {
+      #print-container .day-date {
         font-size: 8px !important;
         padding: 1px 5px !important;
       }
-      p, li, div {
+      #print-container p,
+      #print-container li,
+      #print-container div {
         font-size: 8.5px !important;
         line-height: 1.3 !important;
       }
-      ul, ol {
+      #print-container ul,
+      #print-container ol {
         margin: 2px 0 !important;
         padding-left: 14px !important;
       }
-      li {
+      #print-container li {
         margin-bottom: 1.5px !important;
       }
-      table {
+      #print-container table {
         width: 100% !important;
         table-layout: auto !important;
         font-size: 8px !important;
       }
-      th, td {
+      #print-container th,
+      #print-container td {
         padding: 2px 4px !important;
         font-size: 8px !important;
         word-break: break-word !important;
       }
-      tr {
+      #print-container tr {
         break-inside: avoid !important;
         page-break-inside: avoid !important;
       }
@@ -1801,6 +1763,92 @@
     }
 
     function openPrintView() {
+      let printContainer = document.getElementById('print-container');
+      if (!printContainer) {
+        printContainer = document.createElement('div');
+        printContainer.id = 'print-container';
+        document.body.appendChild(printContainer);
+      }
+      printContainer.innerHTML = '';
+
+      const dayCards = document.querySelectorAll('#itinerary .grid-2 > .card');
+      const headerEl = document.querySelector('.container > header');
+
+      // 第 1 頁：Header + 左欄(Day 1, Day 2) + 右欄(Day 3, Day 4)
+      const page1 = document.createElement('div');
+      page1.className = 'print-page';
+      if (headerEl) page1.appendChild(headerEl.cloneNode(true));
+
+      const cols1 = document.createElement('div');
+      cols1.className = 'print-cols';
+      const p1Left = document.createElement('div');
+      p1Left.className = 'print-col';
+      const p1Right = document.createElement('div');
+      p1Right.className = 'print-col';
+
+      if (dayCards[0]) p1Left.appendChild(dayCards[0].cloneNode(true));
+      if (dayCards[1]) p1Left.appendChild(dayCards[1].cloneNode(true));
+      if (dayCards[2]) p1Right.appendChild(dayCards[2].cloneNode(true));
+      if (dayCards[3]) p1Right.appendChild(dayCards[3].cloneNode(true));
+
+      cols1.appendChild(p1Left);
+      cols1.appendChild(p1Right);
+      page1.appendChild(cols1);
+      printContainer.appendChild(page1);
+
+      // 第 2 頁：左欄(Day 5, Day 6) + 右欄(行李與滑雪裝備檢查表)
+      const page2 = document.createElement('div');
+      page2.className = 'print-page';
+      const cols2 = document.createElement('div');
+      cols2.className = 'print-cols';
+      const p2Left = document.createElement('div');
+      p2Left.className = 'print-col';
+      const p2Right = document.createElement('div');
+      p2Right.className = 'print-col';
+
+      if (dayCards[4]) p2Left.appendChild(dayCards[4].cloneNode(true));
+      if (dayCards[5]) p2Left.appendChild(dayCards[5].cloneNode(true));
+
+      document.querySelectorAll('#packing > .card').forEach(c => {
+        p2Right.appendChild(c.cloneNode(true));
+      });
+
+      cols2.appendChild(p2Left);
+      cols2.appendChild(p2Right);
+      page2.appendChild(cols2);
+      printContainer.appendChild(page2);
+
+      // 第 3 頁：已確定預訂住宿 + 刷卡與支付攻略
+      const page3 = document.createElement('div');
+      page3.className = 'print-page';
+      const hotelCard = document.querySelector('#officialLinks > .card:first-child');
+      if (hotelCard) page3.appendChild(hotelCard.cloneNode(true));
+
+      const paymentCards = document.querySelectorAll('#payment > .card');
+      if (paymentCards.length > 0) {
+        const payCols = document.createElement('div');
+        payCols.className = 'print-cols';
+        const payLeft = document.createElement('div');
+        payLeft.className = 'print-col';
+        const payRight = document.createElement('div');
+        payRight.className = 'print-col';
+        paymentCards.forEach((c, idx) => {
+          (idx % 2 === 0 ? payLeft : payRight).appendChild(c.cloneNode(true));
+        });
+        payCols.appendChild(payLeft);
+        payCols.appendChild(payRight);
+        page3.appendChild(payCols);
+      }
+      printContainer.appendChild(page3);
+
+      // 第 4 頁：資料查證與來源（全寬不斷頁）
+      const page4 = document.createElement('div');
+      page4.className = 'print-page';
+      document.querySelectorAll('#sources > .card').forEach(c => {
+        page4.appendChild(c.cloneNode(true));
+      });
+      printContainer.appendChild(page4);
+
       window.print();
     }
 
