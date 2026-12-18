@@ -409,6 +409,59 @@
     #foodTable th:nth-child(4), #foodTable td:nth-child(4) {
       text-align: center;
     }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .tabs {
+        display: none !important;
+      }
+      /* 隱藏所有 panel，只顯示指定的 5 個區塊 */
+      .panel {
+        display: none !important;
+      }
+      #itinerary,
+      #packing,
+      #officialLinks,
+      #payment,
+      #sources {
+        display: block !important;
+        margin-bottom: 16px !important;
+      }
+      /* 官方網站與住宿分頁中，只保留第一個「已確定預訂住宿」卡片 */
+      #officialLinks > .card:not(:first-child) {
+        display: none !important;
+      }
+      /* 確保手機網頁的排版與卡片在 A4 上完整呈現且不被切斷 */
+      .grid-2 {
+        display: block !important;
+      }
+      .card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        margin-bottom: 12px !important;
+        box-shadow: none !important;
+      }
+      table {
+        width: 100% !important;
+        font-size: 12px !important;
+      }
+      tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -459,6 +512,7 @@
       <button class="tab-btn" onclick="switchTab('sources', this)">🔍 資料查證與來源</button>
       <button class="tab-btn" onclick="switchTab('miscArticles', this)">📰 雜項文章</button>
       <button class="tab-btn" onclick="window.location.href='split_bill.html'">🧾 旅伴分帳計算</button>
+      <button class="tab-btn" onclick="openPrintView()">🖨️ 列印版</button>
     </div>
 
     <!-- Tab 1: Itinerary -->
@@ -1635,6 +1689,10 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
+    }
+
+    function openPrintView() {
+      window.print();
     }
 
     function calcBudget() {
