@@ -105,7 +105,6 @@
         <option value="maptiler">✨ MapTiler</option>
         <option value="here" selected>🌍 HERE</option>
       </select>
-      <button class="btn" id="locateBtn" onclick="toggleMyLocation()">📍 定位</button>
       <button class="btn" id="fullscreenBtn" onclick="toggleFullscreenMap()">⛶ 滿版</button>
       <a class="back" href="index.html" style="margin-left:auto;">← 返回儀表板</a>
     </div>
@@ -368,7 +367,18 @@
       </div>
     </aside>
 
-    <div id="map"></div>
+    <div id="map">
+      <button id="locateBtn" onclick="toggleMyLocation()" title="我的定位" style="position:absolute; bottom:28px; right:10px; z-index:1000; width:40px; height:40px; border-radius:50%; background:#ffffff; color:#334155; border:1px solid rgba(15,23,42,0.2); box-shadow:0 2px 8px rgba(0,0,0,0.22); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="7"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+          <line x1="12" y1="2" x2="12" y2="5"/>
+          <line x1="12" y1="19" x2="12" y2="22"/>
+          <line x1="2" y1="12" x2="5" y2="12"/>
+          <line x1="19" y1="12" x2="22" y2="12"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <script>
@@ -632,7 +642,7 @@
       daysToShow.forEach(d => {
         const pts = tripSpots.filter(s => s.day === d);
         if (!pts.length) return;
-        L.polyline(pts.map(p => [p.lat, p.lng]), { color: dayColors[d], weight: 4, opacity: 0.85 }).addTo(tripLayerGroup);
+        // 已依需求取消每日景點之間的連線，保持地圖畫面清爽
         pts.forEach(p => {
           tripBounds.push([p.lat, p.lng]);
           const gUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
@@ -743,7 +753,7 @@
         if (myAccuracyCircle) { map.removeLayer(myAccuracyCircle); myAccuracyCircle = null; }
         stopCompass();
         btn.classList.remove('active');
-        btn.textContent = '📍 我的定位';
+        btn.style.color = '#334155';
         return;
       }
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -755,13 +765,13 @@
         startCompass();
       }
       btn.classList.add('active');
-      btn.textContent = '📍 定位中...';
+      btn.style.color = '#2563eb';
       shouldCenterOnLocation = true;
       watchId = navigator.geolocation.watchPosition(
         pos => {
           const { latitude, longitude, accuracy } = pos.coords;
           const latlng = [latitude, longitude];
-          btn.textContent = '📍 關閉定位';
+          btn.style.color = '#2563eb';
           if (!myMarker) {
             myMarker = L.circleMarker(latlng, {
               radius: 8, fillColor: '#38bdf8', color: '#ffffff', weight: 3, opacity: 1, fillOpacity: 1
@@ -781,7 +791,7 @@
         },
         err => {
           btn.classList.remove('active');
-          btn.textContent = '📍 我的定位';
+          btn.style.color = '#334155';
           watchId = null;
           alert('無法取得定位：請確認已開啟手機 GPS 權限，且網頁是透過 HTTPS（如 GitHub Pages）開啟。');
         },
