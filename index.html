@@ -1841,12 +1841,20 @@
       }
       printContainer.appendChild(page3);
 
-      // 第 4 頁：資料查證與來源（全寬不斷頁）
+      // 第 4 頁：資料查證與來源（全寬不斷頁）+ 利（桃園）航班資訊
       const page4 = document.createElement('div');
       page4.className = 'print-page';
       document.querySelectorAll('#sources > .card').forEach(c => {
         page4.appendChild(c.cloneNode(true));
       });
+      const liFlightCard = document.createElement('div');
+      liFlightCard.className = 'card';
+      liFlightCard.innerHTML = `
+        <h3 style="margin-bottom:4px;">✈️ 利（桃園）航班資訊</h3>
+        <p style="margin:2px 0;">🛫 去程 3/25 (四) FD 242 泰亞航：07:15 桃園 T1 (TPE) → 12:00 札幌 (CTS)</p>
+        <p style="margin:2px 0;">🛬 回程 3/30 (二) BR 115 長榮航空：16:15 札幌 (CTS) → 19:15 桃園 T2 (TPE)</p>
+      `;
+      page4.appendChild(liFlightCard);
       printContainer.appendChild(page4);
 
       window.print();
