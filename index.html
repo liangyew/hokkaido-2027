@@ -445,7 +445,12 @@
       .panel {
         display: none !important;
       }
-      #itinerary,
+      #itinerary {
+        display: block !important;
+        margin-bottom: 0 !important;
+        break-after: page !important;
+        page-break-after: always !important;
+      }
       #packing,
       #officialLinks,
       #payment,
@@ -460,12 +465,23 @@
       /* 2x3 直立緊湊排版：2 欄網格，每頁可容納約 6 張卡片 */
       .grid-2,
       #packing,
-      #payment,
-      #sources {
+      #payment {
         display: grid !important;
         grid-template-columns: repeat(2, 1fr) !important;
         gap: 6px !important;
         align-items: start !important;
+      }
+      /* 資料查證與來源為寬表格，佔滿整頁寬度避免右邊被裁切，且整張卡片不跨頁斷開 */
+      #sources {
+        display: block !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      #sources .card,
+      #officialLinks .card {
+        width: 100% !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
       }
       .card {
         break-inside: avoid !important;
@@ -476,6 +492,7 @@
         border-radius: 6px !important;
         font-size: 8.5px !important;
         line-height: 1.3 !important;
+        overflow: visible !important;
       }
       .day-header {
         margin-bottom: 4px !important;
@@ -502,11 +519,13 @@
       }
       table {
         width: 100% !important;
+        table-layout: auto !important;
         font-size: 8px !important;
       }
       th, td {
         padding: 2px 4px !important;
         font-size: 8px !important;
+        word-break: break-word !important;
       }
       tr {
         break-inside: avoid !important;
