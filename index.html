@@ -780,7 +780,7 @@
           </div>
           <div class="control-group">
             <label>日幣匯率（JPY → TWD）</label>
-            <input type="number" id="fxRate" value="0.215" step="0.005" onchange="calcBudget()" />
+            <input type="number" id="fxRate" value="0.2048" step="0.001" onchange="calcBudget()" />
           </div>
         </div>
 
@@ -796,9 +796,9 @@
           <tbody id="budgetRows">
             <tr>
               <td>✈️ 來回機票（台灣虎航）</td>
-              <td><input type="number" class="jpy-input" value="65000" onchange="calcBudget()" /></td>
+              <td><input type="number" class="jpy-input" value="97505" onchange="calcBudget()" /></td>
               <td class="twd-cell" style="font-weight:700; color:var(--primary);"></td>
-              <td>約 NT$14,000（含行李）</td>
+              <td>已訂票 NT$19,969（含行李）</td>
             </tr>
             <tr>
               <td>🏨 札幌住宿（5 晚・已預訂）</td>
@@ -1385,7 +1385,7 @@
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; font-size:13px; color:var(--muted);">
-          <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.215" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="if(typeof sbData==='object'){sbData.rate=parseFloat(this.value||0.215);sbSave();}sbRender();" /> TWD）</label>
+          <label>匯率設定（1 JPY = <input type="number" id="sbRate" value="0.2048" step="0.001" min="0.01" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;" onchange="if(typeof sbData==='object'){sbData.rate=parseFloat(this.value||0.2048);sbSave();}sbRender();" /> TWD）</label>
           <button type="button" id="sbFetchRateBtn" onclick="sbFetchLiveRate()" style="padding:4px 10px; font-size:12px; font-weight:600; border:1px solid #3b82f6; background:#eff6ff; color:#1d4ed8; border-radius:6px; cursor:pointer;">🔄 抓取即時匯率</button>
           <button type="button" onclick="document.getElementById('sbRateInfoModal').style.display='flex'" title="匯率來源與日本購物說明" style="padding:3px 7px; font-size:12px; font-weight:700; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; border-radius:999px; cursor:pointer;">ⓘ</button>
           <span id="sbRateStatus" style="font-size:12px; color:#64748b;"></span>
