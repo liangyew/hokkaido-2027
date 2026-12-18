@@ -148,19 +148,24 @@
         }
       });
 
-      // 3. 重要地標與飯店標記
+      // 3. 重要地標、真實看板與飯店標記
       const spots = [
-        { name: '🚆 JR 札幌站', coords: [141.3508, 43.0686], color: '#38bdf8' },
-        { name: '📺 札幌電視塔', coords: [141.3564, 43.0611], color: '#38bdf8' },
-        { name: '🏨 威斯特酒店 (大通)', coords: [141.3478, 43.0598], color: '#ef4444' },
-        { name: '🏨 S-Peria Hotel', coords: [141.3468, 43.0588], color: '#ef4444' },
-        { name: '🍜 狸小路商店街', coords: [141.3528, 43.0573], color: '#38bdf8' }
+        { name: '🍺 NIKKA 威士忌看板', coords: [141.3533, 43.0556], bg: '#b91c1c' },
+        { name: '🏢 COCONO SUSUKINO', coords: [141.3526, 43.0552], bg: '#1d4ed8' },
+        { name: '🐧 唐吉訶德 薄野店', coords: [141.3523, 43.0562], bg: '#0f766e' },
+        { name: '🚆 JR 札幌站・大丸', coords: [141.3508, 43.0686], bg: '#0284c7' },
+        { name: '📺 札幌電視塔', coords: [141.3564, 43.0611], bg: '#b45309' },
+        { name: '🏨 威斯特酒店 (大通)', coords: [141.3478, 43.0598], bg: '#dc2626' },
+        { name: '🏨 S-Peria Hotel', coords: [141.3468, 43.0588], bg: '#dc2626' },
+        { name: '🍜 狸小路商店街', coords: [141.3528, 43.0573], bg: '#7c3aed' }
       ];
 
       spots.forEach(s => {
-        new maplibregl.Marker({ color: s.color })
+        const el = document.createElement('div');
+        el.textContent = s.name;
+        el.style.cssText = `background:${s.bg};color:#fff;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,0.45);box-shadow:0 3px 10px rgba(0,0,0,0.4);white-space:nowrap;cursor:pointer;`;
+        new maplibregl.Marker({ element: el, anchor: 'bottom' })
           .setLngLat(s.coords)
-          .setPopup(new maplibregl.Popup({ offset: 20 }).setHTML(`<strong>${s.name}</strong>`))
           .addTo(map);
       });
     });
