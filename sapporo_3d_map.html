@@ -2,666 +2,176 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>札幌地下街 3D 地圖｜北海道 2027</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>札幌真實 3D 建築與地下街地圖｜2027 北海道滑雪自由行</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <style>
-    :root {
-      --bg: #141c30;
-      --panel: rgba(15, 23, 42, 0.88);
-      --panel-solid: #0f172a;
-      --border: rgba(148, 163, 184, 0.24);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #fbbf24;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-      user-select: none;
-    }
-    #scene { position: fixed; inset: 0; width: 100%; height: 100%; }
-    #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
-
-    /* Loading Overlay */
-    #loader {
-      position: fixed; inset: 0; z-index: 50;
-      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(8px);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-      transition: opacity 0.4s;
-    }
-    #loader.hide { opacity: 0; pointer-events: none; }
-    .spinner {
-      width: 38px; height: 38px; border-radius: 50%;
-      border: 3px solid rgba(56, 189, 248, 0.2); border-top-color: #38bdf8;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* 3D-to-2D Projected Labels */
-    .lab {
-      position: absolute; top: 0; left: 0;
-      transform: translate(-50%, -100%);
-      pointer-events: auto; cursor: pointer;
-      padding: 4px 9px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; white-space: nowrap;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1.5px solid rgba(255, 255, 255, 0.26);
-      color: #f8fafc;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    }
-    .lab:hover { border-color: var(--accent); background: rgba(30, 41, 59, 0.98); z-index: 30; }
-    .lab::after {
-      content: ""; position: absolute; left: 50%; bottom: -6px;
-      transform: translateX(-50%);
-      width: 2px; height: 6px; background: rgba(255, 255, 255, 0.45);
-    }
-    .lab.station { background: rgba(30, 58, 138, 0.95); border-color: #60a5fa; font-size: 12px; }
-    .lab.hotel { background: rgba(17, 94, 89, 0.94); border-color: #2dd4bf; color: #ccfbf1; }
-    .lab.landmark { background: rgba(120, 53, 15, 0.94); border-color: #fbbf24; color: #fef3c7; }
-    .lab.amenity { background: rgba(88, 28, 135, 0.94); border-color: #c084fc; color: #f3e8ff; font-size: 11px; }
-    .lab.active { border-color: #fde047; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45); z-index: 40; }
-
-    /* Top Bar */
-    .topbar {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    body, html { width: 100%; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; background: #0f172a; }
+    #map { width: 100%; height: 100%; }
+    .top-bar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       pointer-events: none;
     }
-    .topbar > * { pointer-events: auto; }
-    .brand-card {
-      background: var(--panel); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 9px 14px; display: flex; align-items: center; gap: 12px;
+    .top-bar > * { pointer-events: auto; }
+    .pill-btn {
+      background: rgba(15, 23, 42, 0.85); color: #f8fafc; border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      cursor: pointer; backdrop-filter: blur(8px); text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: all 0.2s;
     }
-    .back-btn {
-      text-decoration: none; color: var(--text); font-size: 12.5px; font-weight: 700;
-      padding: 6px 10px; border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
+    .pill-btn:hover { background: #1e293b; border-color: #38bdf8; }
+    .bottom-dock {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
+      display: flex; gap: 8px; flex-wrap: nowrap; max-width: 94vw; overflow-x: auto;
+      background: rgba(15, 23, 42, 0.88); padding: 8px 12px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
-    .back-btn:hover { background: rgba(255, 255, 255, 0.16); }
-    .title-wrap h1 { font-size: 15px; font-weight: 800; }
-    .title-wrap p { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-    .ctrl-btn {
-      background: var(--panel); backdrop-filter: blur(12px);
-      color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700;
-      cursor: pointer; transition: all 0.15s;
-    }
-    .ctrl-btn:hover { border-color: var(--accent); }
-    .ctrl-btn.on { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #e0f2fe; }
-
-    /* Floating Panels */
-    .pop-panel {
-      position: fixed; top: 64px; right: 12px; z-index: 25;
-      background: var(--panel); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; width: 265px; display: none;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-    }
-    .pop-panel.open { display: block; }
-    .pop-panel h3 { font-size: 13px; font-weight: 800; margin-bottom: 10px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
-    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
-      color: #cbd5e1; cursor: pointer;
-    }
-    .chip.on { background: rgba(192, 132, 252, 0.25); border-color: #c084fc; color: #f3e8ff; }
-
-    /* Legend */
-    .legend {
-      position: fixed; left: 12px; bottom: 72px; z-index: 20;
-      background: var(--panel); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 14px; font-size: 12px; max-width: 250px;
-    }
-    .legend-title { font-weight: 800; margin-bottom: 6px; font-size: 12px; color: #e2e8f0; }
-    .legend-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; color: #cbd5e1; font-size: 11px; }
-    .swatch { width: 14px; height: 6px; border-radius: 3px; flex-shrink: 0; }
-
-    /* Bottom Dock & Drawer */
-    .bottom-dock { position: fixed; left: 12px; bottom: 14px; z-index: 22; display: flex; gap: 8px; }
     .dock-btn {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #fff; border: none; border-radius: 12px;
-      padding: 10px 16px; font-size: 13px; font-weight: 800;
-      cursor: pointer; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+      background: rgba(255,255,255,0.1); color: #e2e8f0; border: none;
+      padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s;
     }
-    .dock-btn:hover { filter: brightness(1.1); }
-
-    .drawer {
-      position: fixed; left: 12px; bottom: 68px; z-index: 30;
-      width: min(360px, calc(100vw - 24px)); max-height: 58vh;
-      background: var(--panel-solid); border: 1px solid var(--border);
-      border-radius: 16px; display: none; flex-direction: column;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.65); overflow: hidden;
+    .dock-btn.active, .dock-btn:hover { background: #2563eb; color: #fff; }
+    .legend {
+      position: fixed; top: 60px; left: 12px; z-index: 9;
+      background: rgba(15, 23, 42, 0.82); color: #cbd5e1; padding: 10px 12px;
+      border-radius: 12px; font-size: 12px; line-height: 1.6;
+      border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(8px);
     }
-    .drawer.open { display: flex; }
-    .drawer-head { padding: 12px 14px; border-bottom: 1px solid var(--border); }
-    .drawer-head input {
-      width: 100%; padding: 8px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.06);
-      color: var(--text); font-size: 13px; outline: none;
-    }
-    .area-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px; border-bottom: 1px solid var(--border); }
-    .area-tab {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: rgba(255,255,255,0.06); color: var(--muted); border: none; cursor: pointer; white-space: nowrap;
-    }
-    .area-tab.on { background: var(--accent); color: #0f172a; }
-    .poi-list { overflow-y: auto; padding: 8px; flex: 1; }
-    .poi-item {
-      padding: 9px 10px; border-radius: 10px; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .poi-item:hover { background: rgba(255,255,255,0.07); }
-    .poi-item .name { font-size: 13px; font-weight: 700; color: #f8fafc; }
-    .poi-item .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .poi-item .badge {
-      font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
-      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; white-space: nowrap;
-    }
-
-    /* Route Card */
-    .route-card {
-      position: fixed; right: 12px; bottom: 14px; z-index: 22;
-      background: var(--panel); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 13px 16px; width: min(340px, calc(100vw - 24px));
-      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
-    }
-    .route-card h2 { font-size: 14px; font-weight: 800; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
-    .route-meta { font-size: 12px; color: #7dd3fc; font-weight: 700; margin: 4px 0 6px; }
-    .route-desc { font-size: 12px; line-height: 1.5; color: #cbd5e1; }
-    .route-clear { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; }
-    .route-clear:hover { color: #fff; }
-
-    @media (max-width: 680px) {
-      .legend { display: none; }
-      .title-wrap p { display: none; }
-      .route-card { bottom: 68px; }
-    }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
   </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
 </head>
 <body>
-  <div id="loader">
-    <div class="spinner"></div>
-    <div style="font-size:13px;font-weight:700;color:#e2e8f0;">正在載入札幌真實 OpenStreetMap 3D 建築與街道...</div>
-  </div>
-
-  <div id="scene"></div>
-  <div id="labels"></div>
-
-  <div class="topbar">
-    <div class="brand-card">
-      <a class="back-btn" href="index.html">← 返回行程</a>
-      <div class="title-wrap">
-        <h1>🧊 札幌地下街 3D 地圖</h1>
-        <p>真實 OpenStreetMap 3D 建築・市電軌道・地下街連通道</p>
-      </div>
-    </div>
-    <div class="controls">
-      <button class="ctrl-btn on" id="cutBtn">🪟 剖面圖</button>
-      <button class="ctrl-btn" id="findBtn">🔍 尋找設施</button>
-      <button class="ctrl-btn" id="resetBtn">⌂ 回到札幌</button>
-    </div>
-  </div>
-
-  <div class="pop-panel" id="findPanel">
-    <h3>尋找地下設施 <button class="route-clear" id="closeFind">✕</button></h3>
-    <div class="chip-grid" id="amenityChips">
-      <button class="chip" data-type="elevator">🛗 電梯出口</button>
-      <button class="chip" data-type="locker">🧳 大型置物櫃</button>
-      <button class="chip" data-type="toilet">🚻 地下廁所</button>
-      <button class="chip" data-type="atm">🏧 ATM</button>
-      <button class="chip" data-type="drug">💊 藥妝店</button>
-    </div>
+  <div class="top-bar">
+    <a class="pill-btn" href="index.html">← 返回行程首頁</a>
+    <button class="pill-btn" onclick="resetCamera()">🧭 重置 3D 視角</button>
   </div>
 
   <div class="legend">
-    <div class="legend-title">地下連通道圖例</div>
-    <div class="legend-item"><span class="swatch" style="background:#9a6ad8"></span>APIA（JR札幌站地下街）</div>
-    <div class="legend-item"><span class="swatch" style="background:#19b8a6"></span>Chi-Ka-Ho（札幌站 ↔ 大通）</div>
-    <div class="legend-item"><span class="swatch" style="background:#f09a2e"></span>Aurora Town（大通 ↔ 電視塔）</div>
-    <div class="legend-item"><span class="swatch" style="background:#35b56a"></span>Pole Town（大通 ↔ 薄野）</div>
-    <div class="legend-item"><span class="swatch" style="background:#2a8fc8"></span>東豐線連通道</div>
+    <div><span class="dot" style="background:#f59e0b;"></span><strong>地下步行街</strong>（Chi-Ka-Ho / 極光城 / 商店街）</div>
+    <div><span class="dot" style="background:#ef4444;"></span><strong>住宿飯店</strong>（威斯特 / S-Peria）</div>
+    <div><span class="dot" style="background:#38bdf8;"></span><strong>重要地標</strong>（札幌站 / 大通 / 電視塔 / 狸小路）</div>
   </div>
 
   <div class="bottom-dock">
-    <button class="dock-btn" id="drawerBtn">🏨 選飯店 / 景點（16）</button>
+    <button class="dock-btn active" onclick="flyToSpot(141.3525, 43.0630, 15.8, 60, -15, this)">🏙️ 全區總覽</button>
+    <button class="dock-btn" onclick="flyToSpot(141.3508, 43.0686, 16.8, 62, 0, this)">🚆 JR 札幌站</button>
+    <button class="dock-btn" onclick="flyToSpot(141.3536, 43.0606, 16.8, 60, 10, this)">🌳 大通公園</button>
+    <button class="dock-btn" onclick="flyToSpot(141.3533, 43.0565, 16.8, 60, -10, this)">🍜 狸小路・薄野</button>
   </div>
 
-  <div class="drawer" id="drawer">
-    <div class="drawer-head">
-      <input type="text" id="searchInput" placeholder="搜尋飯店、景點或出口..." />
-    </div>
-    <div class="area-tabs" id="areaTabs">
-      <button class="area-tab on" data-area="all">全部</button>
-      <button class="area-tab" data-area="sapporo">札幌站</button>
-      <button class="area-tab" data-area="odori">大通</button>
-      <button class="area-tab" data-area="susukino">薄野</button>
-      <button class="area-tab" data-area="landmark">必去景點</button>
-    </div>
-    <div class="poi-list" id="poiList"></div>
-  </div>
+  <div id="map"></div>
 
-  <div class="route-card" id="routeCard">
-    <h2><span id="routeTitle">點擊飯店或景點開始導引</span><button class="route-clear" id="clearRoute" style="display:none">清除路線</button></h2>
-    <div class="route-meta" id="routeMeta">真實 OSM 3D 建築＋自由旋轉縮放</div>
-    <div class="route-desc" id="routeDesc">可隨時拖曳旋轉、滾輪縮放、右鍵平移。點選左下角「選飯店 / 景點」或地圖標籤，即可亮起地下步行路線。</div>
-  </div>
+  <script>
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: [141.3525, 43.0630],
+      zoom: 15.8,
+      pitch: 60,
+      bearing: -15,
+      antialias: true
+    });
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
 
-    const ORIGIN_LON = 141.3514;
-    const ORIGIN_LAT = 43.0604;
-    const METERS_PER_LON = 111320 * Math.cos(ORIGIN_LAT * Math.PI / 180);
-    const METERS_PER_LAT = 110540;
-    const SCALE = 0.08; // 1 meter = 0.08 Three.js units
+    map.on('load', () => {
+      // 1. 強化真實 3D 建築群立體層
+      const layers = map.getStyle().layers;
+      const labelLayerId = layers.find(l => l.type === 'symbol' && l.layout && l.layout['text-field'])?.id;
 
-    function toXZ(lon, lat) {
-      return [
-        (lon - ORIGIN_LON) * METERS_PER_LON * SCALE,
-        -(lat - ORIGIN_LAT) * METERS_PER_LAT * SCALE
+      if (!map.getLayer('3d-buildings')) {
+        map.addLayer({
+          'id': '3d-buildings',
+          'source': 'openmaptiles',
+          'source-layer': 'building',
+          'type': 'fill-extrusion',
+          'minzoom': 14,
+          'paint': {
+            'fill-extrusion-color': '#cbd5e1',
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 18],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+            'fill-extrusion-opacity': 0.85
+          }
+        }, labelLayerId);
+      }
+
+      // 2. 地下步行街路線疊加 (Chi-Ka-Ho + Aurora Town + Pole Town)
+      map.addSource('underground-paths', {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { name: '札幌站前通地下步行空間 (Chi-Ka-Ho)' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [[141.3512, 43.0682], [141.3518, 43.0645], [141.3525, 43.0605]]
+              }
+            },
+            {
+              type: 'Feature',
+              properties: { name: '極光城地下街 (Aurora Town)' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [[141.3525, 43.0605], [141.3568, 43.0610]]
+              }
+            },
+            {
+              type: 'Feature',
+              properties: { name: 'Pole Town 地下街（往薄野）' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [[141.3525, 43.0605], [141.3532, 43.0555]]
+              }
+            }
+          ]
+        }
+      });
+
+      map.addLayer({
+        id: 'underground-line',
+        type: 'line',
+        source: 'underground-paths',
+        paint: {
+          'line-color': '#f59e0b',
+          'line-width': 7,
+          'line-opacity': 0.92
+        }
+      });
+
+      // 3. 重要地標與飯店標記
+      const spots = [
+        { name: '🚆 JR 札幌站', coords: [141.3508, 43.0686], color: '#38bdf8' },
+        { name: '📺 札幌電視塔', coords: [141.3564, 43.0611], color: '#38bdf8' },
+        { name: '🏨 威斯特酒店 (大通)', coords: [141.3478, 43.0598], color: '#ef4444' },
+        { name: '🏨 S-Peria Hotel', coords: [141.3468, 43.0588], color: '#ef4444' },
+        { name: '🍜 狸小路商店街', coords: [141.3528, 43.0573], color: '#38bdf8' }
       ];
-    }
 
-    const container = document.getElementById('scene');
-    const labelsEl = document.getElementById('labels');
-    const loaderEl = document.getElementById('loader');
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x141c30);
-    scene.fog = new THREE.FogExp2(0x141c30, 0.0022);
-
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 1200);
-    const INITIAL_CAM = new THREE.Vector3(45, 55, 75);
-    const INITIAL_TARGET = new THREE.Vector3(0, 0, -10);
-    camera.position.copy(INITIAL_CAM);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
-    controls.screenSpacePanning = false;
-    controls.maxPolarAngle = Math.PI / 2 - 0.03;
-    controls.minDistance = 12;
-    controls.maxDistance = 320;
-    controls.touches = {
-      ONE: THREE.TOUCH.PAN,
-      TWO: THREE.TOUCH.DOLLY_ROTATE
-    };
-    controls.mouseButtons = {
-      LEFT: THREE.MOUSE.PAN,
-      MIDDLE: THREE.MOUSE.DOLLY,
-      RIGHT: THREE.MOUSE.ROTATE
-    };
-    controls.target.copy(INITIAL_TARGET);
-
-    scene.add(new THREE.AmbientLight(0xcbd5e1, 0.85));
-    const dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.3);
-    dirLight.position.set(80, 140, 60);
-    scene.add(dirLight);
-
-    // Semi-transparent ground plane
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: 0x0f172a, roughness: 0.95, transparent: true, opacity: 0.6
-    });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    scene.add(ground);
-
-    // Procedural Lit Night-Window Texture
-    function createWindowTexture() {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(0, 0, 128, 256);
-      for (let y = 8; y < 248; y += 16) {
-        for (let x = 8; x < 120; x += 16) {
-          const r = Math.random();
-          ctx.fillStyle = r > 0.62 ? '#fde68a' : (r > 0.35 ? '#334155' : '#0f172a');
-          ctx.fillRect(x, y, 9, 10);
-        }
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(0.25, 0.25);
-      return tex;
-    }
-
-    const bldgSideMat = new THREE.MeshStandardMaterial({
-      map: createWindowTexture(),
-      roughness: 0.6,
-      transparent: true,
-      opacity: 0.52
-    });
-    const bldgTopMat = new THREE.MeshStandardMaterial({
-      color: 0x334155,
-      roughness: 0.8,
-      transparent: true,
-      opacity: 0.62
-    });
-
-    // Fetch Real OSM Data via Overpass API (with localStorage cache)
-    async function loadOSMData() {
-      const CACHE_KEY = 'sapporo_osm_v1';
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) {
-        try { return JSON.parse(cached); } catch {}
-      }
-      const bbox = '43.0535,141.3455,43.0700,141.3585';
-      const query = `[out:json][timeout:35];(way["building"](${bbox});way["railway"="tram"](${bbox});way["highway"~"^(primary|secondary|tertiary|trunk)$"](${bbox}););out body;>;out skel qt;`;
-      const resp = await fetch('https://overpass-api.de/api/interpreter', {
-        method: 'POST',
-        body: 'data=' + encodeURIComponent(query)
-      });
-      const raw = await resp.json();
-      const nodes = {};
-      raw.elements.forEach(e => { if (e.type === 'node') nodes[e.id] = [e.lon, e.lat]; });
-
-      const buildings = [], roads = [], trams = [];
-      raw.elements.forEach(e => {
-        if (e.type !== 'way' || !e.nodes) return;
-        const coords = e.nodes.map(id => nodes[id]).filter(Boolean);
-        if (coords.length < 2) return;
-        const tags = e.tags || {};
-        if (tags.building && coords.length >= 3) {
-          let h = parseFloat(String(tags.height || '').replace('m', ''));
-          if (isNaN(h) && tags['building:levels']) h = parseFloat(tags['building:levels']) * 3.5;
-          buildings.push({ c: coords, h: isNaN(h) ? 14 : h });
-        } else if (tags.railway === 'tram') {
-          trams.push(coords);
-        } else if (tags.highway) {
-          roads.push(coords);
-        }
-      });
-      const data = { buildings, roads, trams };
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch {}
-      return data;
-    }
-
-    function buildCityFromOSM(data) {
-      // Buildings
-      data.buildings.forEach(b => {
-        const shape = new THREE.Shape();
-        b.c.forEach(([lon, lat], i) => {
-          const [x, z] = toXZ(lon, lat);
-          if (i === 0) shape.moveTo(x, -z);
-          else shape.lineTo(x, -z);
-        });
-        const geo = new THREE.ExtrudeGeometry(shape, { depth: b.h * SCALE, bevelEnabled: false });
-        geo.rotateX(-Math.PI / 2);
-        const mesh = new THREE.Mesh(geo, [bldgTopMat, bldgSideMat]);
-        scene.add(mesh);
-      });
-
-      // Roads
-      const roadMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.75 });
-      data.roads.forEach(r => {
-        const pts = r.map(([lon, lat]) => {
-          const [x, z] = toXZ(lon, lat);
-          return new THREE.Vector3(x, 0.08, z);
-        });
-        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), roadMat));
-      });
-
-      // Sapporo Streetcar (Tram)
-      const tramMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
-      data.trams.forEach(t => {
-        const pts = t.map(([lon, lat]) => {
-          const [x, z] = toXZ(lon, lat);
-          return new THREE.Vector3(x, 0.14, z);
-        });
-        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), tramMat));
-      });
-    }
-
-    // Underground Corridors (Real GPS)
-    const UNDER_Y = -2.0;
-    function addCorridor(coords, width, color) {
-      const pts = coords.map(([lon, lat]) => {
-        const [x, z] = toXZ(lon, lat);
-        return new THREE.Vector3(x, UNDER_Y, z);
-      });
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const geo = new THREE.TubeGeometry(curve, 24, width, 6, false);
-      const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.55 });
-      scene.add(new THREE.Mesh(geo, mat));
-    }
-
-    addCorridor([[141.3482, 43.0686], [141.3532, 43.0686]], 0.7, 0x9a6ad8); // APIA
-    addCorridor([[141.3508, 43.0686], [141.3514, 43.0604]], 0.8, 0x19b8a6); // Chi-Ka-Ho
-    addCorridor([[141.3514, 43.0604], [141.3566, 43.0609]], 0.65, 0xf09a2e); // Aurora Town
-    addCorridor([[141.3514, 43.0604], [141.3524, 43.0556]], 0.75, 0x35b56a); // Pole Town
-    addCorridor([[141.3532, 43.0686], [141.3538, 43.0606]], 0.5, 0x2a8fc8); // Toho
-
-    // Active Route Highlight
-    let routeLine = null;
-    function showRoutePath(coords) {
-      if (routeLine) scene.remove(routeLine);
-      if (!coords || coords.length < 2) return;
-      const pts = coords.map(([lon, lat]) => {
-        const [x, z] = toXZ(lon, lat);
-        return new THREE.Vector3(x, UNDER_Y + 0.9, z);
-      });
-      const curve = new THREE.CatmullRomCurve3(pts);
-      routeLine = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 32, 0.45, 8, false),
-        new THREE.MeshBasicMaterial({ color: 0xfde047 })
-      );
-      scene.add(routeLine);
-    }
-
-    // Real POIs
-    const POIS = [
-      { id: 'jr_sapporo', name: 'JR 札幌站 / APIA', type: 'station', area: 'sapporo', coords: [141.3508, 43.0686], exit: 'APIA 地下街直結', walk: '起點樞紐', desc: '札幌最大交通樞紐，地下街 APIA 連接 JR、南北線、東豐線與多間直結飯店。' },
-      { id: 'odori_stn', name: '地下鐵 大通站', type: 'station', area: 'odori', coords: [141.3514, 43.0604], exit: '三線交會樞紐', walk: '距札幌站地下約 7 分鐘', desc: '南北線、東西線、東豐線交會站，連接 Chi-Ka-Ho、Aurora Town 與 Pole Town。' },
-      { id: 'susukino_stn', name: '地下鐵 薄野站', type: 'station', area: 'susukino', coords: [141.3524, 43.0556], exit: 'Pole Town 南端', walk: '距大通站地下約 5 分鐘', desc: '札幌夜生活與美食核心，從大通走 Pole Town 地下街即可全程避雪抵達。' },
-      { id: 'nikko', name: 'JR 塔日航札幌飯店', type: 'hotel', area: 'sapporo', coords: [141.3532, 43.0685], exit: 'JR札幌站東口 / APIA 直結', walk: '地下約 1 分鐘（40m）', desc: 'JR 札幌站東側直結，免走雪地即可透過 APIA 地下通道進出車站。', path: [[141.3508,43.0686],[141.3532,43.0685]] },
-      { id: 'century', name: '世紀皇家飯店', type: 'hotel', area: 'sapporo', coords: [141.3478, 43.0683], exit: 'APIA 西側地下連通道', walk: '地下約 2 分鐘（120m）', desc: '位於札幌站西側，透過 APIA 地下街可直接連通飯店地下入口。', path: [[141.3508,43.0686],[141.3478,43.0683]] },
-      { id: 'keio', name: '京王廣場飯店札幌', type: 'hotel', area: 'sapporo', coords: [141.3452, 43.0677], exit: 'JR札幌站西口步行', walk: '地下至西口後平面約 4 分鐘', desc: '札幌站西側老字號五星飯店，空間寬敞、機場巴士直達門口。', path: [[141.3508,43.0686],[141.3482,43.0686],[141.3452,43.0677]] },
-      { id: 'mitsui', name: '三井花園飯店札幌', type: 'hotel', area: 'sapporo', coords: [141.3477, 43.0666], exit: 'Chi-Ka-Ho 1號出口', walk: '地下約 3 分鐘', desc: '靠近札幌站南口西側，從地下街上來步行 2 分鐘即達，附設大浴場。', path: [[141.3508,43.0686],[141.3509,43.0666],[141.3477,43.0666]] },
-      { id: 'gracery', name: '格拉斯麗札幌飯店', type: 'hotel', area: 'sapporo', coords: [141.3496, 43.0668], exit: 'Chi-Ka-Ho 地下直結', walk: '地下約 2 分鐘（100m）', desc: '位於讀賣北海道大樓內，與札幌站南口地下步行空間直結，完全不淋雪。', path: [[141.3508,43.0686],[141.3509,43.0668],[141.3496,43.0668]] },
-      { id: 'grand', name: '札幌格蘭大飯店', type: 'hotel', area: 'odori', coords: [141.3499, 43.0630], exit: 'Chi-Ka-Ho 8號出口直結', walk: '地下約 5 分鐘', desc: '北海道歷史最悠久的經典飯店，B1 直接連通 Chi-Ka-Ho 地下步行空間。', path: [[141.3508,43.0686],[141.3512,43.0630],[141.3499,43.0630]] },
-      { id: 'cross', name: 'Cross Hotel Sapporo', type: 'hotel', area: 'odori', coords: [141.3536, 43.0642], exit: 'Chi-Ka-Ho 3號出口', walk: '地下約 5 分鐘＋平面 2 分鐘', desc: '設計感強的精品飯店，頂樓有露天大浴場可看札幌電視塔夜景。', path: [[141.3508,43.0686],[141.3511,43.0642],[141.3536,43.0642]] },
-      { id: 'richmond_odori', name: '里士滿飯店 札幌大通', type: 'hotel', area: 'odori', coords: [141.3509, 43.0575], exit: 'Pole Town 狸小路4丁目出口', walk: '距大通站地下約 4 分鐘', desc: '位於狸小路商店街內，從 Pole Town 上來幾乎全程有遮雨棚。', path: [[141.3514,43.0604],[141.3519,43.0575],[141.3509,43.0575]] },
-      { id: 'tokyu_stay', name: '東急 Stay 札幌大通', type: 'hotel', area: 'odori', coords: [141.3494, 43.0588], exit: '大通站 10號出口', walk: '地下約 3 分鐘', desc: '房內附洗脫烘衣機與微波爐，適合多天數北海道自由行。', path: [[141.3514,43.0604],[141.3494,43.0588]] },
-      { id: 'mercure', name: '札幌薄野美居飯店', type: 'hotel', area: 'susukino', coords: [141.3547, 43.0556], exit: '薄野站 3號出口', walk: '距薄野站約 2 分鐘', desc: '薄野核心地帶，生活機能極佳，樓下就是機場巴士站。', path: [[141.3514,43.0604],[141.3524,43.0556],[141.3547,43.0556]] },
-      { id: 'bespoke', name: 'Bespoke Hotel 札幌', type: 'hotel', area: 'susukino', coords: [141.3548, 43.0579], exit: 'Pole Town / 狸小路2丁目', walk: '地下約 4 分鐘', desc: '文青風格設計飯店，鄰近狸小路與二條市場。', path: [[141.3514,43.0604],[141.3519,43.0579],[141.3548,43.0579]] },
-      { id: 'akarenga', name: '北海道廳舊本廳舍（紅磚廳舍）', type: 'landmark', area: 'landmark', coords: [141.3479, 43.0640], exit: 'Chi-Ka-Ho 3號/5號出口', walk: '地下約 4 分鐘＋平面 2 分鐘', desc: '札幌代表性歷史建築，前方北3條廣場（Akapla）冬季常有燈飾。', path: [[141.3508,43.0686],[141.3511,43.0640],[141.3479,43.0640]] },
-      { id: 'clocktower', name: '札幌市時計台', type: 'landmark', area: 'landmark', coords: [141.3535, 43.0626], exit: 'Chi-Ka-Ho 7號/9號出口', walk: '地下約 5 分鐘＋平面 3 分鐘', desc: '日本重要文化財，夜間點燈後非常適合拍照。', path: [[141.3508,43.0686],[141.3512,43.0626],[141.3535,43.0626]] },
-      { id: 'tvtower', name: '札幌電視塔', type: 'landmark', area: 'landmark', coords: [141.3564, 43.0611], exit: 'Aurora Town 27號出口', walk: '距大通站地下約 4 分鐘', desc: '大通公園東端地標，從 Aurora Town 地下街可直達塔底，免吹風受凍。', path: [[141.3514,43.0604],[141.3564,43.0611]] },
-      { id: 'tanukikoji', name: '狸小路商店街', type: 'landmark', area: 'landmark', coords: [141.3519, 43.0572], exit: 'Pole Town 狸小路出口', walk: '距大通站地下約 4 分鐘', desc: '全天候有頂棚的商店街（1～7丁目），藥妝、唐吉訶德、伴手禮一次買齊。', path: [[141.3514,43.0604],[141.3519,43.0572]] },
-      { id: 'nijo', name: '二條市場', type: 'landmark', area: 'landmark', coords: [141.3587, 43.0582], exit: 'Aurora Town 東側出口步行', walk: '距電視塔步行約 5 分鐘', desc: '札幌百年海鮮市場，早餐必吃海膽蓋飯與帝王蟹。', path: [[141.3514,43.0604],[141.3566,43.0609],[141.3587,43.0582]] }
-    ];
-
-    const AMENITIES = [
-      { type: 'elevator', label: '🛗 電梯 ×3 (札幌站)', coords: [141.3512, 43.0680], desc: 'APIA 與 Chi-Ka-Ho 交會處設有多部大型電梯，適合推嬰兒車與大行李。' },
-      { type: 'elevator', label: '🛗 電梯 ×2 (大通)', coords: [141.3510, 43.0606], desc: '大通站南北線/東西線轉乘大廳電梯，可直達地面大通公園。' },
-      { type: 'locker', label: '🧳 大型置物櫃 (JR札幌)', coords: [141.3492, 43.0685], desc: 'JR 札幌站西側與 APIA 通道旁有大量可放 29 吋行李箱的置物櫃。' },
-      { type: 'locker', label: '🧳 置物櫃 (大通)', coords: [141.3522, 43.0602], desc: '大通站北側剪票口外設有中型與大型投幣式置物櫃。' },
-      { type: 'toilet', label: '🚻 地下廁所 (Chi-Ka-Ho)', coords: [141.3511, 43.0645], desc: 'Chi-Ka-Ho 中段（北2條附近）設有無障礙與溫水洗淨便座廁所。' },
-      { type: 'atm', label: '🏧 7-Bank ATM (大通)', coords: [141.3532, 43.0606], desc: 'Aurora Town 入口處設有支援海外提款卡的 7-Bank ATM。' },
-      { type: 'drug', label: '💊 藥妝店 (Pole Town)', coords: [141.3519, 43.0578], desc: 'Pole Town 中段至狸小路出口有多間大型藥妝店，免吹雪即可採買。' }
-    ];
-
-    const labelNodes = [];
-    const amenityNodes = [];
-    const activeAmenities = new Set();
-
-    function createLabel(item, cls) {
-      const el = document.createElement('div');
-      el.className = `lab ${cls}`;
-      el.textContent = item.name || item.label;
-      el.addEventListener('click', () => selectPOI(item, el));
-      labelsEl.appendChild(el);
-      const [x, z] = toXZ(item.coords[0], item.coords[1]);
-      return { item, el, posVec: new THREE.Vector3(x, item.type === 'station' ? 1.5 : 3.0, z) };
-    }
-
-    POIS.forEach(p => labelNodes.push(createLabel(p, p.type)));
-    AMENITIES.forEach(a => {
-      const node = createLabel(a, 'amenity');
-      node.el.style.display = 'none';
-      amenityNodes.push(node);
-    });
-
-    const routeTitle = document.getElementById('routeTitle');
-    const routeMeta = document.getElementById('routeMeta');
-    const routeDesc = document.getElementById('routeDesc');
-    const clearRouteBtn = document.getElementById('clearRoute');
-
-    function selectPOI(item, el) {
-      document.querySelectorAll('.lab.active').forEach(p => p.classList.remove('active'));
-      if (el) el.classList.add('active');
-      routeTitle.textContent = item.name || item.label;
-      routeMeta.textContent = item.exit ? `出口：${item.exit} ｜ ${item.walk}` : '地下街設施資訊';
-      routeDesc.textContent = item.desc;
-      clearRouteBtn.style.display = item.path ? 'inline-block' : 'none';
-      if (item.path) showRoutePath(item.path);
-      const [x, z] = toXZ(item.coords[0], item.coords[1]);
-      controls.target.set(x, 0, z);
-      drawer.classList.remove('open');
-    }
-
-    clearRouteBtn.addEventListener('click', () => {
-      if (routeLine) { scene.remove(routeLine); routeLine = null; }
-      clearRouteBtn.style.display = 'none';
-      routeTitle.textContent = '點擊飯店或景點開始導引';
-      routeMeta.textContent = '真實 OSM 3D 建築＋自由旋轉縮放';
-      routeDesc.textContent = '可隨時拖曳旋轉、滾輪縮放、右鍵平移。點選左下角「選飯店 / 景點」或地圖標籤，即可亮起地下步行路線。';
-      document.querySelectorAll('.lab.active').forEach(p => p.classList.remove('active'));
-    });
-
-    const drawer = document.getElementById('drawer');
-    const poiList = document.getElementById('poiList');
-    const searchInput = document.getElementById('searchInput');
-    let currentArea = 'all';
-
-    document.getElementById('drawerBtn').addEventListener('click', () => drawer.classList.toggle('open'));
-
-    function renderPOIList() {
-      const q = searchInput.value.trim().toLowerCase();
-      const filtered = POIS.filter(p => {
-        if (p.type === 'station') return false;
-        const areaMatch = currentArea === 'all' || p.area === currentArea;
-        const textMatch = !q || p.name.toLowerCase().includes(q) || p.exit.toLowerCase().includes(q);
-        return areaMatch && textMatch;
-      });
-      poiList.innerHTML = '';
-      filtered.forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'poi-item';
-        div.innerHTML = `<div><div class="name">${p.type === 'hotel' ? '🏨 ' : '📍 '}${p.name}</div><div class="sub">${p.exit}</div></div><span class="badge">${p.walk}</span>`;
-        div.addEventListener('click', () => {
-          const found = labelNodes.find(n => n.item === p);
-          selectPOI(p, found ? found.el : null);
-        });
-        poiList.appendChild(div);
-      });
-    }
-    renderPOIList();
-    searchInput.addEventListener('input', renderPOIList);
-    document.querySelectorAll('.area-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.area-tab').forEach(b => b.classList.remove('on'));
-        btn.classList.add('on');
-        currentArea = btn.dataset.area;
-        renderPOIList();
+      spots.forEach(s => {
+        new maplibregl.Marker({ color: s.color })
+          .setLngLat(s.coords)
+          .setPopup(new maplibregl.Popup({ offset: 20 }).setHTML(`<strong>${s.name}</strong>`))
+          .addTo(map);
       });
     });
 
-    let isCutaway = true;
-    const cutBtn = document.getElementById('cutBtn');
-    cutBtn.addEventListener('click', () => {
-      isCutaway = !isCutaway;
-      cutBtn.classList.toggle('on', isCutaway);
-      groundMat.opacity = isCutaway ? 0.6 : 0.96;
-      bldgSideMat.opacity = isCutaway ? 0.52 : 0.92;
-      bldgTopMat.opacity = isCutaway ? 0.62 : 0.95;
-    });
-
-    const findPanel = document.getElementById('findPanel');
-    document.getElementById('findBtn').addEventListener('click', () => findPanel.classList.toggle('open'));
-    document.getElementById('closeFind').addEventListener('click', () => findPanel.classList.remove('open'));
-    document.querySelectorAll('#amenityChips .chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const t = chip.dataset.type;
-        chip.classList.toggle('on');
-        if (activeAmenities.has(t)) activeAmenities.delete(t);
-        else activeAmenities.add(t);
-      });
-    });
-
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      camera.position.copy(INITIAL_CAM);
-      controls.target.copy(INITIAL_TARGET);
-    });
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    const tempV = new THREE.Vector3();
-    function updateLabels(nodes, checkAmenity) {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      for (const node of nodes) {
-        if (checkAmenity && !activeAmenities.has(node.item.type)) {
-          node.el.style.display = 'none';
-          continue;
-        }
-        tempV.copy(node.posVec).project(camera);
-        if (tempV.z > 1) {
-          node.el.style.display = 'none';
-        } else {
-          node.el.style.display = 'block';
-          const x = (tempV.x * 0.5 + 0.5) * w;
-          const y = (-tempV.y * 0.5 + 0.5) * h;
-          node.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
-        }
-      }
+    function flyToSpot(lng, lat, zoom, pitch, bearing, btn) {
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      map.flyTo({ center: [lng, lat], zoom, pitch, bearing, duration: 1200 });
     }
 
-    function animate() {
-      requestAnimationFrame(animate);
-      controls.update();
-      updateLabels(labelNodes, false);
-      updateLabels(amenityNodes, true);
-      renderer.render(scene, camera);
+    function resetCamera() {
+      const firstBtn = document.querySelector('.dock-btn');
+      flyToSpot(141.3525, 43.0630, 15.8, 60, -15, firstBtn);
     }
-
-    loadOSMData()
-      .then(data => buildCityFromOSM(data))
-      .catch(err => console.warn('OSM load error:', err))
-      .finally(() => {
-        loaderEl.classList.add('hide');
-        animate();
-      });
   </script>
 </body>
 </html>
