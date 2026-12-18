@@ -1779,8 +1779,9 @@
       page1.className = 'print-page';
       if (headerEl) {
         const clonedHeader = headerEl.cloneNode(true);
-        const toggleBtn = clonedHeader.querySelector('#flightToggleBtn');
-        if (toggleBtn) toggleBtn.style.display = 'none';
+        const h1 = clonedHeader.querySelector('h1');
+        clonedHeader.innerHTML = '';
+        if (h1) clonedHeader.appendChild(h1);
         const flightBox = document.createElement('div');
         flightBox.style.cssText = 'display:flex; gap:8px; margin-top:4px;';
         flightBox.innerHTML = `
@@ -1795,11 +1796,6 @@
             回程 3/30 (二) 16:15 札幌 (CTS) → 19:15 桃園 T2 (TPE)
           </div>
         `;
-        // 移除原本的航班資訊列，改放雙欄並排的航班框
-        const oldFlightRows = clonedHeader.querySelectorAll('#flightGo, #flightBack');
-        if (oldFlightRows.length > 0 && oldFlightRows[0].parentElement) {
-          oldFlightRows[0].parentElement.style.display = 'none';
-        }
         clonedHeader.appendChild(flightBox);
         page1.appendChild(clonedHeader);
       }
