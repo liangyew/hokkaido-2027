@@ -48,7 +48,10 @@
 <body>
   <div class="top-bar">
     <a class="pill-btn" href="index.html">← 返回行程首頁</a>
-    <button class="pill-btn" onclick="resetCamera()">🧭 重置 3D 視角</button>
+    <div style="display:flex; gap:8px;">
+      <button class="pill-btn" id="xrayBtn" onclick="toggleXray()">👁️ 地下透視</button>
+      <button class="pill-btn" onclick="resetCamera()">🧭 重置 3D 視角</button>
+    </div>
   </div>
 
   <div class="legend">
@@ -171,6 +174,17 @@
     function resetCamera() {
       const firstBtn = document.querySelector('.dock-btn');
       flyToSpot(141.3525, 43.0630, 15.8, 60, -15, firstBtn);
+    }
+
+    let isXray = false;
+    function toggleXray() {
+      isXray = !isXray;
+      const btn = document.getElementById('xrayBtn');
+      if (map.getLayer('3d-buildings')) {
+        map.setPaintProperty('3d-buildings', 'fill-extrusion-opacity', isXray ? 0.22 : 0.85);
+      }
+      btn.style.background = isXray ? '#2563eb' : 'rgba(15, 23, 42, 0.85)';
+      btn.textContent = isXray ? '👁️ 透視中' : '👁️ 地下透視';
     }
   </script>
 </body>
