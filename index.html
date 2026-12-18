@@ -448,13 +448,54 @@
       #itinerary {
         display: block !important;
         margin-bottom: 0 !important;
+      }
+      /* 第 1 頁：左欄 Day 1 -> Day 2，右欄 Day 3 -> Day 4，Day 4 後強制換頁 */
+      #itinerary .grid-2 {
+        display: block !important;
+      }
+      #itinerary .grid-2 > .card:nth-child(1),
+      #itinerary .grid-2 > .card:nth-child(2) {
+        width: 49% !important;
+        float: left !important;
+        clear: left !important;
+        margin-bottom: 6px !important;
+      }
+      #itinerary .grid-2 > .card:nth-child(3),
+      #itinerary .grid-2 > .card:nth-child(4) {
+        width: 49% !important;
+        float: right !important;
+        clear: right !important;
+        margin-bottom: 6px !important;
+      }
+      #itinerary .grid-2 > .card:nth-child(4) {
         break-after: page !important;
         page-break-after: always !important;
       }
-      #packing,
+      /* 第 2 頁：左欄 Day 5 -> Day 6，右欄 行李與滑雪裝備檢查表，之後強制換頁 */
+      #itinerary .grid-2 > .card:nth-child(5),
+      #itinerary .grid-2 > .card:nth-child(6) {
+        width: 49% !important;
+        float: left !important;
+        clear: left !important;
+        margin-bottom: 6px !important;
+      }
+      #packing {
+        display: block !important;
+        width: 49% !important;
+        float: right !important;
+        clear: right !important;
+        margin-bottom: 6px !important;
+        break-after: page !important;
+        page-break-after: always !important;
+      }
+      #packing .card {
+        width: 100% !important;
+        margin-bottom: 6px !important;
+      }
       #officialLinks,
       #payment,
       #sources {
+        clear: both !important;
         display: block !important;
         margin-bottom: 6px !important;
       }
@@ -462,9 +503,7 @@
       #officialLinks > .card:not(:first-child) {
         display: none !important;
       }
-      /* 2x3 直立緊湊排版：2 欄網格，每頁可容納約 6 張卡片 */
       .grid-2,
-      #packing,
       #payment {
         display: grid !important;
         grid-template-columns: repeat(2, 1fr) !important;
