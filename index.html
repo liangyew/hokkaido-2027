@@ -579,6 +579,7 @@
       <button class="tab-btn" onclick="switchTab('transit', this)">🚇 札幌地鐵票券計算</button>
       <button class="tab-btn" onclick="switchTab('officialLinks', this)">🔗 官方網站與住宿</button>
       <button class="tab-btn" onclick="switchTab('payment', this)">💳 刷卡與支付攻略</button>
+      <button class="tab-btn" onclick="switchTab('insurance', this)">🛡️ 旅遊保險規劃</button>
       <button class="tab-btn" onclick="switchTab('food', this)">🍜 美食清單</button>
       <button class="tab-btn" onclick="switchTab('sources', this)">🔍 資料查證與來源</button>
       <button class="tab-btn" onclick="switchTab('miscArticles', this)">📰 雜項文章</button>
@@ -1711,6 +1712,148 @@
       <div id="sbNoteModalBody" style="font-size:14px; color:#334155; white-space:pre-wrap; word-break:break-word; line-height:1.6; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"></div>
       <div style="margin-top:14px; text-align:right;">
         <button onclick="sbCloseNoteModal()" class="tab-btn active" style="padding:6px 14px; font-size:13px;">關閉</button>
+      </div>
+    </div>
+
+    <!-- Tab: Insurance -->
+    <div id="insurance" class="panel">
+      <div class="card" style="margin-bottom: 20px;">
+        <h2 style="margin-top:0;">🛡️ 北海道 6 天 5 夜｜雙保險規劃（方案 A）</h2>
+        <div class="alert" style="margin-bottom: 14px;">
+          <strong>✅ 最終拍板策略（方案 A：台灣基本旅平險＋日本當地直付保險）</strong><br />
+          針對 <strong>2027/03/25–03/30（6 天 5 夜，含 Day 2 手稻滑雪）</strong>，採用雙層保障最無死角：<br />
+          1. <strong>出發前（台灣產險）</strong>：投保基本額度「旅平險＋旅遊不便險＋海外突發疾病醫療」，顧全 6 天全程、班機延誤／行李遺失、身故失能，以及回台後的後續門診治療。<br />
+          2. <strong>入境日本後 Day 1（3/25 抵達當天）</strong>：線上加買 <strong>5 天份</strong> 東京海上日動 <strong>TOKIO OMOTENASHI POLICY</strong>（¥3,320 / 約 NT$688），作為「合作醫院就醫免代墊＋中文醫療翻譯＋滑雪受傷理賠」備案。<br />
+          3. <strong>朋友同行提醒</strong>：台灣與日本保單皆有親屬關係限制，<strong>朋友之間請各自用自己的手機、護照與信用卡分開投保</strong>。
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 20px;">
+        <h3 style="margin-top:0;">🇹🇼 台灣 6 大產險「旅平險＋不便險＋海外醫療」比較表</h3>
+        <p style="font-size: 13px; color: var(--muted); margin-top: -6px;">
+          註：保費以 2026 年 12 月網路投保試算基準（5 日、15 歲以上成人、含法定傳染病與不便險）為參考；6 天保費約為 5 天保費的 1.15～1.2 倍，實際金額以各家官網試算為準。
+        </p>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>產險公司 / 方案</th>
+                <th>意外身故 / 傷害醫療</th>
+                <th>海外突發疾病醫療<br />(住院 / 門診 / 急診)</th>
+                <th>旅遊不便險重點</th>
+                <th>參考保費<br />(5日 / 6日推算)</th>
+                <th>特色與推薦族群</th>
+                <th>官網投保</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>國泰產險</strong><br />海外豪華型</td>
+                <td>1,000 萬 / 100 萬</td>
+                <td>95 萬 / 4,750 / 9,500</td>
+                <td>班機延誤(4h) 6,000<br />旅程更改 <strong>12 萬</strong><br />行李延誤/損失 6,000</td>
+                <td>~1,597 元<br /><span style="font-size:12px; color:var(--muted);">(6日約 1,800~1,950)</span></td>
+                <td>班機延誤免附證明快速理賠、旅程更改額度最高，可加保「特定活動險（含滑雪）」。</td>
+                <td><a href="https://www.cathay-ins.com.tw/INSEBWeb/travel-insurance/travel-insurance-oversea/prompt" target="_blank" rel="noopener">前往投保 ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>富邦產險</strong><br />C 方案</td>
+                <td>1,000 萬 / 100 萬</td>
+                <td>80 萬 / 1.6 萬 / 4 萬</td>
+                <td>班機延誤(4h) 6,000<br />旅程更改 6 萬<br />行李延誤/損失 6,000</td>
+                <td>~1,346 元<br /><span style="font-size:12px; color:var(--muted);">(6日約 1,550~1,650)</span></td>
+                <td>可加購「特定活動（滑雪）」保障；D 方案另提供日本住院最高 500 萬日圓代墊。</td>
+                <td><a href="https://www.fubon.com/insurance/b2c/content/prod_travel/index1.html" target="_blank" rel="noopener">前往投保 ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>新光產險</strong><br />尊爵 C 方案</td>
+                <td>1,000 萬 / 100 萬</td>
+                <td><strong>100 萬 / 5 萬 / 5 萬</strong></td>
+                <td>班機延誤(4h) 6,000<br />旅程更改 6 萬<br />行李延誤/損失 6,000</td>
+                <td>~1,161 元<br /><span style="font-size:12px; color:var(--muted);">(6日約 1,350~1,450)</span></td>
+                <td><strong>海外門診 5 萬最高</strong>，CP 值極高；亦支援單獨購買不便險與快速理賠。</td>
+                <td><a href="https://www.sk858.com.tw/products/ta/default" target="_blank" rel="noopener">前往投保 ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>臺灣產物 (台產)</strong><br />豪華遊</td>
+                <td>1,000 萬 / 100 萬</td>
+                <td>95 萬 / 4,750 / 1.9 萬</td>
+                <td>班機延誤(4h) 6,000<br />旅程更改 5 萬<br />行李延誤/損失 6,000</td>
+                <td>~1,158 元<br /><span style="font-size:12px; color:var(--muted);">(6日約 1,350~1,450)</span></td>
+                <td>附贈 24 小時台灣急診醫師線上醫療諮詢，登錄航班延誤 1 小時以上常有星巴克券活動。</td>
+                <td><a href="https://ec.tfmi.com.tw/activity.aspx" target="_blank" rel="noopener">前往投保 ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>安達產險 (Chubb)</strong><br />進階型</td>
+                <td>900 萬 / 90 萬</td>
+                <td>80 萬 / 1.6 萬 / 4 萬<br /><strong>(日韓自動 2 倍)</strong></td>
+                <td>班機延誤(4h) 6,000<br />旅程更改 8 萬<br />行李延誤/損失 6,000</td>
+                <td>~1,396 元<br /><span style="font-size:12px; color:var(--muted);">(6日約 1,600~1,700)</span></td>
+                <td><strong>日韓突發疾病額度自動翻倍</strong>，旅行責任險高達 500 萬，含白金級海外急難援助。</td>
+                <td><a href="https://www.chubbtravelinsurance.com.tw/cti/tw-zh/home.html" target="_blank" rel="noopener">前往投保 ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>明台產險</strong><br />頭等晶鑽版</td>
+                <td>900 萬 / 90 萬</td>
+                <td>36 萬 / 5,000 / 5,000</td>
+                <td>班機延誤(4h) 6,000<br />旅程更改 <strong>10 萬</strong><br />行李延誤/損失 6,000</td>
+                <td>~852 元<br /><span style="font-size:12px; color:var(--muted);">(6日約 980~1,050)</span></td>
+                <td><strong>預算型首選</strong>，保費最親民且旅程更改達 10 萬（門急診額度較低，剛好由日本保單補強）。</td>
+                <td><a href="https://www.msig-mingtai.com.tw/MobileWeb/Travel/Insure/StepInput" target="_blank" rel="noopener">前往投保 ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top: 12px; font-size: 13px; line-height: 1.6;">
+          <strong>💡 搭配方案 A 的挑選建議：</strong><br />
+          • <strong>重視日本門急診醫療＋CP 值</strong>：選 <strong>新光產險（尊爵 C）</strong> 或 <strong>安達產險（進階型，日韓 2 倍）</strong>。<br />
+          • <strong>重視滑雪特定活動＋理賠便利</strong>：選 <strong>富邦產險</strong>（加購特定活動）或 <strong>國泰產險</strong>（免附證明快速理賠）。<br />
+          • <strong>想壓低總保費</strong>：選 <strong>明台產險</strong> 顧好不便險與身故，醫療主力交給日本保單。
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">🇯🇵 日本當地保險：東京海上日動</h3>
+          <p style="font-size: 14px; margin-top: -4px;">
+            <strong>TOKIO OMOTENASHI POLICY</strong>（Visit Japan Web 官方推薦）
+          </p>
+          <ul style="font-size: 14px; line-height: 1.7; padding-left: 20px;">
+            <li><strong>醫療理賠上限</strong>：統一 <strong>1,000 萬日圓</strong>（約 NT$210 萬），涵蓋意外傷害、疾病（含流感/新冠）與<strong>滑雪受傷</strong>。</li>
+            <li><strong>核心優勢</strong>：合作醫院<strong>醫療費直付（免代墊）</strong>、24 小時多國語言（含中文）線上醫療翻譯與預約。</li>
+            <li><strong>投保規則 1</strong>：<strong>必須入境日本後</strong>才能線上申請（限入境後 5 天內）。</li>
+            <li><strong>投保規則 2</strong>：<strong>申請日隔天起算生效</strong>，至出境當天終止。3/25 抵達當天投保，買 <strong>5 天份（¥3,320）</strong> 即可覆蓋 3/26～3/30！</li>
+            <li><strong>投保規則 3</strong>：無年齡限制，但<strong>不含</strong>班機延誤、行李遺失或身故失能保障。</li>
+          </ul>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+            <a class="tab-btn active" style="text-decoration:none; display:inline-block;" href="https://tokiomarinenichido.jp/zh-hant/china2/" target="_blank" rel="noopener">🔗 東京海上日動（繁中官網）↗</a>
+            <a class="tab-btn" style="text-decoration:none; display:inline-block;" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">🔗 Visit Japan Web 官網 ↗</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">💴 東京海上日動官方保費表（參考匯率 0.207）</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>投保天數</th>
+                <th>官方保費（日圓）</th>
+                <th>折合台幣（約略）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1 天</td><td>1,150 日圓</td><td>~238 元</td></tr>
+              <tr><td>2 天</td><td>1,760 日圓</td><td>~365 元</td></tr>
+              <tr><td>3 天</td><td>2,340 日圓</td><td>~485 元</td></tr>
+              <tr><td>4 天</td><td>2,810 日圓</td><td>~582 元</td></tr>
+              <tr style="background: rgba(14, 165, 233, 0.08); font-weight: 600;"><td>5 天（本次 6 天 5 夜推薦）</td><td>3,320 日圓</td><td>~688 元</td></tr>
+              <tr><td>6 天</td><td>3,820 日圓</td><td>~791 元</td></tr>
+              <tr><td>7 天</td><td>4,270 日圓</td><td>~884 元</td></tr>
+              <tr><td>8 天</td><td>4,700 日圓</td><td>~973 元</td></tr>
+              <tr><td>10 天</td><td>5,460 日圓</td><td>~1,131 元</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
